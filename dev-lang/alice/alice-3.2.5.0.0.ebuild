@@ -9,7 +9,7 @@ DESCRIPTION="Alice"
 HOMEPAGE="http://www.alice.org"
 SRC_URI="http://www.alice.org/downloads/installers/Alice3_unix_Offline_${PV//./_}.sh"
 
-LICENSE="ALICE"
+LICENSE="ALICE3"
 SLOT="0"
 KEYWORDS="~amd64 ~ppc ~x86"
 IUSE=""
