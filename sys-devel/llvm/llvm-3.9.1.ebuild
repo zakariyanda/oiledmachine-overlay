@@ -466,7 +466,7 @@ src_install() {
 		local clang_tools=( clang clang++ clang-cl clang-cpp )
 		local abi i
 
-.		# cmake gives us:
+		# cmake gives us:
 		# - clang-X.Y
 		# - clang -> clang-X.Y
 		# - clang++, clang-cl, clang-cpp -> clang
