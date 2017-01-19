@@ -4,9 +4,9 @@
 
 EAPI=6
 
-PYTHON_COMPAT=( python{3_4,3_5} )
+PYTHON_COMPAT=( python{2_7,3_4,3_5} )
 
-inherit eutils python-single-r1 elisp
+inherit eutils python-single-r1 elisp elisp-common
 
 DESCRIPTION="A Geany plugin to support the ycmd code completion server"
 HOMEPAGE=""
@@ -14,14 +14,15 @@ SRC_URI="https://github.com/abingham/emacs-ycmd/archive/${PV}.tar.gz -> ${P}.tar
 KEYWORDS="~amd64 ~x86"
 SLOT="0"
 LICENSE="BSD-3"
-IUSE="debug builtin company-mode flycheck eldoc next-error"
+IUSE="debug builtin company-mode flycheck eldoc next-error python"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 S="${WORKDIR}/${PN}-${PV}"
 
 DEPEND="${PYTHON_DEPS}
         dev-util/ycmd[${PYTHON_USEDEP}]
-	company-mode? ( app-emacs/company-mode
-                        app-emacs/f )
+	company-mode? ( >=app-emacs/company-mode-0.9.0
+                        app-emacs/f
+                        app-emacs/company-mode[ropematics] )
 	flycheck? ( app-emacs/flycheck )
 	eldoc? ( app-emacs/eldoc )
         app-emacs/let-alist
@@ -41,8 +42,8 @@ pkg_setup() {
 src_prepare() {
 	cp "${FILESDIR}/${SITEFILE}" "${WORKDIR}"
 
-	sed -i -e "s|python3_4|${EPYTHON//./_}|g" "${WORKDIR}/${SITEFILE}"
 	sed -i -e "s|python3.4|${EPYTHON}|g" "${WORKDIR}/${SITEFILE}"
+	sed -i -e "s|lib64|$(get_libdir)|g" "${WORKDIR}/${SITEFILE}"
 
 	if use debug ; then
 		sed -i -e "s|GENTOO_DEBUG|(setq debug-on-error t)|g" "${WORKDIR}/${SITEFILE}"  || die
@@ -84,8 +85,10 @@ src_compile() {
 }
 
 src_install() {
-	elisp-install ${PN} *.el contrib/ycmd-next-error.el || die
+	elisp-install ${PN} *.el || die
 	elisp-site-file-install "${WORKDIR}/${SITEFILE}" || die
+	mkdir -p "${D}/${SITELISP}/${PN}"
+	cp -a "contrib" "${D}/${SITELISP}/${PN}"
 }
 
 pkg_postinst() {
