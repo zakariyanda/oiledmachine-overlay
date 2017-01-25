@@ -21,6 +21,7 @@ DEPEND="${RDEPEND}
 	>=dev-lang/mono-4
 	>=dev-util/premake-5.0.0_alpha10
 	>=sys-devel/llvm-3.9.0[codegen]
+	!sys-devel/llvm:0/9999
 	>=sys-devel/clang-3.9.0
 "
 
