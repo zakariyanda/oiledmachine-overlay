@@ -160,6 +160,8 @@ src_prepare() {
 	eapply_user
 
 	gnome2_src_prepare
+
+	multilib_copy_sources
 }
 
 multilib_src_configure() {

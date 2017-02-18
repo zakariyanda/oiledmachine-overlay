@@ -4,7 +4,7 @@
 
 EAPI=6
 
-inherit user systemd
+inherit eutils user systemd
 
 if [[ ${PV} == "9999" ]]; then
 	EGIT_REPO_URI="https://github.com/bitlbee/bitlbee.git"
