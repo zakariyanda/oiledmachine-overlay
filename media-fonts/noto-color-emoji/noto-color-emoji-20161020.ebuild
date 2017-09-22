@@ -4,7 +4,9 @@
 
 EAPI=5
 
-inherit eutils font
+PYTHON_COMPAT=( python2_7 )
+
+inherit eutils font python-single-r1
 
 DESCRIPTION="NotoColorEmoji is colored emojis"
 HOMEPAGE="https://www.google.com/get/noto/#emoji-qaae-color"
@@ -21,24 +23,32 @@ LICENSE="OFL-1.1"
 SLOT="0"
 KEYWORDS="~amd64 ~x86"
 IUSE="zopflipng optipng reassign-ugly-text-emojis black-smiling-emoji" #break utr#51
-REQUIRED_USE="^^ ( zopflipng optipng )"
+REQUIRED_USE="^^ ( zopflipng optipng ) ^^ ( $(python_gen_useflags 'python2*') )"
 
 RDEPEND=">=media-libs/fontconfig-2.11.91
          >=x11-libs/cairo-1.14.6[colored-emojis]
 	 media-libs/freetype[png]
-         optipng? ( media-gfx/optipng )
-	 zopflipng? ( app-arch/zopfli )
-         dev-python/fonttools
-         !media-founts/noto-color-emoji-bin
+         !media-fonts/noto-color-emoji-bin
 "
 
 DEPEND="${RDEPEND}
-	dev-python/six"
+        ${PYTHON_DEPS}
+	dev-python/six
+        media-gfx/imagemagick
+        dev-python/fonttools
+        optipng? ( media-gfx/optipng )
+	zopflipng? ( app-arch/zopfli )
+"
 
 FONT_SUFFIX="ttf"
 FONT_CONF=( "${FILESDIR}/01-notosans.conf" "${FILESDIR}/44-notosans.conf"  "${FILESDIR}/61-notosans.conf" )
 
 S="${WORKDIR}/noto-emoji-${NOTO_EMOJI_COMMIT}"
+
+pkg_setup() {
+	die "does not work"
+	python_setup
+}
 
 src_unpack() {
 	unpack ${A}
@@ -100,4 +110,5 @@ pkg_postinst() {
 	ewarn "You may need to \`eselect fontconfig enable 01-notosans.conf\` manually and run \`fc-cache -fv\`."
 	ewarn "You may need to \`eselect fontconfig disable 70-no-bitmaps.conf\` manually and run \`fc-cache -fv\`."
         rebuild_fontfiles
+	ewarn "To see emojis in your x11-term you need to switch to a utf8 locale."
 }

@@ -62,8 +62,8 @@ DEPEND="${COMMON_DEPEND}
 MAKEOPTS="${MAKEOPTS} -j1" #nowarn
 S="${WORKDIR}/${PN}-${PV}"
 
-EGIT_COMMIT="0ccfcd52b95305ebd5b7eca0d88c1017035910ae"
-EGIT_REPO_URI="git://github.com/mono/monodevelop.git"
+EGIT_COMMIT="0ccfcd52b95305ebd5b7eca0d88c1017035910ae" #6.1.2.44 (It may break for clean install.  Use 9999.6.1.2.44 to fetch then cancel it after fetching the sources. Then, use this ebuild again.)
+EGIT_REPO_URI="https://github.com/mono/monodevelop.git"
 EGIT_SUBMODULES=( '*' ) # todo: replace certain submodules with system packages
 
 _git_checkout_submodule() {
