@@ -20,6 +20,7 @@ LICENSE="LGPL-2.1"
 SLOT="0"
 KEYWORDS="~amd64 ~ia64 ~ppc ~ppc64 ~sparc ~x86"
 IUSE="X cuda curl_ssl_libressl +curl_ssl_openssl static-libs"
+IUSE+=" fix-idle"
 
 REQUIRED_USE="^^ ( curl_ssl_libressl curl_ssl_openssl ) "
 
@@ -85,7 +86,9 @@ pkg_setup() {
 src_prepare() {
 	default
 
-	eapply "${FILESDIR}"/${PN}-7.2.44-r2-idlefix.patch
+	if use fix-idle ; then
+		eapply "${FILESDIR}"/${PN}-7.2.44-r2-idlefix.patch
+	fi
 	eapply "${FILESDIR}"/${PN}-7.2.44-r2-glut-missing.patch
 
 	sed -i -e "s|AM_LIBTOOLFLAGS =|AM_LIBTOOLFLAGS = --tag=CXX|g" Makefile.incl
@@ -147,6 +150,9 @@ pkg_preinst() {
 		groups+=",video"
 	fi
 	enewuser ${PN} -1 -1 /var/lib/${PN} "${groups}"
+
+	#fix permissions
+	chown -R boinc:boinc /var/lib/${PN}
 }
 
 pkg_postinst() {

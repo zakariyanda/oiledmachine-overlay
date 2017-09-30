@@ -1,3 +1,5 @@
+from https://github.com/imageguy/fglrx-for-Fedora
+----
 diff -urp work.orig/common/lib/modules/fglrx/build_mod/firegl_public.c work/common/lib/modules/fglrx/build_mod/firegl_public.c
 --- work.orig/common/lib/modules/fglrx/build_mod/firegl_public.c	2017-08-06 10:37:52.571725298 -0700
 +++ work/common/lib/modules/fglrx/build_mod/firegl_public.c	2017-08-06 10:41:37.350525860 -0700

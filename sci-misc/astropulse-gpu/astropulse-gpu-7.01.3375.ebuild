@@ -7,8 +7,8 @@ EAPI="6"
 inherit autotools eutils flag-o-matic subversion toolchain-funcs versionator git-r3
 
 ASTROPULSE_VERSION="$(get_version_component_range 1-2 ${PV})"
-ASTROPULSE_SVN_REVISION="$(get_version_component_range 3 ${PV})"
-SETIATHOME_SVN_REVISION="3602" #match setiathome-gpu
+ASTROPULSE_SVN_REVISION="$(get_version_component_range 3 ${PV})" #match https://setisvn.ssl.berkeley.edu/trac/browser/branches/sah_v7_opt/AP_BLANKIT/client
+SETIATHOME_SVN_REVISION="3701" #match setiathome-gpu
 MY_P="astropulse-gpu-${ASTROPULSE_VERSION}"
 DESCRIPTION="Astropulse"
 HOMEPAGE="http://setiathome.ssl.berkeley.edu/"
@@ -21,7 +21,7 @@ SLOT="$(get_major_version)"
 KEYWORDS="~alpha amd64 ~arm ~ia64 ~mips ~ppc ~ppc64 ~sparc x86 ~amd64-fbsd ~x86-fbsd ~x86-freebsd ~amd64-linux ~ia64-linux ~x86-linux ~x86-macos"
 
 #cuda only supported on windows
-IUSE="test 32bit 64bit opengl opencl -cuda -cuda_2_2 -cuda_2_3 -cuda_3_2 -cuda_4_2 -cuda_5_0 custom-cflags avx2 avx avx-btver2 avx-bdver3 avx-bdver2 avx-bdver1 sse42 sse41 ssse3 sse3 sse2 sse mmx 3dnow video_cards_nvidia video_cards_fglrx video_cards_amdgpu video_cards_intel ati_hd4xxx core2 xeon ppc ppc64 x32 x64 intel_hd intel_hd2xxx intel_hd3xxx intel_hd_gt1 intel_hd4xxx intel_hd5xxx intel_iris5xxx ati_hd5xxx ati_hd6xxx ati_hd7xxx ati_hdx3xx ati_hdx4xx ati_hdx5xx ati_hdx6xx ati_hdx7xx ati_hdx8xx ati_hdx9xx ati_rx_200 ati_rx_300 ati_rx_400 ati_rx_x2x ati_rx_x3x ati_rx_x4x ati_rx_x5x ati_rx_x6x ati_rx_x7x ati_rx_x8x ati_rx_x9x nv_1xx nv_2xx nv_3xx nv_4xx nv_5xx nv_6xx nv_7xx nv_8xx nv_9xx nv_x00 nv_x10 nv_x20 nv_x30 nv_x40 nv_x00_fast nv_x10_fast nv_x20_fast nv_x30_fast nv_x40_fast nv_x50 nv_x60 nv_x70 nv_x50_fast nv_x60_fast nv_x70_fast nv_x70 nv_x80 nv_x70_fast nv_x80_fast nv_780ti nv_titan nv_780ti_fast nv_titan_fast nv_8xxx nv_9xxx nv_8xxx_fast nv_9xxx_fast armv6-neon-nopie armv6-neon armv6-vfp-nopie armv6-vfp armv7-neon armv7-neon-nopie armv7-vfpv3 armv7-vfpv3d16 armv7-vfpv3d16-nopie armv7-vfpv4 armv7-vfpv4-nopie arm pgo ati_apu"
+IUSE="video_cards_r600 test 32bit 64bit opengl opencl -cuda -cuda_2_2 -cuda_2_3 -cuda_3_2 -cuda_4_2 -cuda_5_0 custom-cflags avx2 avx avx-btver2 avx-bdver3 avx-bdver2 avx-bdver1 sse42 sse41 ssse3 sse3 sse2 sse mmx 3dnow video_cards_nvidia video_cards_fglrx video_cards_amdgpu video_cards_intel ati_hd4xxx core2 xeon ppc ppc64 x32 x64 intel_hd intel_hd2xxx intel_hd3xxx intel_hd_gt1 intel_hd4xxx intel_hd5xxx intel_iris5xxx ati_hd5xxx ati_hd6xxx ati_hd7xxx ati_hdx3xx ati_hdx4xx ati_hdx5xx ati_hdx6xx ati_hdx7xx ati_hdx8xx ati_hdx9xx ati_rx_200 ati_rx_300 ati_rx_400 ati_rx_x2x ati_rx_x3x ati_rx_x4x ati_rx_x5x ati_rx_x6x ati_rx_x7x ati_rx_x8x ati_rx_x9x nv_1xx nv_2xx nv_3xx nv_4xx nv_5xx nv_6xx nv_7xx nv_8xx nv_9xx nv_x00 nv_x10 nv_x20 nv_x30 nv_x40 nv_x00_fast nv_x10_fast nv_x20_fast nv_x30_fast nv_x40_fast nv_x50 nv_x60 nv_x70 nv_x50_fast nv_x60_fast nv_x70_fast nv_x70 nv_x80 nv_x70_fast nv_x80_fast nv_780ti nv_titan nv_780ti_fast nv_titan_fast nv_8xxx nv_9xxx nv_8xxx_fast nv_9xxx_fast armv6-neon-nopie armv6-neon armv6-vfp-nopie armv6-vfp armv7-neon armv7-neon-nopie armv7-vfpv3 armv7-vfpv3d16 armv7-vfpv3d16-nopie armv7-vfpv4 armv7-vfpv4-nopie arm pgo ati_apu"
 
 #	dev-libs/asmlib
 RDEPEND="
@@ -30,32 +30,47 @@ RDEPEND="
 	video_cards_fglrx? ( || ( x11-drivers/ati-drivers ) )
 	video_cards_amdgpu? ( || ( dev-util/amdapp ) )
 	video_cards_intel? ( dev-libs/intel-beignet )
+	video_cards_r600? ( media-libs/mesa[opencl] )
 	sci-misc/astropulse-art:7
 "
-REQUIRED_USE="video_cards_fglrx? ( video_cards_amdgpu )"
+REQUIRED_USE="video_cards_fglrx? ( video_cards_amdgpu ) !video_cards_r600"
 
 #BOINC_VER=`boinc --version | cut -d' ' -f1`
-BOINC_VER="7.2.44"
+BOINC_VER="7.2.47"
 #BOINC_MAJOR=`echo $BOINC_VER | cut -d. -f1`
 #BOINC_MINOR=`echo $BOINC_VER | cut -d. -f2`
 DEPEND="${RDEPEND}
 	=sys-devel/autoconf-2.67
 	opencl? ( dev-util/amdapp )
 	sci-misc/boinc:=
-	sci-misc/setiathome-boincdir:${BOINC_VER}
+	sci-misc/setiathome-boincdir:0/${BOINC_VER}
 "
 
 S="${WORKDIR}/${MY_P}"
 
 pkg_setup() {
+	if use video_cards_fglrx ; then
+		/opt/bin/clinfo | grep "CL_DEVICE_TYPE_GPU"
+		if [[ "$?" != "0" ]] ; then
+			eerror "Your video card driver has broken OpenCL support for GPUs.  You may need to downgrade your video card driver."
+			eerror "For ATI 5xxx video cards.  Only the 15.9 fglrx is supported.  15.12 beta fglrx driver is broken for GPU OpenCL support."
+			die
+		fi
+	elif use video_cards_r600 ; then
+		die "Mesa Clover (open source OpenCL implementation) is not supported.  Use the proprietary driver."
+	fi
+
 	if [[ "${CC}" == "clang" || "${CXX}" == "clang++" ]]; then
 		ewarn "The configure script may fail with clang.  Switch to gcc if it fails."
 	fi
-
 }
 
 pkg_pretend() {
-        for DEVICE in $(ls /dev/*/card*)
+	DEVICES_DRM_RENDER_NODES=""
+	if use video_cards_amdgpu ;  then
+		DEVICES_DRM_RENDER_NODES=$(ls /dev/dri/renderD*)
+	fi
+        for DEVICE in $(ls /dev/*/card*) ${DEVICES_DRM_RENDER_NODES}
         do
                 cat /etc/sandbox.conf | grep -e "${DEVICE}"
                 if [ $? == 1 ] ; then
@@ -97,9 +112,9 @@ src_unpack() {
 	epatch "${FILESDIR}"/setiathome-7.08-makefileam-apshmem.patch #11
 	epatch "${FILESDIR}"/setiathome-7.08-apclientmaincpp-apshmem.patch #7
 	epatch "${FILESDIR}"/setiathome-7.08-setih-graphics_lib_handle.patch #test
- 	epatch "${FILESDIR}"/setiathome-7.08-makefileam-ap-apshmem.patch #10
- 	epatch "${FILESDIR}"/setiathome-7.08-apclientmaincpp-ap-doublemax.patch #5
- 	epatch "${FILESDIR}"/setiathome-7.08-apgfxbaseh-ap-reducedarraygen.patch #8
+        epatch "${FILESDIR}"/setiathome-7.08-makefileam-ap-apshmem.patch #10
+        epatch "${FILESDIR}"/setiathome-7.08-apclientmaincpp-ap-doublemax.patch #5
+        epatch "${FILESDIR}"/setiathome-7.08-apgfxbaseh-ap-reducedarraygen.patch #8
 	epatch "${FILESDIR}"/setiathome-7.08-sah-ap-graphics-ap.patch #13 ap
 	epatch "${FILESDIR}"/setiathome-7.08-ap-configureac-enablegraphics.patch #2
 	epatch "${FILESDIR}"/setiathome-7.08-ap-sah-graphics-fixes1.patch #4
@@ -135,6 +150,18 @@ src_prepare() {
 	cd "${WORKDIR}/${MY_P}/AP/client"
 	AT_M4DIR="m4" eautoreconf
 	chmod +x configure
+
+	if use test || use pgo ; then
+		if use video_cards_intel ; then
+			VIDEO_CARD="intel_gpu"
+		elif use video_cards_amdgpu || use video_cards_fglrx ; then
+			VIDEO_CARD="ATI"
+		elif use video_cards_nvidia ; then
+			VIDEO_CARD="NVIDIA"
+		else
+			die "only intel, amdgpu, fglrx, nvidia supported"
+		fi
+	fi
 }
 
 src_configure() {
@@ -303,6 +330,8 @@ function run_config {
 
 	if use video_cards_amdgpu ; then
 		append-cppflags -I/opt/AMDAPP/include/
+	elif use video_cards_r600 ; then
+		append-cppflags -I/usr/$(get_libdir)/OpenCL/vendors/mesa/include/
 	fi
 
 	cd "${WORKDIR}/${MY_P}/AP/client"
