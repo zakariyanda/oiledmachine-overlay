@@ -15,7 +15,8 @@ SLOT="0"
 KEYWORDS="~amd64 ~arm ~mips ~ppc ~ppc64 ~x86"
 
 # TODO: knc (needs i2c-tools header)
-IUSE="+adl antminer avalon bifury bitforce bfsb bigpic bitfury cpumining drillbit examples hardened hashbuster hashbuster2 hashfast icarus klondike +libusb littlefury lm_sensors metabank modminer nanofury ncurses +opencl proxy proxy_getwork proxy_stratum screen scrypt twinfury +udev unicode x6500 ztex pgo boinc"
+IUSE="+adl antminer avalon bifury bitforce bfsb bigpic bitfury cpumining drillbit examples hardened hashbuster hashbuster2 hashfast icarus klondike +libusb littlefury lm_sensors metabank modminer nanofury ncurses +opencl proxy proxy_getwork proxy_stratum screen scrypt twinfury +udev unicode x6500 ztex"
+IUSE+=" pgo boinc"
 REQUIRED_USE='
 	|| ( antminer avalon bfsb bifury bigpic bitforce bitfury cpumining drillbit hashbuster hashbuster2 hashfast icarus klondike littlefury metabank modminer nanofury opencl proxy twinfury x6500 ztex )
 	adl? ( opencl )
@@ -113,14 +114,14 @@ pkg_setup() {
 }
 
 src_prepare() {
-        eapply "${FILESDIR}"/bfgminer-3.10.5-boinc.patch
-        eapply "${FILESDIR}"/boinc-bfgminer-3.10.10-2.patch
-	eapply "${FILESDIR}"/boinc-bfgminer-3.10.10-3.patch
-	eapply "${FILESDIR}"/boinc-bfgminer-3.10.10-4.patch
-	eapply "${FILESDIR}"/boinc-bfgminer-3.10.10-5.patch
-	eapply "${FILESDIR}"/boinc-bfgminer-3.10.10-disableinitforwrapper.patch
+        epatch "${FILESDIR}"/bfgminer-3.10.5-boinc.patch
+        epatch "${FILESDIR}"/boinc-bfgminer-3.10.10-2.patch
+	epatch "${FILESDIR}"/boinc-bfgminer-3.10.10-3.patch
+	epatch "${FILESDIR}"/boinc-bfgminer-3.10.10-4.patch
+	epatch "${FILESDIR}"/boinc-bfgminer-3.10.10-5.patch
+	epatch "${FILESDIR}"/boinc-bfgminer-3.10.10-disableinitforwrapper.patch
 
-	eapply_user
+	epatch_user
 }
 
 src_configure() {
