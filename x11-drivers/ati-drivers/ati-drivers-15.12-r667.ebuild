@@ -633,6 +633,8 @@ pkg_postinst() {
 	"${ROOT}"/usr/bin/eselect opencl set --use-old amd
 
 	ewarn "OpenCL is broken in this release. http://ati.cchtml.com/show_bug.cgi?id=1247"
+	ewarn "To fix OpenCL emerge =dev-libs/ati-opencl-15.9 from the oiledmachine-overlay and eselect-opencl from the oiledmachine-overlay."
+	ewarn "Then, switch to ocl-icd through eselect-opencl."
 
 	if has_version "x11-drivers/xf86-video-intel[sna]"; then
 		ewarn "It is reported that xf86-video-intel built with USE=\"sna\""
