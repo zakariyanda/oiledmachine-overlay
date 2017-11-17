@@ -17,6 +17,7 @@ IUSE="
 	+netlink +pcap portaudio +qt4 qt5 selinux sbc smi tfshark
 	cpu_flags_x86_sse4_2 ssl zlib
 "
+IUSE+=" mtp"
 REQUIRED_USE="
 	ssl? ( crypt )
 	?? ( qt4 qt5 )
@@ -102,14 +103,16 @@ src_prepare() {
 		"${FILESDIR}"/${PN}-2.0.0-androiddump-pcap.patch \
 		"${FILESDIR}"/${PN}-2.1.0-sse4_2.patch
 
-	epatch_user
+	if use mtp ; then
+		epatch "${FILESDIR}"/wireshark-1.12.6-mtp.patch
+		epatch "${FILESDIR}"/wireshark-1.99.9-mtp-1.patch
+		epatch "${FILESDIR}"/wireshark-1.99.9-mtp-2.patch
+		epatch "${FILESDIR}"/wireshark-1.99.9-mtp-3.patch
+		epatch "${FILESDIR}"/wireshark-1.99.9-mtp-4.patch
+		epatch "${FILESDIR}"/wireshark-2.0.0rc1.patch
+	fi
 
-	epatch "${FILESDIR}"/wireshark-1.12.6-mtp.patch
-	epatch "${FILESDIR}"/wireshark-1.99.9-mtp-1.patch
-	epatch "${FILESDIR}"/wireshark-1.99.9-mtp-2.patch
-	epatch "${FILESDIR}"/wireshark-1.99.9-mtp-3.patch
-	epatch "${FILESDIR}"/wireshark-1.99.9-mtp-4.patch
-	epatch "${FILESDIR}"/wireshark-2.0.0rc1.patch
+	epatch_user
 
 	eautoreconf
 }
