@@ -46,7 +46,7 @@ DEPEND="
 USE_DOTNET="net45"
 IUSE="${USE_DOTNET} debug bindist mgcb pipeline abi_x86_64 abi_x86_32 +gac doc addin"
 REQUIRED_USE="|| ( ${USE_DOTNET} ) gac"
-SRC_URI="https://github.com/mono/MonoGame/archive/v${PV}.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/MonoGame/MonoGame/archive/v${PV}.tar.gz -> ${P}.tar.gz"
 
 S="${WORKDIR}/MonoGame-${PV}"
 SNK_FILENAME="${S}/${PN}-keypair.snk"
@@ -89,8 +89,8 @@ src_prepare() {
 		mydebug="Debug"
 	fi
 
-	#eapply "${FILESDIR}/monogame-3.5.1-monodevelop-6-addin.patch" || die #not ready yet
-	eapply "${FILESDIR}/monogame-3.5.1-monodevelop-5-addin.patch" || die
+	#eapply "${FILESDIR}/${PN}-3.5.1-monodevelop-6-addin.patch" || die #not ready yet
+	eapply "${FILESDIR}/${PN}-3.5.1-monodevelop-5-addin.patch" || die
 
 	#Removing proprietary dependencies Xamarin.iOS and Xamarin.Android.  It is proprietary and only offered on windows and mac
 
@@ -159,10 +159,10 @@ src_prepare() {
 	A="{08E68315-4124-4199-BBD9-E57282458A31}.Release|Any CPU.Build.0 = Release|Any CPU" B="" perl -p -i -e 's|\Q$ENV{'A'}\E|$ENV{'B'}|g' "${S}"/IDE/MonoDevelop/MonoDevelop.MonoGame.Addin.sln
 
 	cd "${S}"
-	eapply "${FILESDIR}"/monogame-3.5.1-graphicsutilcs1.patch
-	eapply "${FILESDIR}"/monogame-3.5.1-graphicsutilcs2.patch
-	eapply "${FILESDIR}"/monogame-3.5.1-sharpfontimportercs.patch
-	#eapply "${FILESDIR}"/monogame-3.5.1-linux-absolute-path.patch #testing
+	eapply "${FILESDIR}"/${PN}-3.5.1-graphicsutilcs1.patch
+	eapply "${FILESDIR}"/${PN}-3.5.1-graphicsutilcs2.patch
+	eapply "${FILESDIR}"/${PN}-3.5.1-sharpfontimportercs.patch
+	#eapply "${FILESDIR}"/${PN}-3.5.1-linux-absolute-path.patch #testing
 
 
 	#windows binaries
@@ -272,14 +272,14 @@ src_prepare() {
 
 	xml ed -L -u "/Addin/@version" -v "${PV}" "${S}"/IDE/MonoDevelop/MonoDevelop.MonoGame/MonoDevelop.MonoGame.addin.xml
 
-	#line below is a continuation of monogame-3.5.1-monodevelop-5-addin.patch
+	#line below is a continuation of ${PN}-3.5.1-monodevelop-5-addin.patch
 	xml ed -L -d "//Dependencies" "${S}"/IDE/MonoDevelop/MonoDevelop.MonoGame/MonoDevelop.MonoGame.addin.xml
 
 	mkdir -p "ThirdParty/Dependencies/Gtk3"
 
-	eapply "${FILESDIR}/monogame-3.5.1-no-kickstart-and-external-deps.patch"
+	eapply "${FILESDIR}/${PN}-3.5.1-no-kickstart-and-external-deps.patch"
 
-	#eapply "${FILESDIR}/monogame-3.5.1-activate-linux-shaders.patch"
+	#eapply "${FILESDIR}/${PN}-3.5.1-activate-linux-shaders.patch"
 
 	cd "${S}"
 
