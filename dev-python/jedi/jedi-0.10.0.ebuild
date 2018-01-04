@@ -10,7 +10,7 @@ inherit distutils-r1
 
 DESCRIPTION="Autocompletion library for Python"
 HOMEPAGE="https://github.com/davidhalter/jedi"
-SRC_URI="https://github.com/davidhalter/jedi/archive/v0.10.0.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/davidhalter/jedi/archive/v${PV}.tar.gz -> ${P}.tar.gz"
 
 LICENSE="MIT"
 SLOT="0"
@@ -18,6 +18,7 @@ KEYWORDS="amd64 x86"
 IUSE="doc test"
 
 RESTRICT="test"
+DISTUTILS_OPTIONAL="test"
 
 DEPEND="
 	dev-python/setuptools[${PYTHON_USEDEP}]
