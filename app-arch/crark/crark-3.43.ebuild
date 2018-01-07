@@ -6,15 +6,15 @@ EAPI=6
 
 inherit eutils
 
-DESCRIPTION="Password recovery for 7zip, rar and zip archives"
-HOMEPAGE="http://rarcrack.sourceforge.net"
+DESCRIPTION="Fastest freeware utility to crack RAR password"
+HOMEPAGE="http://www.crark.net/"
 SRC_URI="opencl? ( http://www.crark.net/download/crark34-linux-opencl.rar )
          cpu? ( http://www.crark.net/download/crark34-linux.rar )
          cuda? ( http://www.crark.net/download/crark34-linux-cuda.rar )"
 
 LICENSE="GPL-2"
 SLOT="0"
-KEYWORDS="~amd64 ~x86"
+KEYWORDS="~x86"
 IUSE="opencl cuda cpu"
 REQUIRED_USE="^^ ( opencl cuda cpu )"
 
