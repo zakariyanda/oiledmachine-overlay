@@ -1,11 +1,10 @@
-# Copyright 1999-2017 Gentoo Foundation
+# Copyright 1999-2018 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
-# $Id$
 
 EAPI=6
 inherit eutils
 
-DESCRIPTION="Godot"
+DESCRIPTION="Godot Engine - Multi-platform 2D and 3D game engine"
 HOMEPAGE="http://godotengine.org"
 SRC_URI="https://github.com/godotengine/godot/archive/${PV}-stable.tar.gz -> ${P}.tar.gz"
 
@@ -34,7 +33,7 @@ src_prepare() {
 }
 
 src_compile() {
-	scons platform=x11
+	scons platform=x11 || die
 }
 
 src_install() {
