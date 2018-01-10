@@ -1,11 +1,10 @@
-# Copyright 1999-2017 Gentoo Foundation
+# Copyright 1999-2018 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
-# $Id$
 
 EAPI=6
 inherit eutils
 
-DESCRIPTION="LateralGM"
+DESCRIPTION="A free Game Maker source file editor"
 HOMEPAGE="http://lateralgm.org/"
 SRC_URI="https://github.com/IsmAvatar/LateralGM/archive/v${PV}.tar.gz -> ${P}.tar.gz"
 
@@ -37,7 +36,7 @@ src_prepare() {
 src_compile() {
 	MAKEOPTS="-j1" \
 	emake classes jar || die
-	jar cf swinglayout-lgm.jar $(find javax -name "*.class")
+	jar cf swinglayout-lgm.jar $(find javax -name "*.class") || die
 }
 
 src_install() {
