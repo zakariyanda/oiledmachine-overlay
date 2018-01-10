@@ -13,9 +13,9 @@ KEYWORDS="~amd64 ~x86"
 RDEPEND="
         dev-dotnet/mojoshader-cs
         dev-dotnet/openal-cs
-        dev-dotnet/sdl2-cs
+        dev-dotnet/sdl2-cs:2.0.4
         dev-dotnet/theoraplay-cs
-        dev-dotnet/vorbisfile-cs
+        =dev-dotnet/vorbisfile-cs-9999.20151108
 "
 DEPEND="
 	${RDEPEND}
@@ -23,7 +23,7 @@ DEPEND="
 USE_DOTNET="net45"
 IUSE="${USE_DOTNET} debug +gac"
 REQUIRED_USE="|| ( ${USE_DOTNET} ) gac"
-SRC_URI="https://github.com/FNA-XNA/FNA/archive/17.01.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/FNA-XNA/FNA/archive/${PV}.tar.gz -> ${P}.tar.gz"
 
 S="${WORKDIR}/FNA-${PV}"
 SNK_FILENAME="${S}/${PN}-keypair.snk"

@@ -9,7 +9,7 @@ diff -urp FNA-17.01.orig/FNA.csproj FNA-17.01/FNA.csproj
 +    <Reference Include="Vorbisfile-CS" />
 +    <Reference Include="TheoraPlay-CS" />
 +    <Reference Include="MojoShader-CS" />
-+    <Reference Include="OpenAL-CS.dll" />
++    <Reference Include="OpenAL-CS" />
    </ItemGroup>
    <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
    <ItemGroup>
