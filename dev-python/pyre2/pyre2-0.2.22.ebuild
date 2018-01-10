@@ -1,12 +1,11 @@
-# Copyright 1999-2017 Gentoo Foundation
+# Copyright 1999-2018 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
-# $Header: $
 
 EAPI=6
 
 PYTHON_COMPAT=( python2_7 )
 
-inherit distutils-r1 flag-o-matic
+inherit distutils-r1 flag-o-matic toolchain-funcs
 
 DESCRIPTION="Python extension that wraps Google's RE2 library."
 HOMEPAGE="https://github.com/axiak/pyre2 http://pypi.python.org/pypi/re2/"
@@ -24,7 +23,10 @@ RDEPEND="dev-libs/re2"
 S=${WORKDIR}/re2-${PV}
 
 python_prepare_all() {
-	append-cxxflags -std=c++11
+        if (( $(gcc-major-version) >= 6 )) ; then
+		sed -i -e 's|-std=c++11|-std=c++14|g' setup.py || die
+		append-cxxflags -std=c++14
+	fi
 
 	eapply_user
 
