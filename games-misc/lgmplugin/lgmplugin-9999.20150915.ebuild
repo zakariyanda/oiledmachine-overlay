@@ -1,6 +1,5 @@
-# Copyright 1999-2017 Gentoo Foundation
+# Copyright 1999-2018 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
-# $Id$
 
 EAPI=6
 inherit eutils git-r3
@@ -19,11 +18,9 @@ IUSE=""
 RDEPEND="virtual/jre
 	 dev-java/eclipse-ecj:4.4
 	 dev-java/jna[nio-buffers]
-	 games-misc/lateralgm
-	 dev-java/icedtea
-	 "
-DEPEND="${RDEPEND}
-	 "
+	 games-engines/lateralgm
+	 dev-java/icedtea"
+DEPEND="${RDEPEND}"
 
 src_unpack() {
         #EGIT_CHECKOUT_DIR="${WORKDIR}"
