@@ -9,7 +9,7 @@ inherit node-module
 
 DESCRIPTION="Provides access to JSON.stringify from a Handlebars template"
 
-LICENSE=""
+LICENSE="" #it doesn't say
 KEYWORDS="~amd64 ~x86"
 
 DOCS=( README.md )
