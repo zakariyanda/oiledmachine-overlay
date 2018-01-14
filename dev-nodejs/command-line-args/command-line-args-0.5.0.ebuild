@@ -4,7 +4,7 @@
 EAPI=6
 
 NODE_MODULE_DEPEND="array-tools:1.1.0 handlebars:2.0.0_alpha_p4 handlebars-ansi:0.0.2 nature:0.5.0 object-tools:1.0.0 string-tools:0.1.4 typical:1.0.0"
-NODE_MODULE_EXTRA_FILES="jsdoc2md template"
+NODE_MODULE_EXTRA_FILES="template"
 
 inherit node-module
 
@@ -14,7 +14,7 @@ LICENSE="" #it doesn't say
 KEYWORDS="~amd64 ~x86"
 IUSE="examples"
 
-DOCS=( README.md )
+DOCS=( README.md jsdoc2md/README.hbs )
 
 src_install() {
         node-module_src_install
