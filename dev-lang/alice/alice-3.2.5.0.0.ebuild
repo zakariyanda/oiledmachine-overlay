@@ -7,7 +7,8 @@ inherit eutils check-reqs
 
 DESCRIPTION="Alice"
 HOMEPAGE="http://www.alice.org"
-SRC_URI="http://www.alice.org/downloads/installers/Alice3_unix_Offline_${PV//./_}.sh"
+PKG="Alice3_unix_Offline_${PV//./_}.sh"
+SRC_URI="http://www.alice.org/downloads/installers/${PKG}"
 
 LICENSE="ALICE3"
 SLOT="3"
@@ -25,13 +26,17 @@ FEATURES=""
 S="${WORKDIR}"
 
 src_unpack() {
-	cp "${DISTDIR}"/Alice3_unix_Offline_${PV//./_}.sh "${T}"
+	cp "${DISTDIR}"/${PKG} "${T}"
+}
+
+src_prepare() {
 	sed -e "s|\$app_java_home/bin/java\" -Dinstall4j.jvmDir=\"\$app_java_home\"|\$app_java_home/bin/java\" -Dinstall4j.jvmDir=\"${T}\" -Duser.home=\"${T}\" -Djava.util.prefs.systemRoot=\"${T}\" -Djava.util.prefs.userRoot=${T}/home/dummy |" \
-		"${DISTDIR}"/Alice3_unix_Offline_${PV//./_}.sh > ${T}/Alice3_unix_Offline_${PV//./_}.sh
-	chmod +x ${T}/Alice3_unix_Offline_${PV//./_}.sh
+		"${DISTDIR}"/${PKG} > ${T}/${PKG}
+	chmod +x ${T}/${PKG}
 }
 
 src_install() {
+	addpredict $(ls -d /opt/oracle-jdk-bin-*/jre)/.systemPrefs/com
 	addpredict /usr/lib64/icedtea7/jre/.systemPrefs/com
 	mkdir -p "${D}"/opt/alice3
 	mkdir -p "${T}"/home/dummy/Desktop
@@ -39,7 +44,7 @@ src_install() {
 	mkdir -p "${T}"/share
 	mkdir -p "${T}"/etc
 	mkdir -p "${T}"/jre
-	"${T}"/Alice3_unix_Offline_${PV//./_}.sh -q -dir "${D}/opt/alice3" \
+	"${T}"/${PKG} -q -dir "${D}/opt/alice3" \
 		-Vsys.symlinkDir=${T}/share
 	rm "${D}/opt/alice3/Alice 3.desktop"
 	make_desktop_entry "/bin/sh \"/opt/alice3/Alice 3\"" "Alice 3" "/opt/alice3/.install4j/Alice 3.png" "Education;ComputerScience"
