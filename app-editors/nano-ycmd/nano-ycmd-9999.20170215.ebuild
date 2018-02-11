@@ -5,7 +5,7 @@ EAPI="6"
 
 PYTHON_COMPAT=( python{2_7,3_4,3_5} )
 
-inherit eutils flag-o-matic python-single-r1
+inherit eutils flag-o-matic python-r1
 COMMIT="011aff80e9b53785c4bac0da6763e37042d7d7eb"
 SRC_URI="https://github.com/orsonteodoro/nano-ycmd/archive/${COMMIT}.zip -> ${P}.zip"
 KEYWORDS="~amd64 ~x86"
@@ -16,7 +16,7 @@ HOMEPAGE="https://www.nano-editor.org/ https://wiki.gentoo.org/wiki/Nano/Basics_
 LICENSE="GPL-3 LGPL-2+"
 SLOT="0"
 IUSE="debug justify +magic minimal ncurses nls slang +spell static unicode nettle openssl libgcrypt openmp"
-REQUIRED_USE="^^ ( nettle openssl libgcrypt ) ${PYTHON_REQUIRED_USE}"
+REQUIRED_USE="^^ ( nettle openssl libgcrypt ) python_targets_python2_7 ${PYTHON_REQUIRED_USE}"
 
 LIB_DEPEND=">=sys-libs/ncurses-5.9-r1:0=[unicode?]
 	sys-libs/ncurses:0=[static-libs(+)]
@@ -31,11 +31,12 @@ RDEPEND="${PYTHON_DEPS}
          nettle? ( dev-libs/nettle )
          libgcrypt? ( dev-libs/libgcrypt )
          net-libs/neon
-         dev-util/ycmd
+         dev-util/ycmd[${PYTHON_USEDEP}]
 	 >=app-shells/bash-4
 	 dev-util/bear
          dev-libs/nxjson
          dev-util/ninja
+	 dev-util/ycm-generator[python_targets_python2_7]
          dev-util/compdb"
 DEPEND="${RDEPEND}
 	nls? ( sys-devel/gettext )
@@ -57,8 +58,23 @@ src_configure() {
 	case ${CHOST} in
 	*-gnu*|*-uclibc*) myconf+=( "--with-wordbounds" ) ;; #467848
 	esac
+
+	local ycmd_python=
+	local ycmd_python_impl=
+
+	if use python_targets_python3_5 ; then
+		ycmd_python="/usr/bin/python3"
+		ycmd_python_impl="python3.5"
+	elif use python_targets_python3_4 ; then
+		ycmd_python="/usr/bin/python3"
+		ycmd_python_impl="python3.4"
+	elif use python_targets_python2_7 ; then
+		ycmd_python="/usr/bin/python2"
+		ycmd_python_impl="python2.7"
+	fi
+
 	NINJA_PATH="/usr/bin/ninja" \
-        YCMG_PATH="/usr/bin/config_gen.py" PYTHON_PATH="/usr/bin/${EPYTHON}" RACERD_PATH="/usr/bin/racerd" RUST_SRC_PATH="/usr/share/rust/src" GODEF_PATH="/usr/bin/godef" GOCODE_PATH="/usr/bin/gocode" YCMD_PATH="/usr/$(get_libdir)/${EPYTHON}/site-packages/ycmd" \
+        YCMG_PATH="/usr/bin/config_gen.py" PYTHON_PATH="${ycmd_python}" RACERD_PATH="/usr/bin/racerd" RUST_SRC_PATH="/usr/share/rust/src" GODEF_PATH="/usr/bin/godef" GOCODE_PATH="/usr/bin/gocode" YCMD_PATH="/usr/$(get_libdir)/${ycmd_python_impl}/site-packages/ycmd" \
 	econf \
 		--bindir="${EPREFIX}"/bin \
 		--htmldir=/trash \
