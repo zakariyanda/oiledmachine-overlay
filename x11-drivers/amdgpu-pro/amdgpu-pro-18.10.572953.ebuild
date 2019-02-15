@@ -1,4 +1,4 @@
-# Copyright 1999-2018 Gentoo Foundation
+# Copyright 1999-2019 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=6
@@ -8,16 +8,17 @@ MULTILIB_COMPAT=( abi_x86_{32,64} )
 inherit multilib-build unpacker linux-info
 
 DESCRIPTION="New generation AMD closed-source drivers for Southern Islands (HD7730 Series) and newer chipsets"
-HOMEPAGE="http://support.amd.com/en-us/kb-articles/Pages/AMDGPU-PRO-Driver-for-Linux-Release-Notes.aspx"
+HOMEPAGE="https://www.amd.com/en/support/kb/release-notes/rn-rad-pro-lin-18-10"
 PKG_VER=${PV:0:5}
 PKG_REV=${PV:6:6}
+PKG_ARCH="ubuntu"
+PKG_ARCH_VER="18.04"
 PKG_VER_STRING=${PKG_VER}-${PKG_REV}
 PKG_VER_LIBDRM="2.4.89"
 PKG_VER_MESA="17.3.3"
-PKG_VER_MESA_MAX="17.4.3"
 PKG_VER_HSA="1.1.6"
 PKG_VER_ROCT="1.0.7"
-SRC_URI="https://www2.ati.com/drivers/linux/ubuntu/amdgpu-pro-${PKG_VER_STRING}.tar.xz"
+SRC_URI="https://www2.ati.com/drivers/linux/${PKG_ARCH}/amdgpu-pro-${PKG_VER_STRING}.tar.xz"
 
 RESTRICT="fetch strip"
 
@@ -29,46 +30,37 @@ LICENSE="AMD GPL-2 QPL-1.0"
 KEYWORDS="~amd64"
 SLOT="1"
 
+# The x11-base/xorg-server-<ver> must match this drivers version or this error will be produced:
+# modules abi version 23 doesn't match the server version 24
+#
+# For more info on VIDEODRV see https://www.x.org/wiki/XorgModuleABIVersions/
 RDEPEND="
 	>=app-eselect/eselect-opengl-1.0.7
 	app-eselect/eselect-opencl
 	dev-libs/openssl[${MULTILIB_USEDEP}]
 	dev-util/cunit
+	media-libs/libomxil-bellagio
 	>=media-libs/gst-plugins-base-1.6.0[${MULTILIB_USEDEP}]
 	>=media-libs/gstreamer-1.6.0[${MULTILIB_USEDEP}]
-	media-libs/libomxil-bellagio
-	!vulkan? ( >=media-libs/mesa-${PKG_VER_MESA}[openmax]
-		   <media-libs/mesa-${PKG_VER_MESA_MAX}[openmax] )
+	!vulkan? ( >=media-libs/mesa-${PKG_VER_MESA}[openmax] )
 	vulkan? ( >=media-libs/mesa-${PKG_VER_MESA}[openmax,-vulkan]
-		  <media-libs/mesa-${PKG_VER_MESA_MAX}[openmax,-vulkan]
 		  media-libs/vulkan-loader )
 	opencl? ( >=sys-devel/gcc-5.2.0 )
-	vdpau? ( >=media-libs/mesa-${PKG_VER_MESA}[-vdpau]
-		 <media-libs/mesa-${PKG_VER_MESA_MAX}[-vdpau] )
+	vdpau? ( >=media-libs/mesa-${PKG_VER_MESA}[-vdpau] )
 	>=sys-devel/lld-5.0.0
 	>=sys-devel/llvm-5.0.0
-	>=sys-libs/ncurses-5.0.0:5[${MULTILIB_USEDEP},tinfo]
-	=x11-base/xorg-drivers-1.19
-	=x11-base/xorg-server-1.19*[glamor]
-	>=x11-libs/libdrm-${PKG_VER_LIBDRM}
+	>=x11-base/xorg-drivers-1.19
+	<x11-base/xorg-drivers-1.20
+	>=x11-base/xorg-server-1.19[glamor]
+	>=x11-libs/libdrm-${PKG_VER_LIBDRM}[libkms]
 	x11-libs/libX11[${MULTILIB_USEDEP}]
 	x11-libs/libXext[${MULTILIB_USEDEP}]
 	x11-libs/libXinerama[${MULTILIB_USEDEP}]
 	x11-libs/libXrandr[${MULTILIB_USEDEP}]
 	x11-libs/libXrender[${MULTILIB_USEDEP}]
-	x11-proto/inputproto
-	x11-proto/xf86miscproto
-	x11-proto/xf86vidmodeproto
-	x11-proto/xineramaproto
-	freesync? ( || ( >=sys-kernel/gentoo-sources-4.15.0
-                         >=sys-kernel/vanilla-sources-4.15.0
-                         >=sys-kernel/ck-sources-4.15.0
-                         >=sys-kernel/git-sources-4.15
-                         >=sys-kernel/hardened-sources-4.15.0
-                         >=sys-kernel/pf-sources-4.15
-                         >=sys-kernel/rt-sources-4.15.0
-                         >=sys-kernel/zen-sources-4.15.0
-                         >=sys-kernel/aufs-sources-4.15.0 ) )
+	x11-base/xorg-proto
+	freesync? ( || (   sys-kernel/ot-sources[amd]
+			 >=sys-kernel/git-sources-5.0_rc1 ) )
 "
 DEPEND="
 	>=sys-kernel/linux-firmware-20161205
@@ -78,9 +70,10 @@ S="${WORKDIR}"
 REQUIRED_USE="!hsa !rocr || ( pal orca rocm )" #incomplete
 
 pkg_nofetch() {
+	local distdir=${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}
 	einfo "Please download"
 	einfo "  - ${PN}_${PV}.tar.xz"
-	einfo "from ${HOMEPAGE} and place them in ${DISTDIR}"
+	einfo "from ${HOMEPAGE} and place them in ${distdir}"
 }
 
 unpack_deb() {
@@ -134,16 +127,7 @@ pkg_setup() {
 		einfo "Checking kernel is properly patched with freesync_capable."
 		grep -r -e "\"freesync_capable\"" ${EROOT}/usr/src/linux/drivers/gpu/drm/amd/amdgpu/amdgpu_display.c >/dev/null
 		if [[ "$?" != "0" ]] ; then
-			einfo "You need to fetch the branch amd-staging-4.15 for stable.  Diff it against 4.15 vanilla and stick it in your /etc/portage/patches folder."
-			einfo "git clone -b amd-staging-4.15 git://people.freedesktop.org/~agd5f/linux"
-			einfo 'git diff d8a5b80568a9cb66810e75b182018e9edb68e8ff..origin/amd-staging-4.15 > ~/drm-staging-4.15.patch'
-			einfo 'd8a5b80568a9cb66810e75b182018e9edb68e8ff refers to tag v4.15 of torvalds/linux'
-			einfo
-			einfo "v4.17 is in current development and supports 4.17_rc5 but may need manual patching in 4.15.2."
-			einfo "git clone -b amd-staging-drm-next git://people.freedesktop.org/~agd5f/linux"
-			einfo "git diff 67b8d5c7081221efa252e111cd52532ec6d4266f..amd-staging-drm-next > ~/amd-staging-drm-next-4.17_rc5.patch"
-			einfo '67b8d5c7081221efa252e111cd52532ec6d4266f refers to tag v4.17-rc5 of torvalds/linux'
-			einfo
+			einfo "Use the ot-sources with the amd use flag from the oiledmachine-overlay or the >=git-sources-5.0_rc1 ."
 			die
 		fi
 	fi
@@ -286,6 +270,7 @@ EOF
 /usr/lib32/gbm
 EOF
 
+# AccelMethod must be glamor or it will freeze rx480 in 18.10
 	cat << EOF > "${T}/10-device.conf" || die
 Section "Device"
 	Identifier  "My graphics card"
