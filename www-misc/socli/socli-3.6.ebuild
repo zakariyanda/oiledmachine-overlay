@@ -1,10 +1,9 @@
-# Copyright 1999-2018 Gentoo Foundation
+# Copyright 1999-2019 Gentoo Foundation
 # Distributed under the terms of the GNU General Public License v2
-# $Header: $
 
 EAPI=6
 
-PYTHON_COMPAT=( python{2_7,3_3,3_4} )
+PYTHON_COMPAT=( python{2_7,3_6} )
 
 inherit distutils-r1 eutils
 
@@ -26,7 +25,7 @@ DEPEND="dev-python/py-stackexchange[${PYTHON_USEDEP}]
 RDEPEND="${DEPEND}"
 S="${WORKDIR}/${P}"
 
-python_prepare_all() {
-	eapply_user
-        distutils-r1_python_prepare_all
+python_install_all() {
+	distutils-r1_python_install_all
+	rm -rf "${D}/usr/socli"
 }
