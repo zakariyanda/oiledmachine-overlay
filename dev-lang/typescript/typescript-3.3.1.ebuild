@@ -3,12 +3,13 @@
 
 EAPI=6
 
-RDEPEND="${RDEPEND}"
+RDEPEND="${RDEPEND}
+	 app-eselect/eselect-typescript"
 
 DEPEND="${RDEPEND}
         net-libs/nodejs[npm]"
 
-inherit eutils npm-secaudit
+inherit eutils npm-secaudit versionator
 
 MY_PN="TypeScript"
 
@@ -17,7 +18,7 @@ HOMEPAGE="https://www.typescriptlang.org/"
 SRC_URI="https://github.com/Microsoft/TypeScript/archive/v${PV}.tar.gz -> ${PN}-${PV}.tar.gz"
 
 LICENSE="Apache-2.0"
-SLOT="0"
+SLOT="$(get_version_component_range 1-2 ${PV})"
 KEYWORDS="~amd64 ~x86 ~arm ~arm64 ~ppc ~ppc64"
 IUSE=""
 
@@ -33,8 +34,12 @@ src_compile() {
 
 src_install() {
 	npm-secaudit-install "*"
+}
 
-	insinto /usr/bin
-	dosym /usr/$(get_libdir)/node/${PN}/${SLOT}/bin/tsc /usr/bin/tsc
-	dosym /usr/$(get_libdir)/node/${PN}/${SLOT}/bin/tsserver /usr/bin/tsserver
+pkg_postinst() {
+	npm-secaudit_pkg_postinst
+	eselect typescript list | grep ${SLOT} >/dev/null
+	if [[ "$?" == "0" ]] ; then
+		eselect typescript set ${SLOT}
+	fi
 }
