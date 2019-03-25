@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Foundation
+# Copyright 1999-2019 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=6
@@ -24,12 +24,12 @@ IUSE=""
 
 S="${WORKDIR}/${PN}-${COMMIT}"
 
-src_compile() {
+electron-app_src_compile() {
 	export PATH="${S}/node_modules/.bin:$PATH"
 	npm run react-build || die
 	electron-builder -l dir || die
 }
 
-src_install() {
+electron-app_src_install() {
 	electron-desktop-app-install "*" "public/icons/512x512.png" "${PN}" "Development" "/usr/$(get_libdir)/node/${PN}/${SLOT}/dist/linux-unpacked/pullp"
 }
