@@ -29,18 +29,17 @@ src_unpack() {
 
 	cd "${S}"
 
-	npm install electron-context-menu
-	npm install electron-squirrel-startup
-	npm install electron-window-state
-	npm install wurl
+	S="${WORKDIR}/${PN}-${PV}/app" \
+	npm-secaudit_fetch_deps
 
+	S="${WORKDIR}/${PN}-${PV}" \
 	npm-secaudit_fetch_deps
 
 	cd "${S}"
 
 	# fix breakage caused by npm audix fix --force
 	npm uninstall gulp
-	npm install gulp@"<4.0.0"
+	npm install gulp@"<4.0.0" --save-dev || die
 
 	npm-secaudit_src_compile_default
 	npm-secaudit_src_preinst_default
