@@ -8,8 +8,6 @@ EAPI="6"
 
 CORE_V=${PV}
 
-COREFX=corefx-${COREFX_V}
-
 DESCRIPTION="CoreFX is the foundational class libraries for .NET Core. It includes types for collections, file systems, console, JSON, XML, async and many others."
 HOMEPAGE="https://github.com/dotnet/corefx"
 LICENSE="MIT"
@@ -73,8 +71,6 @@ src_unpack() {
 }
 
 _src_prepare() {
-	cp "${FILESDIR}/corefx-${PATCH_V1}-buildtools.patch" "${COREFX_S}/buildtools.patch"
-
 #	default_src_prepare
 	cd "${WORKDIR}"
 	eapply ${_PATCHES[@]}
@@ -100,7 +96,7 @@ _src_compile() {
 	local myarch=""
 
 	# for smoother multitasking (default 50) and to prevent IO starvation
-	export npm_config_maxsockets=5
+	export npm_config_maxsockets=1
 
 	if use heimdal; then
 		# build uses mit-krb5 by default but lets override to heimdal
@@ -128,30 +124,30 @@ _src_compile() {
 
 	# force 1 since it slows down the pc
 	local numproc="1"
-	buildargs_corefx+=" --numproc ${numproc}"
+	export ProcessorCount=${numproc}
+	#buildargs_corefx+=" --numproc ${numproc}"
 
-	#if ! use tests ; then
-		#buildargs_corefx+=" "
-	#else
-		#buildargs_corefx+=" "
-	#fi
+	if ! use tests ; then
+		buildargs_corefx+=" -SkipTests=true -BuildTests=false"
+	else
+		buildargs_corefx+=" -SkipTests=false -BuildTests=true"
+	fi
 
-
-	#einfo "Building CoreFX"
-	#cd "${COREFX_S}" || die
-	#./build-native.sh -${myarch} -${mydebug} -verbose ${buildargs_corefx} || die
-	#if use tests ; then
-	#	einfo "Building CoreFX tests"
-	#	cd "${COREFX_S}"
-	#	./build-tests.sh -${myarch} -${mydebug} -verbose || die
-	#fi
+	einfo "Building CoreFX"
+	cd "${COREFX_S}" || die
+	./build.sh -buildArch -ArchGroup=${myarch} -${mydebug} ${buildargs_corefx} || die
+	if use tests ; then
+		einfo "Building CoreFX tests"
+		cd "${COREFX_S}"
+		./build-tests.sh -buildArch -ArchGroup=${myarch} -${mydebug} || die
+	fi
 }
 
 src_install() {
 	local dest="/opt/dotnet_cli"
 	local ddest="${D}/${dest}"
-	local ddest_core="${ddest}/shared/Microsoft.NETCore.App"
-	local ddest_sdk="${D}/opt/dotnet_core/sdk/${PV}/"
+	local dest_core="${dest}/shared/Microsoft.NETCore.App/${PV}"
+	local ddest_core="${ddest}/shared/Microsoft.NETCore.App/${PV}"
 	local myarch=""
 
 	if [[ ${ARCH} =~ (amd64) ]]; then
@@ -164,7 +160,7 @@ src_install() {
 		myarch="arm"
 	fi
 
-	dodir "${dest}"
+	dodir "${dest_core}"
 
-	cp -a "${COREFX_S}/bin/Linux.${myarch}.Release/native"/* "${ddest_core}/${PV}/" || die
+	cp -a "${COREFX_S}/bin/Linux.${myarch}.Release/native"/* "${ddest_core}"/ || die
 }
