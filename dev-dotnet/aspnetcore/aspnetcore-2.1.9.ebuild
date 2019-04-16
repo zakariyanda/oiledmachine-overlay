@@ -14,7 +14,7 @@ LICENSE="MIT"
 
 IUSE="tests debug"
 
-ASPNETCORE_COMMIT="bd4af873b0d1d810caf31bea125568cfc7858f2f" # exactly 2.1.9
+ASPNETCORE_COMMIT="bd4af873b0d1d810caf31bea125568cfc7858f2f" # exactly ${PV}
 SRC_URI=""
 RESTRICT="fetch"
 REQUIRED_USE="!tests" # broken
