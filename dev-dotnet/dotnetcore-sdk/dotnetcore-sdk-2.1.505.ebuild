@@ -5,6 +5,8 @@ EAPI="6"
 
 CORE_V=2.1.9
 
+# This package is like a virtual package
+# The https://github.com/dotnet/cli is the ".NET Core SDK" package on the GitHub release page not the https://github.com/dotnet/sdk .
 DESCRIPTION="Core functionality needed to create .NET Core projects, that is shared between Visual Studio and CLI"
 HOMEPAGE="https://github.com/dotnet/sdk"
 LICENSE="MIT"
@@ -17,15 +19,14 @@ RESTRICT="fetch"
 SLOT="0"
 KEYWORDS="~amd64 ~x86 ~arm64 ~arm"
 
-RDEPEND="=dev-dotnet/core-${CORE_V}
+RDEPEND2="=dev-dotnet/core-${CORE_V}
 	 =dev-dotnet/coreclr-${CORE_V}
 	 =dev-dotnet/corefx-${CORE_V}
 	 =dev-dotnet/cli-tools-${PV}
 	 =dev-dotnet/core-setup-${CORE_V}
 	 =dev-dotnet/aspnetcore-${CORE_V}"
-DEPEND="${RDEPEND}"
 
 pkg_setup() {
 	# split due to flaky servers
-	die "Still in development"
+	ewarn "Still in development"
 }
