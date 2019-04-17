@@ -78,8 +78,8 @@ src_unpack() {
 _src_prepare() {
 
 #	default_src_prepare
-	cd "${WORKDIR}"
-	eapply ${_PATCHES[@]}
+	cd "${CORECLR_S}"
+	eapply -p2 ${_PATCHES[@]}
 
 	# allow verbose output
 	local F=$(grep -l -r -e "__init_tools_log" $(find ${WORKDIR} -name "*.sh"))
