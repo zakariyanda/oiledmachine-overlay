@@ -4,7 +4,7 @@
 EAPI=6
 
 RDEPEND="${RDEPEND}
-	 >=dev-util/electron-1.7.13"
+	 >=dev-util/electron-1.8.8"
 
 DEPEND="${RDEPEND}
         net-libs/nodejs[npm]"
