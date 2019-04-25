@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Foundation
+# Copyright 1999-2019 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=6
@@ -9,6 +9,7 @@ inherit multilib-build unpacker linux-info
 DESCRIPTION="New generation AMD closed-source drivers for Southern Islands (HD7730 Series) and newer chipsets"
 HOMEPAGE="https://www.amd.com/en/support/kb/release-notes/rn-rad-lin-18-50-unified"
 PKG_VER=${PV:0:5}
+PKG_VER_MAJ=${PV:0:2}
 PKG_REV=${PV:6:6}
 PKG_ARCH="ubuntu"
 PKG_ARCH_VER="18.04"
@@ -23,6 +24,7 @@ PKG_VER_AMF="1.4.11"
 PKG_VER_ID="1.0.0"
 PKG_VER_GST_OMX="1.0.0.1"
 PKG_VER_LLVM="7.0"
+PKG_VER_LLVM_MAJ="7"
 PKG_VER_LIBWAYLAND="1.15.0"
 PKG_VER_WAYLAND_PROTO="1.16"
 PKG_VER_GLAMOR="1.19.0"
@@ -763,10 +765,10 @@ src_install() {
 	if use amf ; then
 		if use abi_x86_64 ; then
 			exeinto /usr/lib64/opengl/amdgpu/lib
-			doexe opt/amdgpu-pro/lib/x86_64-linux-gnu/libamfrt64.so.18.50
-			dosym libamfrt64.so.18.50 /usr/lib64/opengl/amdgpu/lib/libamfrt64.so.18
-			dosym libamfrt64.so.18.50 /usr/lib64/opengl/amdgpu/lib/libamfrt64.so
-			dosym libamfrt64.so.18.50 /usr/lib64/opengl/amdgpu/lib/libamfrt64.so.1 # from Gentoo QA notice when installing
+			doexe opt/amdgpu-pro/lib/x86_64-linux-gnu/libamfrt64.so.${PKG_VER}
+			dosym libamfrt64.so.${PKG_VER} /usr/lib64/opengl/amdgpu/lib/libamfrt64.so.${PKG_VER_MAJ}
+			dosym libamfrt64.so.${PKG_VER} /usr/lib64/opengl/amdgpu/lib/libamfrt64.so
+			dosym libamfrt64.so.${PKG_VER} /usr/lib64/opengl/amdgpu/lib/libamfrt64.so.1 # from Gentoo QA notice when installing
 		fi
 	fi
 
@@ -800,32 +802,34 @@ src_install() {
 
 	# Install the shared LLVM libraries that Gentoo doesn't produce
 	if use abi_x86_64 ; then
-		exeinto /usr/lib64/opengl/amdgpu/lib/
-		doexe opt/amdgpu/lib/x86_64-linux-gnu/BugpointPasses.so
-		doexe opt/amdgpu/lib/x86_64-linux-gnu/libLLVM-7.so
-		doexe opt/amdgpu/lib/x86_64-linux-gnu/libLTO.so.7
-		doexe opt/amdgpu/lib/x86_64-linux-gnu/LLVMHello.so
-		doexe opt/amdgpu/lib/x86_64-linux-gnu/TestPlugin.so
-		exeinto /usr/lib64/opengl/amdgpu/lib/llvm-7.0/lib/
-		doexe opt/amdgpu/lib/x86_64-linux-gnu/llvm-7.0/lib/BugpointPasses.so
-		doexe opt/amdgpu/lib/x86_64-linux-gnu/llvm-7.0/lib/libLLVM-7.so
-		doexe opt/amdgpu/lib/x86_64-linux-gnu/llvm-7.0/lib/libLTO.so.7
-		doexe opt/amdgpu/lib/x86_64-linux-gnu/llvm-7.0/lib/LLVMHello.so
-		doexe opt/amdgpu/lib/x86_64-linux-gnu/llvm-7.0/lib/TestPlugin.so
+		exeinto /usr/lib64/opengl/amdgpu/lib/llvm-${PKG_VER_LLVM}/lib/
+		doexe opt/amdgpu/lib/x86_64-linux-gnu/llvm-${PKG_VER_LLVM}/lib/BugpointPasses.so
+		doexe opt/amdgpu/lib/x86_64-linux-gnu/llvm-${PKG_VER_LLVM}/lib/libLLVM-${PKG_VER_LLVM_MAJ}.so
+		doexe opt/amdgpu/lib/x86_64-linux-gnu/llvm-${PKG_VER_LLVM}/lib/libLTO.so.${PKG_VER_LLVM_MAJ}
+		doexe opt/amdgpu/lib/x86_64-linux-gnu/llvm-${PKG_VER_LLVM}/lib/LLVMHello.so
+		doexe opt/amdgpu/lib/x86_64-linux-gnu/llvm-${PKG_VER_LLVM}/lib/TestPlugin.so
+		local d="${EPREFIX}/usr/lib64/opengl/amdgpu/lib"
+		local s="/usr/lib64/opengl/amdgpu/lib/llvm-${PKG_VER_LLVM}/lib"
+		dosym "${s}"/BugpointPasses.so "${d}"/BugpointPasses.so
+		dosym "${s}"/libLLVM-${PKG_VER_LLVM_MAJ}.so "${d}"/libLLVM-${PKG_VER_LLVM_MAJ}.so
+		dosym "${s}"/libLTO.so.${PKG_VER_LLVM_MAJ} "${d}"/libLTO.so.${PKG_VER_LLVM_MAJ}
+		dosym "${s}"/LLVMHello.so "${d}"/LLVMHello.so
+		dosym "${s}"/TestPlugin.so "${d}"/TestPlugin.so
 	fi
 	if use abi_x86_32 ; then
-		exeinto /usr/lib32/opengl/amdgpu/lib/
-		doexe opt/amdgpu/lib/i386-linux-gnu/BugpointPasses.so
-		doexe opt/amdgpu/lib/i386-linux-gnu/libLLVM-7.so
-		doexe opt/amdgpu/lib/i386-linux-gnu/libLTO.so.7
-		doexe opt/amdgpu/lib/i386-linux-gnu/LLVMHello.so
-		doexe opt/amdgpu/lib/i386-linux-gnu/TestPlugin.so
-		exeinto /usr/lib32/opengl/amdgpu/lib/llvm-7.0/lib/
-		doexe opt/amdgpu/lib/i386-linux-gnu/llvm-7.0/lib/BugpointPasses.so
-		doexe opt/amdgpu/lib/i386-linux-gnu/llvm-7.0/lib/libLLVM-7.so
-		doexe opt/amdgpu/lib/i386-linux-gnu/llvm-7.0/lib/libLTO.so.7
-		doexe opt/amdgpu/lib/i386-linux-gnu/llvm-7.0/lib/LLVMHello.so
-		doexe opt/amdgpu/lib/i386-linux-gnu/llvm-7.0/lib/TestPlugin.so
+		exeinto /usr/lib32/opengl/amdgpu/lib/llvm-${PKG_VER_LLVM}/lib/
+		doexe opt/amdgpu/lib/i386-linux-gnu/llvm-${PKG_VER_LLVM}/lib/BugpointPasses.so
+		doexe opt/amdgpu/lib/i386-linux-gnu/llvm-${PKG_VER_LLVM}/lib/libLLVM-${PKG_VER_LLVM_MAJ}.so
+		doexe opt/amdgpu/lib/i386-linux-gnu/llvm-${PKG_VER_LLVM}/lib/libLTO.so.${PKG_VER_LLVM_MAJ}
+		doexe opt/amdgpu/lib/i386-linux-gnu/llvm-${PKG_VER_LLVM}/lib/LLVMHello.so
+		doexe opt/amdgpu/lib/i386-linux-gnu/llvm-${PKG_VER_LLVM}/lib/TestPlugin.so
+		local d="${EPREFIX}/usr/lib32/opengl/amdgpu/lib"
+		local s="/usr/lib32/opengl/amdgpu/lib/llvm-${PKG_VER_LLVM}/lib"
+		dosym "${s}"/BugpointPasses.so "${d}"/BugpointPasses.so
+		dosym "${s}"/libLLVM-${PKG_VER_LLVM_MAJ}.so "${d}"/libLLVM-${PKG_VER_LLVM_MAJ}.so
+		dosym "${s}"/libLTO.so.${PKG_VER_LLVM_MAJ} "${d}"/libLTO.so.${PKG_VER_LLVM_MAJ}
+		dosym "${s}"/LLVMHello.so "${d}"/LLVMHello.so
+		dosym "${s}"/TestPlugin.so "${d}"/TestPlugin.so
 	fi
 
 	# Install xorg drivers
