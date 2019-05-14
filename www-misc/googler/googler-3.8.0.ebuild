@@ -7,9 +7,11 @@ PYTHON_COMPAT=( python{3_4,3_5,3_6} )
 
 inherit eutils
 
+MY_PV="3.8"
+
 DESCRIPTION="Google from the terminal"
 HOMEPAGE="https://github.com/jarun/googler"
-SRC_URI="https://github.com/jarun/${PN}/archive/v3.8.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/jarun/${PN}/archive/v${MY_PV}.tar.gz -> ${P}.tar.gz"
 LICENSE="GPL-3"
 
 SLOT="0"
@@ -19,7 +21,7 @@ IUSE=""
 
 DEPEND=""
 RDEPEND="${DEPEND}"
-S="${WORKDIR}/${P}"
+S="${WORKDIR}/${PN}-${MY_PV}"
 
 export PREFIX="/usr"
 export DOCDIR="/usr/share/${P}"
