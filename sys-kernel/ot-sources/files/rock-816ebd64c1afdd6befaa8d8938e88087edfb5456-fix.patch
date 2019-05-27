@@ -1,6 +1,6 @@
---- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c.orig	2019-05-22 09:36:34.472310076 -0700
-+++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c	2019-05-22 09:54:23.143266808 -0700
-@@ -5378,78 +5378,6 @@ static void amdgpu_dm_commit_planes(stru
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c.orig	2019-05-25 23:48:06.532347118 -0700
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c	2019-05-25 23:52:32.576198422 -0700
+@@ -5363,78 +5363,6 @@ static void amdgpu_dm_commit_planes(stru
  
  		dc_plane = dm_new_plane_state->dc_state;
  
@@ -79,7 +79,7 @@
  		bundle->surface_updates[planes_count].surface = dc_plane;
  		if (new_pcrtc_state->color_mgmt_changed) {
  			bundle->surface_updates[planes_count].gamma = dc_plane->gamma_correction;
-@@ -5476,6 +5404,70 @@ static void amdgpu_dm_commit_planes(stru
+@@ -5461,6 +5389,70 @@ static void amdgpu_dm_commit_planes(stru
  		bundle->plane_infos[planes_count].dcc = dc_plane->dcc;
  		bundle->surface_updates[planes_count].plane_info = &bundle->plane_infos[planes_count];
  
