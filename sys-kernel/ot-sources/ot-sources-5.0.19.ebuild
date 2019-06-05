@@ -59,7 +59,7 @@ DISABLE_DEBUG_V="1.1"
 AMD_STAGING_DRM_NEXT_LATEST="amd-staging-drm-next"
 AMD_STAGING_DRM_NEXT_DIR="amd-staging-drm-next"
 
-AMD_STAGING_DRM_NEXT_SNAPSHOT="d97852aeef73a6bf35d01ef8fab0d93cd16a2797" # latest commit I tested
+AMD_STAGING_DRM_NEXT_SNAPSHOT="f1e5e913028669c2bbac6664b8f01cb124349692" # latest commit I tested
 # 2019-05-24 drm/amdgpu: sort probed modes before adding common modes
 AMD_STAGING_DRM_NEXT_STABLE="f7fa4d8745fce7db056ee9fa040c6e31b50f2389" # corresponds to 19.10 picked commit from latest amd-staging-drm-next
 # 2019-04-17 drm/amdgpu: amdgpu_device_recover_vram got NULL of shadow->parent
@@ -97,9 +97,7 @@ AMD_STAGING_LATEST_INTERSECTS_ROCK_MILESTONE="2941c091ffe6ad7a891c7961d6548d9404
 AMD_STAGING_SNAPSHOT_INTERSECTS_ROCK_MILESTONE="2941c091ffe6ad7a891c7961d6548d9404b040c2" # corresponds to 'A
 AMD_STAGING_MILESTONE_INTERSECTS_ROCK_MILESTONE="2941c091ffe6ad7a891c7961d6548d9404b040c2" # corresponds to 'A
 
-AMD_STAGING_LATEST_INTERSECTS_5_X="d1a3e239a6016f2bb42a91696056e223982e8538" # corresponds to 'B
-AMD_STAGING_SNAPSHOT_INTERSECTS_5_X="d1a3e239a6016f2bb42a91696056e223982e8538" # corresponds to 'B
-AMD_STAGING_MILESTONE_INTERSECTS_5_X="d1a3e239a6016f2bb42a91696056e223982e8538" # corresponds to 'B
+AMD_STAGING_INTERSECTS_5_X="d1a3e239a6016f2bb42a91696056e223982e8538" # corresponds to 'B
 
 IUSE="bfq bmq amd-staging-drm-next-latest amd-staging-drm-next-snapshot amd-staging-drm-next-milestone +cfs disable_debug +graysky2 muqss +o3 pds rock-latest rock-snapshot rock-milestone uksm tresor tresor_aesni tresor_i686 tresor_x86_64 tresor_sysfs -zentune"
 REQUIRED_USE="^^ ( muqss pds cfs bmq )
@@ -462,6 +460,10 @@ function fetch_amd_staging_drm_next() {
 }
 
 function fetch_amd_staging_drm_next_commits() {
+	local distdir=${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}
+	d="${distdir}/ot-sources-src/linux-${AMD_STAGING_DRM_NEXT_DIR}"
+	cd "${d}"
+
 	local target
 	if use amd-staging-drm-next-snapshot ; then
 		target="${AMD_STAGING_DRM_NEXT_SNAPSHOT}"
@@ -505,18 +507,10 @@ function fetch_amd_staging_drm_next_commits() {
 		einfo "amd-staging-drm-next-snapshot and rock-milestone"
 		base="${AMD_STAGING_MILESTONE_INTERSECTS_ROCK_MILESTONE}"
 
-	elif use amd-staging-drm-next-latest && ! use rock-latest && ! use rock-milestone ; then
-		einfo "amd-staging-drm-next-latest and 5.x"
+	elif is_amd_staging_drm_next && ! is_rock ; then
+		einfo "amd-staging-drm-next-* and 5.x"
 		# use 5.1.x
-		base="${AMD_STAGING_LATEST_INTERSECTS_5_X}"
-	elif use amd-staging-drm-next-snapshot && ! use rock-latest && ! use rock-milestone ; then
-		einfo "amd-staging-drm-next-snapshot and 5.x"
-		# use 5.1.x
-		base="${AMD_STAGING_SNAPSHOT_INTERSECTS_5_X}"
-	elif use amd-staging-drm-next-milestone && ! use rock-latest && ! use rock-milestone ; then
-		einfo "amd-staging-drm-next-milestone and 5.x"
-		# use 5.1.x
-		base="${AMD_STAGING_MILESTONE_INTERSECTS_5_X}"
+		base="${AMD_STAGING_INTERSECTS_5_X}"
 	else
 		die "cannot handle case"
 	fi
@@ -631,6 +625,10 @@ function get_rock_patch_index() {
 }
 
 function fetch_rock_commits() {
+	local distdir=${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}
+	d="${distdir}/ot-sources-src/linux-${ROCK_DIR}"
+	cd "${d}"
+
 	local target
 	if use rock-snapshot ; then
 		target="${ROCK_SNAPSHOT}"
