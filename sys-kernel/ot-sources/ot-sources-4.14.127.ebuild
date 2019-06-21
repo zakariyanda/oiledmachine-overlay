@@ -11,12 +11,18 @@
 # BFQ updates:                  https://github.com/torvalds/linux/compare/v5.0...zen-kernel:5.0/bfq-backports
 # TRESOR:			http://www1.informatik.uni-erlangen.de/tresor
 
+# This one exist to debug tresor.  It is likely not working properly due to the two commits below.  See the 4.9.x ebuild instead.
+
 # tresor passes cipher but not skcipher in self test (/proc/crypto); there is a error in dmesg
 
 #[    4.036411] alg: skcipher: setkey failed on test 2 for ecb(tresor-driver): flags=200000
 #[    4.038166] alg: skcipher: Failed to load transform for ecb(tresor): -2
 #[    4.042266] alg: skcipher: setkey failed on test 3 for cbc(tresor-driver): flags=200000
 #[    4.043783] alg: skcipher: Failed to load transform for cbc(tresor): -2
+
+# commits that cause this skcipher-cbc-ecb error:
+# https://github.com/torvalds/linux/commit/12773d932fc22c60e0d5a20660d564542fab811b#diff-0decf6ca702623333221930ec9a62432
+# https://github.com/torvalds/linux/commit/7a7ffe65c8c5fbf272b132d8980b2511d5e5fc98#diff-5ae9b7f211e23aac3df5f2b8f3b8eada
 
 EAPI="6"
 ETYPE="sources"
