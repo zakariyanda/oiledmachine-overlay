@@ -1,10 +1,9 @@
-# Copyright 1999-2017 Gentoo Foundation
+# Copyright 1999-2019 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
-# $Header: $
 
 EAPI="6"
 
-PYTHON_COMPAT=( python{2_7,3_3,3_4} )
+PYTHON_COMPAT=( python{2_7,3_3,3_4,3_5,3_6,3_7} )
 
 inherit cmake-utils multilib python-r1
 
@@ -65,6 +64,9 @@ src_install() {
         dodoc -r html || ewarn "dodoc failed"
         cd -
     fi
+
+    mkdir -p "${D}"/usr/$(get_libdir) || die
+    mv "${D}"/usr/lib/* "${D}"/usr/$(get_libdir) || die
 }
 
 pkg_postinst() {
