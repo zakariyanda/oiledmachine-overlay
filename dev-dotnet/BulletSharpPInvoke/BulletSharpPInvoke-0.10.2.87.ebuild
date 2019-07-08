@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Foundation
+# Copyright 1999-2019 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=6
@@ -18,7 +18,7 @@ USE_DOTNET="net40 net45 net46"
 IUSE="${USE_DOTNET} debug +gac"
 REQUIRED_USE="|| ( ${USE_DOTNET} ) gac"
 
-RDEPEND="sci-physics/bullet:0/2.87"
+RDEPEND="=sci-physics/bullet-${LIBBULLETC_PV}"
 DEPEND="${RDEPEND}
 	>=dev-lang/mono-4
 "
