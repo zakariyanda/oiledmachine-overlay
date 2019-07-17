@@ -53,7 +53,7 @@ PATCH_O3_RO_COMMIT="93d7ee1036fc9ae0f868d59aec6eabd5bdb4a2c9"
 PATCH_CK_MAJOR="5.0"
 PATCH_CK_MAJOR_MINOR="5.1"
 PATCH_CK_REVISION="1"
-K_GENPATCHES_VER="15"
+K_GENPATCHES_VER="17"
 PATCH_GP_MAJOR_MINOR_REVISION="${K_MAJOR_MINOR}-${K_GENPATCHES_VER}"
 PATCH_GRAYSKY_COMMIT="87168bfa27b782e1c9435ba28ebe3987ddea8d30"
 PATCH_PDS_MAJOR_MINOR="5.0"
@@ -291,6 +291,10 @@ pkg_setup() {
 		einfo "https://github.com/RadeonOpenCompute/ROCK-Kernel-Driver/blob/master/drivers/gpu/drm/amd/amdkfd/kfd_device.c"
 		einfo "for the exception.  For supported CPUs see"
 		einfo "https://rocm.github.io/hardware.html"
+	fi
+
+	if is_amd_staging_drm_next ; then
+		ewarn "Patching with amd-staging-drm-next is in testing it may cause runtime problems."
 	fi
 }
 
