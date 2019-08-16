@@ -104,7 +104,7 @@ src_install() {
 	enupkg "${WORKDIR}/${NUSPEC_ID}.${NUSPEC_VERSION}.nupkg"
 
 	if use developer ; then
-               	insinto "/usr/$(get_libdir)/mono/${PN}"
+		insinto "/usr/$(get_libdir)/mono/${PN}"
 		doins "${DLL_PATH}/${DIR}/${DLL_NAME}.dll.mdb"
 		doins "${DLL_PATH}/${DIR}/System.Web.WebPages.Razor.dll.mdb"
 	fi
