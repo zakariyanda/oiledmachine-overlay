@@ -1,17 +1,16 @@
-# Copyright 1999-2017 Gentoo Foundation
+# Copyright 1999-2019 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
-# $Id$
 
 EAPI=6
 inherit mono-env gac nupkg
 
-REPO_NAME="aspnetwebstack"
-HOMEPAGE="https://github.com/ASP-NET-MVC/aspnetwebstack"
+REPO_NAME="AspNetWebStack"
+HOMEPAGE="https://github.com/aspnet/AspNetWebStack"
 
 EGIT_BRANCH="master"
 EGIT_COMMIT="4e40cdef9c8a8226685f95ef03b746bc8322aa92"
 SRC_URI="${HOMEPAGE}/archive/${EGIT_BRANCH}/${EGIT_COMMIT}.tar.gz -> ${REPO_NAME}-${EGIT_COMMIT}.tar.gz
-	https://github.com/mono/mono/raw/master/mcs/class/mono.snk"
+	 https://github.com/mono/mono/raw/master/mcs/class/mono.snk"
 RESTRICT="mirror"
 #S="${WORKDIR}/${REPO_NAME}-${EGIT_COMMIT}"
 S="${WORKDIR}/${REPO_NAME}-${EGIT_BRANCH}"
@@ -113,7 +112,7 @@ src_install() {
 	enupkg "${WORKDIR}/${NUSPEC_ID}.${NUSPEC_VERSION}.nupkg"
 
 	if use developer ; then
-               	insinto "/usr/$(get_libdir)/mono/${PN}"
+		insinto "/usr/$(get_libdir)/mono/${PN}"
 		doins "${DLL_PATH}/${DIR}/${DLL_NAME}.dll.mdb"
 		doins "${DLL_PATH}/${DIR}/System.Web.WebPages.Deployment.dll.mdb"
 		doins "${DLL_PATH}/${DIR}/System.Web.Helpers.dll.mdb"
