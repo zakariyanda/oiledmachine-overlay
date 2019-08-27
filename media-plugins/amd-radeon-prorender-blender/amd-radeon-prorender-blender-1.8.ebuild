@@ -13,7 +13,7 @@ HOMEPAGE_DL="https://www.amd.com/en/technologies/radeon-prorender-downloads"
 
 PLUGIN_NAME="rprblender"
 FN="radeonprorenderforblender.run"
-SRC_URI="https://www2.ati.com/other/${FN}"
+SRC_URI="https://www2.ati.com/other/${FN} -> ${P}.run"
 
 RESTRICT="fetch strip"
 
@@ -69,7 +69,7 @@ pkg_nofetch() {
 	local distdir=${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}
 	einfo "Please download"
 	einfo "  - ${FN}"
-	einfo "from ${HOMEPAGE_DL} and place them in ${distdir}"
+	einfo "from ${HOMEPAGE_DL} and rename it to ${P}.run place it in ${distdir}"
 }
 
 _registration_link_nochecker() {
@@ -124,8 +124,8 @@ _pkg_setup() {
 	if use checker ; then
 		# Checker needs OpenCL or it will crash
 		# The checker will check your hardware for compatibility and generate a registration url based on BLENDER_VER and KERNEL_VER
-		yes | BLENDER_VERSION=${BLENDER_VER_NO_SUB} ./addon/checker || die
-		URL=$(yes | BLENDER_VERSION=${BLENDER_VER_NO_SUB} ./addon/checker | grep -o https.*)
+		yes | BLENDER_VERSION=${APPVERSION} ./addon/checker || die
+		URL=$(yes | BLENDER_VERSION=${APPVERSION} ./addon/checker | grep -o https.*)
 	else
 		ewarn "Disabling checker is experimental."
 	fi
@@ -151,7 +151,7 @@ src_unpack() {
 
 	cd "${S}"
 
-	unpack_makeself ${A}
+	unpack_makeself ${P}.run
 
 	cd "${WORKDIR}"
 	unpack_zip "${S}"/addon/addon.zip
