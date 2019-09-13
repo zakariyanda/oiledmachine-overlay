@@ -3,7 +3,7 @@
 
 EAPI="6"
 
-K_GENPATCHES_VER="10"
+K_GENPATCHES_VER="12"
 PATCH_BMQ_VER="099"
 
 function ot-kernel-common_apply_genpatch_base_patchset() {
