@@ -14,7 +14,7 @@ inherit eutils python-r1 ruby-ng
 
 DESCRIPTION="A delightful community-driven framework for managing your zsh configuration that includes optional plugins and themes."
 HOMEPAGE="http://ohmyz.sh/"
-COMMIT="9524db7398f405b26091f58fa8e2125d4e440a24"
+COMMIT="32338fd40cae45c775dadc34ae05476811a3834b"
 FN="${COMMIT}.zip"
 A_URL="https://github.com/robbyrussell/oh-my-zsh/archive/${FN}"
 SRC_URI="${A_URL} -> ${P}.zip"
