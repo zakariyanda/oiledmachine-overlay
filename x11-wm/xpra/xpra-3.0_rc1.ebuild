@@ -5,7 +5,7 @@ EAPI=6
 
 # PyCObject_Check and PyCObject_AsVoidPtr vanished with python 3.3
 PYTHON_COMPAT=( python3_4 python3_5 python3_6 python3_7 )
-inherit xdg distutils-r1 eutils flag-o-matic linux-info user tmpfiles prefix versionator
+inherit distutils-r1 eutils flag-o-matic linux-info prefix user tmpfiles versionator xdg
 
 DESCRIPTION="X Persistent Remote Apps (xpra) and Partitioning WM (parti) based on wimpiggy"
 HOMEPAGE="http://xpra.org/ http://xpra.org/src/"
@@ -21,28 +21,66 @@ REQUIRED_USE+=" python_targets_python3_4? ( gtk3 !gtk2 ) python_targets_python3_
 
 S="${WORKDIR}/xpra-${MY_PV//_/-}"
 
-#	opengl? ( client jpeg webp )
 REQUIRED_USE="${PYTHON_REQUIRED_USE}
 	avahi? ( dbus )
-	client? ( enc_x264? ( dec_avcodec2 ) enc_x265? ( dec_avcodec2 ) )
-	clipboard? ( || ( server client ) || ( gtk2 gtk3 ) )
+	client? ( enc_x264? ( dec_avcodec2 )
+		  enc_x265? ( dec_avcodec2 ) )
+	clipboard? ( || ( client server )
+		     || ( gtk2 gtk3 ) )
 	cups? ( dbus )
 	opengl? ( client )
 	sd_listen? ( systemd )
-	|| ( client server )
-	"
-#	jpeg? ( pillow )
-#	webp? ( pillow )"
+	|| ( client server )"
 
-#	dev-python/python-uinput
 COMMON_DEPEND="${PYTHON_DEPS}
+	cuda? ( dev-python/pycuda[${PYTHON_USEDEP}]
+	      >=x11-drivers/nvidia-drivers-352.31 )
+	csc_libyuv? ( media-libs/libyuv )
+	csc_swscale? ( !libav? ( >=media-video/ffmpeg-1.2.2:0= )
+			libav? ( media-video/libav:0= )	)
+	dec_avcodec2? ( !libav? ( >=media-video/ffmpeg-3.1:0=[x264,x265] )
+			 libav? ( media-video/libav:0=[x264,x265] ) )
 	dev-lang/python[ssl?]
 	dev-python/pygtk:2[python_targets_python2_7]
-	gtk2? (	x11-libs/gtk+:2
-		dev-python/pygobject:2[${PYTHON_USEDEP}] )
-	gtk3? (	x11-libs/gtk+:3
+	gtk2? (	dev-python/pygobject:2[${PYTHON_USEDEP}]
+		x11-libs/gtk+:2 )
+	enc_ffmpeg? ( !libav? ( >=media-video/ffmpeg-4.0:0= )
+		       libav? ( media-video/libav:0= ) )
+	enc_x264? ( !libav? ( >=media-video/ffmpeg-1.0.4:0=[x264] )
+		     libav? ( media-video/libav:0=[x264] )
+		     media-libs/x264 )
+	enc_x265? ( !libav? ( >=media-video/ffmpeg-2:0=[x264] )
+		     libav? ( media-video/libav:0=[x264] )
+		     media-libs/x265 )
+	gtk3? (	dev-libs/gobject-introspection
 		dev-python/pygobject:3[${PYTHON_USEDEP}]
-		dev-libs/gobject-introspection )
+		x11-libs/gtk+:3 )
+	jpeg? ( >=media-libs/libjpeg-turbo-1.4 )
+	minify? ( || ( dev-util/uglifyjs
+		       dev-util/yuicompressor ) )
+	nvenc? ( dev-python/numpy[${PYTHON_USEDEP}]
+		 dev-python/pycuda[${PYTHON_USEDEP}]
+		 media-video/nvidia-video-codec
+	       >=x11-drivers/nvidia-drivers-418.30 )
+	nvfbc? ( dev-python/numpy[${PYTHON_USEDEP}]
+		 dev-python/pycuda[${PYTHON_USEDEP}]
+	       >=x11-drivers/nvidia-drivers-410.66 )
+	opengl? ( dev-python/numpy[${PYTHON_USEDEP}]
+		  dev-python/pygtkglext )
+	pam? ( sys-libs/pam )
+	pillow? ( dev-python/pillow[${PYTHON_USEDEP}] )
+	pulseaudio? ( media-sound/pulseaudio )
+	sound? ( dev-libs/gobject-introspection
+		 dev-python/gst-python:1.0[${PYTHON_USEDEP}]
+		 media-libs/gst-plugins-base:1.0
+		 media-libs/gstreamer:1.0 )
+	systemd? ( sys-apps/systemd )
+	v4l2? ( media-video/v4l2loopback
+		sys-kernel/linux-headers )
+	vpx? ( >=media-libs/libvpx-1.4 virtual/ffmpeg )
+	vsock? ( sys-kernel/linux-headers )
+	webp? ( >=media-libs/libwebp-0.5[opengl?] )
+	websockets? ( dev-python/websockify[${PYTHON_USEDEP}] )
 	x11-libs/libX11
 	x11-libs/libXcomposite
 	x11-libs/libXdamage
@@ -50,84 +88,33 @@ COMMON_DEPEND="${PYTHON_DEPS}
 	x11-libs/libXrandr
 	x11-libs/libXtst
 	x11-libs/libxkbfile
-	csc_swscale? (
-		!libav? ( >=media-video/ffmpeg-1.2.2:0= )
-		libav? ( media-video/libav:0= )
-	)
-	csc_libyuv? ( media-libs/libyuv )
-	cuda? ( >=x11-drivers/nvidia-drivers-352.31
-		dev-python/pycuda[${PYTHON_USEDEP}] )
-	dec_avcodec2? (
-		!libav? ( >=media-video/ffmpeg-3.1:0=[x264,x265] )
-		libav? ( media-video/libav:0=[x264,x265] )
-	)
-	enc_ffmpeg? (
-		!libav? ( >=media-video/ffmpeg-4.0:0= )
-		libav? ( media-video/libav:0= )
-	)
-	enc_x264? ( media-libs/x264
-		!libav? ( >=media-video/ffmpeg-1.0.4:0=[x264] )
-		libav? ( media-video/libav:0=[x264] )
-	)
-	enc_x265? ( media-libs/x265
-		!libav? ( >=media-video/ffmpeg-2:0=[x264] )
-		libav? ( media-video/libav:0=[x264] ) )
-	jpeg? ( >=media-libs/libjpeg-turbo-1.4 )
-	minify? ( || ( dev-util/yuicompressor dev-util/uglifyjs ) )
-	nvenc? ( >=x11-drivers/nvidia-drivers-418.30
-		dev-python/numpy[${PYTHON_USEDEP}]
-		dev-python/pycuda[${PYTHON_USEDEP}]
-		media-video/nvidia-video-codec )
-	nvfbc? ( >=x11-drivers/nvidia-drivers-410.66
-		dev-python/numpy[${PYTHON_USEDEP}]
-		dev-python/pycuda[${PYTHON_USEDEP}] )
-	opengl? ( dev-python/pygtkglext
-		  dev-python/numpy[${PYTHON_USEDEP}] )
-	pam? ( sys-libs/pam )
-	pillow? ( dev-python/pillow[${PYTHON_USEDEP},webp] )
-	pulseaudio? ( media-sound/pulseaudio )
-	sound? ( media-libs/gstreamer:1.0
-		media-libs/gst-plugins-base:1.0
-		dev-python/gst-python:1.0[${PYTHON_USEDEP}]
-		dev-libs/gobject-introspection )
-	systemd? ( sys-apps/systemd )
-	v4l2? ( sys-kernel/linux-headers )
-	vpx? ( >=media-libs/libvpx-1.4 virtual/ffmpeg )
-	vsock? ( sys-kernel/linux-headers )
-	webp? ( >=media-libs/libwebp-0.5[opengl?] )
-	websockets? ( dev-python/websockify[${PYTHON_USEDEP}] )
-	xdg? ( x11-misc/xdg-utils )
-	"
+	xdg? ( x11-misc/xdg-utils )"
 
-#		media-video/ffmpeg[opengl]
 RDEPEND="${COMMON_DEPEND}
-	dev-python/netifaces[${PYTHON_USEDEP}]
-	dev-python/rencode[${PYTHON_USEDEP}]
-	virtual/ssh
-	x11-apps/xmodmap
 	cups? ( dev-python/pycups[${PYTHON_USEDEP}] )
 	dbus? ( dev-python/dbus-python[${PYTHON_USEDEP}] )
+	dev-python/netifaces[${PYTHON_USEDEP}]
+	dev-python/rencode[${PYTHON_USEDEP}]
 	lz4? ( dev-python/lz4[${PYTHON_USEDEP}] )
 	lzo? ( >=dev-python/python-lzo-0.7.0[${PYTHON_USEDEP}] )
-	opengl? (
-		client? ( dev-python/pyopengl_accelerate[${PYTHON_USEDEP}] )
-		x11-base/xorg-drivers[video_cards_dummy]
-	)
+	opengl? ( client? ( dev-python/pyopengl_accelerate[${PYTHON_USEDEP}] )
+		  x11-base/xorg-drivers[video_cards_dummy] )
 	server? ( x11-base/xorg-server[-minimal,xvfb]
-		x11-drivers/xf86-input-void
-	)
+		  x11-drivers/xf86-input-void )
+	virtual/ssh
 	webcam? ( dev-python/numpy[${PYTHON_USEDEP}]
-		>=media-libs/opencv-2.0[python]
-		dev-python/pyinotify[${PYTHON_USEDEP}] )"
+		  dev-python/pyinotify[${PYTHON_USEDEP}]
+		>=media-libs/opencv-2.0[python] )
+	x11-apps/xmodmap"
 DEPEND="${COMMON_DEPEND}
-	virtual/pkgconfig
+	cuda? ( dev-util/nvidia-cuda-sdk )
 	>=dev-python/cython-0.16[${PYTHON_USEDEP}]
-	cuda? ( dev-util/nvidia-cuda-sdk )"
+	virtual/pkgconfig"
 
 PATCHES=( "${FILESDIR}"/${PN}-2.5.0_rc5-ignore-gentoo-no-compile.patch
-	"${FILESDIR}"/${PN}-2.0-suid-warning.patch
-	"${FILESDIR}"/${PN}-2.5.0_rc5-openrc-init-fix.patch
-	"${FILESDIR}"/${PN}-3.0_rc1-ldconfig-skip.patch)
+	  "${FILESDIR}"/${PN}-2.0-suid-warning.patch
+	  "${FILESDIR}"/${PN}-2.5.0_rc5-openrc-init-fix.patch
+	  "${FILESDIR}"/${PN}-3.0_rc1-ldconfig-skip.patch )
 
 pkg_setup() {
 	if use v4l2 ; then
@@ -161,8 +148,7 @@ python_configure_all() {
 		-i setup.py || die
 
 	mydistutilsargs=(
-		--without-PIC
-		--without-Xdummy
+		$(use_with avahi mdns)
 		$(use_with client)
 		$(use_with clipboard)
 		$(use_with cuda cuda_kernels)
@@ -181,25 +167,26 @@ python_configure_all() {
 		$(use_with html5_brotli)
 		$(use_with jpeg jpeg_encoder)
 		$(use_with jpeg jpeg_decoder)
-		$(use_with avahi mdns)
 		$(use_with minify)
 		$(use_with opengl)
+		--without-PIC
 		$(use_with pam)
 		$(use_with pillow)
-		$(use_with nvenc)
 		$(use_with notifications)
-		$(use_with server shadow)
-		$(use_with server)
-		$(use_with sound)
+		$(use_with nvenc)
 		$(use_with sd_listen)
+		$(use_with server)
+		$(use_with server shadow)
+		$(use_with sound)
 		--with-strict
+		$(use_with v4l2)
 		$(use_with vpx)
 		$(use_with vsock)
-		$(use_with v4l2)
 		--with-warn
 		$(use_with webcam)
 		$(use_with webp)
 		$(use_with websockets)
+		--without-Xdummy
 		$(use_with xdg xdg_open)
 		--with-x11
 	)
@@ -239,5 +226,8 @@ pkg_postinst() {
 		einfo "        ModulePath \"/usr/$(get_libdir)/xorg/modules\""
 		einfo "EndSection"
 		einfo ""
+	fi
+	if use pillow ; then
+		einfo "Manually add jpeg or webp optional USE flags to pillow package to enable support for them."
 	fi
 }
