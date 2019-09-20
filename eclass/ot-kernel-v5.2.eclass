@@ -32,7 +32,7 @@ PATCH_PDS_MAJOR_MINOR="5.0"
 PATCH_PDS_VER="${PATCH_PDS_VER:=099o}"
 PATCH_BFQ_VER="5.2"
 PATCH_TRESOR_VER="3.18.5"
-PATCH_BMQ_VER="099"
+PATCH_BMQ_VER="${PATCH_BMQ_VER:=099}"
 PATCH_BMQ_MAJOR_MINOR="5.2"
 DISABLE_DEBUG_V="1.1"
 
@@ -64,11 +64,17 @@ ROCK_LATEST="master"
 # The intersection is not in perfect sync or easy to determine.  We will get the bulk of the amd-staging-drm-next and worry about the corner case which is the intersection.
 # The deviation from the intersection could be months.
 
-# Scan the git history logs (https://github.com/RadeonOpenCompute/ROCK-Kernel-Driver/commits/master/ and https://cgit.freedesktop.org/~agd5f/linux/log/?h=amd-staging-drm-next) starting from ROCK-Kernel-Driver's
-# "drm/amd/display: 3.2.24" [same as min common DC_VER for amd-staging-drm-next (3.2.35) and ROCK-Kernel-Driver (3.2.24)] till you find the last sequential commits.  Get the commit hash from amd-staging-drm-next.
+# The rock patches get applied first, then the amd-staging-drm-next patches follow after.
+
+# The AMD_STAGING_*_INTERSECS_ROCK_* and the AMD_STAGING_INTERSECTS_5_X constants marks the starting point of the amd-staging-drm-next patching.
+# Scan the git history logs (https://github.com/RadeonOpenCompute/ROCK-Kernel-Driver/commits/master/ of the drivers/gpu/drm/amd folder
+#  and https://cgit.freedesktop.org/~agd5f/linux/log/?h=amd-staging-drm-next) starting from ROCK-Kernel-Driver's
+# "drm/amd/display: 3.2.27" [same as min common DC_VER for amd-staging-drm-next (3.2.35) [corresponding to AMD_STAGING_DRM_NEXT_MILESTONE] and ROCK-Kernel-Driver (3.2.27) [corresponding to DC_VER]] till you find the recent most last sequential commits.
+# You may need to go back a few DC_VER before 3.2.27 to pull missing commits between 3.2.27 and 3.2.24.
+# Get the commit hash from amd-staging-drm-next.
 # A 2019-03-15 drm/amd/display: fix odm output gamma programming
 
-# Scan the git history logs (https://github.com/torvalds/linux/commits/v5.2/ and https://cgit.freedesktop.org/~agd5f/linux/log/?h=amd-staging-drm-next) starting from linus' tag of v5.2 for "drm/amd/display: 3.2.27" [same as the kernel's DC_VER]
+# Scan the git history logs (https://github.com/torvalds/linux/commits/v5.2/ and https://cgit.freedesktop.org/~agd5f/linux/log/?h=amd-staging-drm-next of the folder) starting from linus' tag of v5.2 for "drm/amd/display: 3.2.27" [same as the kernel's DC_VER]
 # till you find the last sequential commits before 3.2.28.  Get the commit hash from amd-staging-drm-next.
 # B 2019-05-16 Merge tag 'drm-next-2019-05-16' of git://anongit.freedesktop.org/drm/drm
 
@@ -102,6 +108,14 @@ REQUIRED_USE="^^ ( muqss pds cfs bmq )
 
 # no released patch yet
 REQUIRED_USE+=" !pds !bmq-quick-fix"
+
+if [[ -z "${OT_SOURCES_DEVELOPER}" || "${OT_SOURCES_DEVELOPER}" != "1" ]] ; then
+# disabled because unfinished
+REQUIRED_USE+=" !amd-staging-drm-next-snapshot !amd-staging-drm-next-latest !amd-staging-drm-next-milestone !rock-latest !rock-snapshot !rock-milestone"
+
+# disabled because it doesn't work
+REQUIRED_USE+=" !tresor !tresor_i686 !tresor_x86_64 !tresor_aesni"
+fi
 
 #K_WANT_GENPATCHES="base extras experimental"
 K_SECURITY_UNSUPPORTED="1"
