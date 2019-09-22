@@ -24,6 +24,10 @@ pkg_setup() {
 	ot-kernel-common_pkg_setup
 }
 
+pkg_pretend() {
+	ot-kernel-common_pkg_pretend
+}
+
 src_unpack() {
 	ot-kernel-common_src_unpack
 }
