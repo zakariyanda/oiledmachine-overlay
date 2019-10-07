@@ -124,7 +124,7 @@ pkg_setup_warn() {
 	fi
 
 	if [ ! -e "${ROOT}/usr/src/linux-${kv}/Module.symvers" ] ; then
-		ewarn "Your kernel sources must have a Module.symvers in the root folder produced from a successful kernel compile beforehand in order to build this driver."
+		ewarn "Your kernel sources must have a Module.symvers in the root of the linux sources folder produced from a successful kernel compile beforehand in order to build this driver."
 	fi
 }
 
