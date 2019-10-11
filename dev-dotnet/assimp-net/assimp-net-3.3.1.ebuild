@@ -1,94 +1,80 @@
-# Copyright 1999-2017 Gentoo Foundation
+# Copyright 1999-2019 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
-# $Id$
 
-EAPI=6
-inherit dotnet eutils gac
-
+EAPI=7
 DESCRIPTION="AssimpNet is a C# language binding to the Assimp library"
 HOMEPAGE="https://github.com/assimp/assimp-net"
-SRC_URI="https://github.com/assimp/assimp-net/archive/${PV}.tar.gz -> ${P}.tar.gz"
-
-LICENSE="ASSIMPNET"
-SLOT="0"
-KEYWORDS="~amd64 ~x86"
-USE_DOTNET="net45"
-IUSE="${USE_DOTNET} debug +gac"
-REQUIRED_USE="|| ( ${USE_DOTNET} )"
-
-RDEPEND=">=dev-lang/mono-4"
+LICENSE="BSD MIT ASSIMPNET"
+KEYWORDS="~amd64 ~arm64 ~x86"
+USE_DOTNET="net20 net45"
+IUSE="${USE_DOTNET} debug doc gac"
+REQUIRED_USE="|| ( ${USE_DOTNET} ) gac? ( net45 )"
 DEPEND="${RDEPEND}
-	>=dev-lang/mono-4
-	virtual/pkgconfig
-"
-
+	virtual/pkgconfig"
+inherit dotnet eutils
+SRC_URI="https://github.com/assimp/assimp-net/archive/${PV}.tar.gz -> ${P}.tar.gz"
+inherit gac
+SLOT="0"
 S="${WORKDIR}/assimp-net-${PV}"
-SNK_FILENAME="${S}/${PN}-keypair.snk"
-
-src_unpack() {
-	default
-	cp -a "${FILESDIR}/AssimpNet.dll.config" "${S}"
-}
+RESTRICT="mirror"
 
 src_prepare() {
-	egenkey
+	default
 
-	eapply_user
+	eapply "${FILESDIR}/assimpnet-3.3.1-call-interop-generator-with-mono.patch"
+
+	dotnet_copy_sources
+
+	prepare_impl() {
+		sed -i -e "s|\"Assimp32.so\"|\"libassimp.so\"|g" AssimpNet/Unmanaged/AssimpLibrary.cs || die
+		sed -i -e "s|\"Assimp64.so\"|\"libassimp.so\"|g" AssimpNet/Unmanaged/AssimpLibrary.cs || die
+	}
+
+	dotnet_foreach_impl prepare_impl
+}
+
+_use_flag_to_configuration() {
+	local moniker="$1"
+	local mydebug
+	if use debug ; then
+		mydebug="Debug"
+	else
+		mydebug="Release"
+	fi
+	case ${moniker} in
+		net20) echo "Net20-${mydebug}" ;;
+		net45) echo "Net45-${mydebug}" ;;
+	esac
 }
 
 src_compile() {
-	sed -i -e "s|\"Assimp32.so\"|\"libassimp.so\"|g" ./AssimpNet/Unmanaged/AssimpLibrary.cs || die
-	sed -i -e "s|\"Assimp64.so\"|\"libassimp.so\"|g" ./AssimpNet/Unmanaged/AssimpLibrary.cs || die
+	compile_impl() {
+		local c=$(_use_flag_to_configuration "${EDOTNET}")
+		exbuild /p:Configuration=${c} ${STRONG_ARGS_NETFX}"${BUILD_DIR}/AssimpNet/AssimpKey.snk" AssimpNet.Interop.Generator/AssimpNet.Interop.Generator.csproj || die
+		exbuild /p:Configuration=${c} ${STRONG_ARGS_NETFX}"${BUILD_DIR}/AssimpNet/AssimpKey.snk" AssimpNet/AssimpNet.csproj || die
+	}
 
-	mydebug="Net45-Release"
-	if use debug; then
-		mydebug="Net45-Debug"
-	fi
-
-	cd "${S}/AssimpNet.Interop.Generator"
-	xbuild AssimpNet.Interop.Generator.csproj /p:Configuration=${mydebug} /p:SignAssembly=true /p:AssemblyOriginatorKeyFile="${S}/${PN}-keypair.snk" || die
-
-	cd "${S}"
-	A='"$(SolutionDir)AssimpNet.Interop.Generator\bin\$(Configuration)\AssimpNet.Interop.Generator.exe" "$(TargetDir)$(TargetFileName)" "$(ProjectDir)AssimpKey.snk"' \
-	B='mono $(ProjectDir)..\AssimpNet.Interop.Generator\bin\$(Configuration)\AssimpNet.Interop.Generator.exe "$(TargetDir)$(TargetFileName)" "$(ProjectDir)assimp-net-keypair.snk"' \
-	 perl -p -i -e 's|\Q$ENV{'A'}\E|$ENV{'B'}|g' AssimpNet/AssimpNet.csproj
-
-	cd "${S}/AssimpNet"
-	exbuild_strong AssimpNet.csproj /p:Configuration=${mydebug}  || die
+	dotnet_foreach_impl compile_impl
 }
 
 src_install() {
-	mydebug="Net45-Release"
-	if use debug; then
-		mydebug="Net45-Debug"
-	fi
+	install_impl() {
+		dotnet_install_loc
+		local c=$(_use_flag_to_configuration "${EDOTNET}")
 
-        ebegin "Installing dlls into the GAC"
+		doins AssimpNet/bin/${c}/AssimpNet.dll
+		use developer && doins AssimpNet/bin/${c}/AssimpNet.XML
 
-	if use developer ; then
-		esavekey
-		insinto "/usr/$(get_libdir)/mono/${PN}"
-		doins "AssimpNet/AssimpKey.snk"
-	fi
+		local loc=$(dotnet_netfx_install_loc ${EDOTNET})
 
-	mkdir -p "${D}/usr/$(get_libdir)/mono/AssimpNet.Interop.Generator/${PV}"
-	cp "${S}/AssimpNet.Interop.Generator/obj/${mydebug}"/* "${D}/usr/lib/mono/AssimpNet.Interop.Generator/${PV}"/
+                egacinstall "AssimpNet/bin/${c}/AssimpNet.dll"
+	}
 
-	for x in ${USE_DOTNET} ; do
-                FW_UPPER=${x:3:1}
-                FW_LOWER=${x:4:1}
-                egacinstall "${S}/AssimpNet/obj/${mydebug}/AssimpNet.dll"
-        done
+	dotnet_foreach_impl install_impl
 
-	eend
-
-	cd "${S}/AssimpNet"
-	dodoc AssimpLicense.txt
-	cd "${S}"
-	dodoc -r Docs/*
+	dodoc "${S}/AssimpNet/AssimpLicense.txt"
+	use doc && dodoc -r "${S}/Docs"/*
 
 	dotnet_multilib_comply
-
-	cp -a "${S}/AssimpNet.dll.config" "${D}"/usr/$(get_libdir)/mono/gac/AssimpNet/* || die
 }
 
