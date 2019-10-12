@@ -47,7 +47,7 @@ REQUIRED_USE="
 #multitarget !angelscript !network !bindings 
 
 LUA_VER="5.2"
-RDEPEND="javascript? ( games-engines/urho3d-web )
+RDEPEND="javascript? ( dev-libs/urho3d-web )
          javascript? ( sys-devel/llvm )
          clang-tools? ( sys-devel/llvm )
          bindings? ( sys-devel/llvm )
