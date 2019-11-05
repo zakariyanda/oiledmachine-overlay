@@ -9,7 +9,7 @@ HOMEPAGE="https://www.google.com/get/noto/#emoji-qaae-color"
 LICENSE="OFL-1.1"
 KEYWORDS="~amd64 ~arm ~mips ~ppc ~ppc64 ~x86"
 inherit font
-SLOT="0"
+SLOT="0/${PV}"
 RDEPEND=" !media-fonts/noto-color-emoji
 	  !media-fonts/noto-emoji
 	 >=media-libs/fontconfig-2.11.91
