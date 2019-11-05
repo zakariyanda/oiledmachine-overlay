@@ -1,14 +1,15 @@
 # Copyright 1999-2019 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-# See NotoColorEmoji.tmpl.ttx.tmpl for versioning
+# See NotoColorEmoji.tmpl.ttx.tmpl for versioning at
+# <namerecord nameID="5" platformID="3" platEncID="1" langID="0x409">
 EAPI=6
 DESCRIPTION="NotoColorEmoji is colored emojis"
 HOMEPAGE="https://www.google.com/get/noto/#emoji-qaae-color"
 LICENSE="OFL-1.1"
 KEYWORDS="~amd64 ~arm ~mips ~ppc ~ppc64 ~x86"
 PYTHON_COMPAT=( python{2_7,3_4,3_5,3_6,3_7} )
-SLOT="0"
+SLOT="0/${PV}"
 IUSE="optipng +zopflipng"
 inherit python-single-r1
 REQUIRED_USE="^^ ( optipng zopflipng ) \
