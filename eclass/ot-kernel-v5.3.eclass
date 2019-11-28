@@ -24,6 +24,7 @@ PATCH_UKSM_MVER="5"
 PATCH_ZENTUNE_VER="5.3"
 PATCH_O3_CO_COMMIT="e80b5baf29ce0fceb04ee4d05455c1e3a1871732" # O3 config option
 PATCH_O3_RO_COMMIT="360c6833e07cc9fdef5746f6bc45bdbc7212288d" # O3 read overflow fix
+PATCH_GRAYSKY2_GCC_COMMIT="19805a0a8a6897e4c4865051cfd652d833a792d5" # zen gcc graysky2
 PATCH_CK_MAJOR="5.0"
 PATCH_CK_MAJOR_MINOR="5.3"
 PATCH_CK_REVISION="1"
@@ -104,7 +105,7 @@ CK_SRC_URL="${CK_URL_BASE}${CK_FN}"
 
 inherit check-reqs ot-kernel-common
 
-BMQ_QUICK_FIX_FN="3606d92b4e7dd913f485fb3b5ed6c641dcdeb838.diff"
+BMQ_QUICK_FIX_FN="3606d92b4e7dd913f485fb3b5ed6c641dcdeb838.patch"
 BMQ_SRC_URL+=" https://gitlab.com/alfredchen/linux-bmq/commit/${BMQ_QUICK_FIX_FN}"
 
 SRC_URI+=" ${CK_SRC_URL}"
