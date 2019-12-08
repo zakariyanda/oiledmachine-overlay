@@ -9,7 +9,7 @@ LICENSE="ZLIB"
 KEYWORDS="~amd64 ~arm64 ~ppc ~ppc64 ~x86"
 inherit cmake-utils eutils mercurial
 EHG_REVISION_C="5887634ea695"
-EHG_REVISION="1214"
+EHG_REVISION="${PV}"
 EHG_REPO_URI="https://hg.icculus.org/icculus/mojoshader/"
 # Wrong CMakeLists.txt ; use mercurial
 #SRC_URI=\
