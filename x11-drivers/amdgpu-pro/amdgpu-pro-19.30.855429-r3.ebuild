@@ -29,6 +29,7 @@ PKG_VER_STRING=${PKG_VER}-${PKG_REV}
 PKG_VER_STRING_DIR=${PKG_VER_STRING}-${PKG_ARCH}-${PKG_ARCH_VER}
 PKG_VER_WAYLAND_PROTO="1.17"
 PKG_VER_XORG_VIDEO_AMDGPU_DRV="19.0.1" # about the same as the mesa version
+VULKAN_SDK_VER="1.1.106.0"
 FN="amdgpu-pro-${PKG_VER_STRING}-${PKG_ARCH}-${PKG_ARCH_VER}.tar.xz"
 SRC_URI="https://www2.ati.com/drivers/linux/${PKG_ARCH}/${FN}"
 RESTRICT="fetch strip"
@@ -96,7 +97,7 @@ RDEPEND="  app-eselect/eselect-opencl
 	  vdpau? (  >=media-libs/mesa-${PKG_VER_MESA}[-vdpau] )
 	 !vulkan? ( >=media-libs/mesa-${PKG_VER_MESA} )
 	  vulkan? ( >=media-libs/mesa-${PKG_VER_MESA}[-vulkan]
-		      media-libs/vulkan-loader )
+		    >=media-libs/vulkan-loader-${VULKAN_SDK_VER} )
 	 >=x11-base/xorg-drivers-1.19
 	  <x11-base/xorg-drivers-1.20
 	   x11-base/xorg-proto
