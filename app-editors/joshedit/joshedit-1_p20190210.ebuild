@@ -6,9 +6,8 @@ DESCRIPTION="A lightweight code editor for use in Java applications."
 HOMEPAGE="https://github.com/JoshDreamland/JoshEdit"
 LICENSE="GPL-3+"
 KEYWORDS="~amd64 ~arm ~arm64 ~ppc ~ppc64 ~x86"
-IUSE="ecj lateralgm maven"
-REQUIRED_USE="^^ ( maven ecj )"
-SLOT="0/${PV}"
+IUSE="lateralgm maven"
+SLOT="$(ver_cut 1 ${PV})"
 RDEPEND="virtual/jdk"
 DEPEND="${RDEPEND}
 	maven? ( app-arch/zip \
@@ -35,8 +34,8 @@ download micropackages."
 src_compile() {
 	if use maven ; then
 		src_compile_maven
-	elif use ecj ; then
-		src_compile_ecj
+	else
+		src_compile_direct
 	fi
 }
 
@@ -56,7 +55,7 @@ src_compile_maven() {
 	cp -a t/${archive_name} target || die
 }
 
-src_compile_ecj() {
+src_compile_direct() {
 	cd "${S}"/src/main/java/org/lateralgm/${PN} || die
 	javac $(find . -name "*.java") || die
 	cd "${S}"/src/main/java/ || die
@@ -79,16 +78,17 @@ src_install() {
 		doins -r src/main/java/org src/main/java/META-INF eclipse
 	fi
 	insinto /usr/share/${PN}-${SLOT}/lib/
-	if use ecj ; then
-		doins src/main/java/${PN}.jar
-	elif use maven ; then
+	if use maven ; then
 		mv target/${PROJECT_NAME}-$(ver_cut 1 ${PV}).jar \
 			target/${PN}.jar || die
 		doins target/${PN}.jar
+	else
+		doins src/main/java/${PN}.jar
 	fi
 	exeinto /usr/bin
-	doexe "${FILESDIR}/${PN}"
-	sed -i -e "s|${PN}-0|${PN}-${SLOT}|" "${D}/usr/bin/${PN}" || die
-	make_desktop_entry "/usr/bin/${PN}" "${PROJECT_NAME}" "" \
+	cat "${FILESDIR}/${PN}" > "${T}/${PN}-${SLOT}" || die
+	doexe "${T}/${PN}-${SLOT}"
+	sed -i -e "s|${PN}-0|${PN}-${SLOT}|" "${D}/usr/bin/${PN}-${SLOT}" || die
+	make_desktop_entry "/usr/bin/${PN}-${SLOT}" "${PROJECT_NAME} (${SLOT})" "" \
 		"Utility;TextEditor"
 }
