@@ -4,7 +4,7 @@
 EAPI=6
 CMAKE_MAKEFILE_GENERATOR="ninja"
 PYTHON_COMPAT=( python3_{6,7,8} )
-USE_RUBY="ruby24 ruby25 ruby26"
+USE_RUBY="ruby24 ruby25 ruby26 ruby27"
 
 inherit check-reqs cmake-utils flag-o-matic gnome2 pax-utils python-any-r1 ruby-single toolchain-funcs virtualx
 inherit multilib-minimal
@@ -12,15 +12,15 @@ inherit multilib-minimal
 MY_P="webkitgtk-${PV}"
 DESCRIPTION="Open source web browser engine"
 HOMEPAGE="https://www.webkitgtk.org"
-FN="${MY_P}.tar.xz"
-SRC_URI="https://www.webkitgtk.org/releases/${FN}"
+SRC_URI="https://www.webkitgtk.org/releases/${MY_P}.tar.xz"
 
 LICENSE="LGPL-2+ BSD Unicode-DFS"
-SLOT="4/37" # soname version of libwebkit2gtk-4.0
-KEYWORDS="~alpha amd64 ~arm arm64 ~ia64 ~ppc ~ppc64 ~sparc x86 ~amd64-fbsd ~amd64-linux ~x86-linux ~x86-macos"
+SLOT_MAJOR="4"
+SLOT="${SLOT_MAJOR}/37" # soname version of libwebkit2gtk-4.0
+KEYWORDS="~alpha ~arm arm64 ~ppc ~amd64-linux ~x86-linux ~x86-macos"
 
 IUSE="aqua coverage doc +egl +geolocation gles2 gnome-keyring +gstreamer +introspection +jpeg2k libnotify nsplugin +opengl spell wayland +webgl +X"
-IUSE+=" +jit +bmalloc accelerated-2d-canvas accelerated-overflow-scrolling ftl-jit hardened"
+IUSE+=" accelerated-2d-canvas bmalloc ftl-jit hardened +jit minibrowser +webgl"
 
 # webgl needs gstreamer, bug #560612
 # gstreamer with opengl/gles2 needs egl
@@ -36,7 +36,14 @@ REQUIRED_USE="
 "
 REQUIRED_USE+="
 	accelerated-2d-canvas? ( webgl !gles2 )
-	hardened? ( !jit )"
+	hardened? ( !jit )
+	!introspection
+	!geolocation
+"
+
+# cannot use introspection for 32 webkit on 64 bit because it requires 32 bit libs/build for python
+# from gobject-introspection pyport.h:686:2: error: #error "LONG_BIT definition appears wrong for platform (bad gcc/glibc config?)."
+# this means also you cannot use the geolocation feature
 
 # Tests fail to link for inexplicable reasons
 # https://bugs.webkit.org/show_bug.cgi?id=148210
@@ -68,7 +75,7 @@ RDEPEND="
 	>=dev-libs/libxslt-1.1.7[${MULTILIB_USEDEP}]
 	media-libs/woff2[${MULTILIB_USEDEP}]
 	gnome-keyring? ( app-crypt/libsecret[${MULTILIB_USEDEP}] )
-	geolocation? ( >=app-misc/geoclue-2.1.5:2.0 )
+	geolocation? ( >=app-misc/geoclue-2.1.5:2.0[${MULTILIB_USEDEP}] )
 	introspection? ( >=dev-libs/gobject-introspection-1.32.0:=[${MULTILIB_USEDEP}] )
 	dev-libs/libtasn1:=[${MULTILIB_USEDEP}]
 	nsplugin? ( >=x11-libs/gtk+-2.24.10:2[${MULTILIB_USEDEP}] )
@@ -98,20 +105,22 @@ RDEPEND="
 		x11-libs/libXdamage[${MULTILIB_USEDEP}] )
 "
 RDEPEND+="
-	dev-libs/gmp[-pgo]"
+	accelerated-2d-canvas? ( gles2? ( x11-libs/cairo[gles2,${MULTILIB_USEDEP}] )
+				 opengl? ( x11-libs/cairo[opengl,${MULTILIB_USEDEP}] ) )
+	dev-libs/gmp[-pgo(-),${MULTILIB_USEDEP}]"
 
 # paxctl needed for bug #407085
 # Need real bison, not yacc
 DEPEND="${RDEPEND}
 	${PYTHON_DEPS}
 	${RUBY_DEPS}
-	>=app-accessibility/at-spi2-core-2.5.3
+	>=app-accessibility/at-spi2-core-2.5.3[${MULTILIB_USEDEP}]
 	dev-util/glib-utils
 	>=dev-util/gtk-doc-am-1.10
 	>=dev-util/gperf-3.0.1
 	>=sys-devel/bison-2.4.3
 	|| ( >=sys-devel/gcc-6.0 >=sys-devel/clang-3.3[${MULTILIB_USEDEP}] )
-	sys-devel/gettext
+	sys-devel/gettext[${MULTILIB_USEDEP}]
 	virtual/pkgconfig[${MULTILIB_USEDEP}]
 
 	>=dev-lang/perl-5.10
@@ -131,9 +140,6 @@ S="${WORKDIR}/${MY_P}"
 
 CHECKREQS_DISK_BUILD="18G" # and even this might not be enough, bug #417307
 
-# This is due to Unicode data files contained in Source/JavaScriptCore/ucd/
-RESTRICT="fetch"
-
 pkg_nofetch() {
 	local distdir=${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}
 	einfo ""
@@ -150,7 +156,6 @@ pkg_nofetch() {
 }
 
 pkg_pretend() {
-	ewarn "This package is still in development and is not tested."
 	if [[ ${MERGE_TYPE} != "binary" ]] ; then
 		if is-flagq "-g*" && ! is-flagq "-g*0" ; then
 			einfo "Checking for sufficient disk space to build ${PN} with debugging CFLAGS"
@@ -186,10 +191,11 @@ pkg_setup() {
 }
 
 src_prepare() {
-	eapply "${FILESDIR}/webkit-gtk-2.24.4-fix-ftbfs-x86.patch"
+	eapply "${FILESDIR}/${P}-icu-65.patch" # bug 698596
+	eapply "${FILESDIR}/${P}-eglmesaext-include.patch" # bug 699054 # https://bugs.webkit.org/show_bug.cgi?id=204108
+	eapply "${FILESDIR}/${PN}-2.24.4-fix-ftbfs-x86.patch"
 	cmake-utils_src_prepare
 	gnome2_src_prepare
-
 	multilib_copy_sources
 }
 
@@ -198,7 +204,7 @@ multilib_src_configure() {
 	tc-export CC
 
 	# Arches without JIT support also need this to really disable it in all places
-	use jit || append-cppflags -DENABLE_JIT=0 -DENABLE_YARR_JIT=0 -DENABLE_ASSEMBLER=0
+#	use jit || append-cppflags -DENABLE_JIT=0 -DENABLE_YARR_JIT=0 -DENABLE_ASSEMBLER=0
 
 	# It does not compile on alpha without this in LDFLAGS
 	# https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=648761
@@ -280,14 +286,17 @@ multilib_src_configure() {
 	)
 
 	mycmakeargs+=(
-		-DENABLE_JIT=$(usex jit)
-		-DENABLE_ACCELERATED_OVERFLOW_SCROLLING=$(usex accelerated-overflow-scrolling)
-		-DENABLE_FTL_JIT=$(usex ftl-jit)
-		-DUSE_SYSTEM_MALLOC=$(usex bmalloc "OFF" "ON")
-
-		-DCMAKE_INSTALL_LIBEXECDIR=$(get_libdir)/misc
+		-DCMAKE_CXX_LIBRARY_ARCHITECTURE=$(get_abi_CHOST ${ABI})
 		-DCMAKE_INSTALL_BINDIR=$(get_libdir)/webkit-gtk
+		-DCMAKE_INSTALL_LIBEXECDIR=$(get_libdir)/misc
 		-DCMAKE_LIBRARY_PATH=/usr/$(get_libdir)
+		-DENABLE_ACCELERATED_2D_CANVAS=$(usex accelerated-2d-canvas)
+#		-DENABLE_C_LOOP=$(usex jit "OFF" "ON")
+#		-DENABLE_DFG_JIT=$(usex jit)
+#		-DENABLE_FTL_JIT=$(usex ftl-jit)
+#		-DENABLE_JIT=$(usex jit)
+		-DENABLE_MINIBROWSER=$(usex minibrowser)
+		-DUSE_SYSTEM_MALLOC=$(usex bmalloc "OFF" "ON")
 	)
 
 	# Allow it to use GOLD when possible as it has all the magic to
@@ -298,10 +307,6 @@ multilib_src_configure() {
 #	else
 #		mycmakeargs+=( -DUSE_LD_GOLD=OFF )
 #	fi
-
-	# Used to properly control cross compile with debian fix-ftbfs-x86.patch.
-	[[ "${ABI}" == "amd64" ]] && mycmakeargs+=( -DCMAKE_CXX_LIBRARY_ARCHITECTURE="x86_64-pc-linux-gnu" )
-	[[ "${ABI}" == "x86" ]] && mycmakeargs+=( -DCMAKE_CXX_LIBRARY_ARCHITECTURE="i686-pc-linux-gnu" )
 
 	cmake-utils_src_configure
 }
@@ -321,7 +326,7 @@ multilib_src_install() {
 	cmake-utils_src_install
 
 	# Prevents crashes on PaX systems, bug #522808
-	pax-mark m "${ED}usr/libexec/webkit2gtk-4.0/jsc" "${ED}usr/libexec/webkit2gtk-4.0/WebKitWebProcess"
-	pax-mark m "${ED}usr/libexec/webkit2gtk-4.0/WebKitPluginProcess"
-	use nsplugin && pax-mark m "${ED}usr/libexec/webkit2gtk-4.0/WebKitPluginProcess"2
+	pax-mark m "${ED}usr/$(get_libdir)/misc/webkit2gtk-${SLOT_MAJOR}.0/jsc" "${ED}usr/$(get_libdir)/misc/webkit2gtk-${SLOT_MAJOR}.0/WebKitWebProcess"
+	pax-mark m "${ED}usr/$(get_libdir)/misc/webkit2gtk-${SLOT_MAJOR}.0/WebKitPluginProcess"
+	use nsplugin && pax-mark m "${ED}usr/usr/$(get_libdir)/misc/webkit2gtk-${SLOT_MAJOR}.0/WebKitPluginProcess"2
 }
