@@ -1,10 +1,16 @@
 Name: adblocker 
-Contributors: Jake Probst <jake.probst@gmail.com>, anonymous user 99.19.51.21 from http://www.uzbl.org, Hiltjo Posthuma <hiltjo_AT_codemadness.org>, Orson Teodoro <orsonteodoro@yahoo.com>
+Contributors: Jake Probst <jake.probst@gmail.com>, anonymous user 99.19.51.21 from http://www.uzbl.org, Hiltjo Posthuma <hiltjo_AT_codemadness.org>, Orson Teodoro <orsonteodoro@hotmail.com>
 Code from: http://lists.suckless.org/dev/1008/5549.html
 Code from: http://www.uzbl.org/wiki/adblock
-Notes: Orson optimized blocking CSS code.  The fastest way to block is via CSS class rule.
-License: CC Attribution-Noncommercial-Share Alike 3.0 Unported 
-License: https://creativecommons.org/licenses/by-nc-sa/3.0/us/
+Notes:
+Jake Probst maintained the code contained in adblock.py for uzbl.
+Orson optimized blocking CSS code and modified both Python and C code.
+Hiltjo Posthuma patch modifies and contains parts of surf.c and adds updater and config.h edits uses the uzbl adblock.py.
+anonymous user 99.19.51.21 made contributions to adblocker.py to the get_domain function.
+The uzbl wiki states the content is CC-BY-NC-SA-3.0.
+License (adblocker.py): CC Attribution-Noncommercial-Share Alike 3.0 Unported 
+License (adblocker.py): https://creativecommons.org/licenses/by-nc-sa/3.0/us/
+License for surf.c: MIT (see https://git.suckless.org/surf/file/LICENSE.html)
 
 Creative Commons
 Attribution-NonCommercial-ShareAlike 3.0 Unported
