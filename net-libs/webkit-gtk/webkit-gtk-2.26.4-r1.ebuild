@@ -153,7 +153,7 @@ S="${WORKDIR}/${MY_P}"
 CHECKREQS_DISK_BUILD="18G" # and even this might not be enough, bug #417307
 
 # This is due to Unicode data files contained in Source/JavaScriptCore/ucd/
-RESTRICT="fetch"
+RESTRICT+=" fetch"
 
 pkg_nofetch() {
 	local distdir=${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}
