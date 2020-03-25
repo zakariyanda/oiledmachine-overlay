@@ -7,7 +7,7 @@
 EAPI=7
 DESCRIPTION="Emscripten LLVM backend - Fastcomp is the default compiler core for Emscripten"
 HOMEPAGE="http://emscripten.org/"
-LICENSE="UoI-NCSA BSD BSD-2 emscripten-fastcomp-md5 GPL-2+ LLVM-Grant MIT rc"
+LICENSE="all-rights-reserved BSD BSD-2 emscripten-fastcomp-md5 GPL-2+ LLVM-Grant MIT rc UoI-NCSA"
 # for emscripten-fastcomp:
 #   ARM contributions (lib/Target/ARM) - LLVM-Grant
 #   cmake/config.guess - GPL-2+
@@ -22,6 +22,11 @@ LICENSE="UoI-NCSA BSD BSD-2 emscripten-fastcomp-md5 GPL-2+ LLVM-Grant MIT rc"
 #
 # for emscripten-fastcomp-clang:
 #   ClangFormat, clang-format-vs - UoI-NCSA
+#
+# The MIT license in LICENSE file doesn't have all rights reserved like it did
+# with the dev-util/emscripten package, but it is understood that the src is
+#   all-rights-reserved || ( MIT UoI-NCSA )
+#
 KEYWORDS="~amd64 ~x86"
 PYTHON_COMPAT=( python3_{6,7,8} )
 inherit python-single-r1
