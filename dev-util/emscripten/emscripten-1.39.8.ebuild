@@ -21,7 +21,7 @@ Third-party
   gcc_demangler.c - GPL-2+
   jni.h - Apache-2.0
   libiberty.h - GPL-2+
-  PLY (Python Lex-Yacc) - all-rights-reserved BSD
+  PLY (Python Lex-Yacc) - all-rights-reserved for cpp.py, BSD for project
   stb_image.c - public domain + no warranty
   WebIDL.py - MPL-2.0
   websockify LGPL-3 MPL-2 BSD BSD-2 MIT
@@ -33,7 +33,7 @@ Tools
   source-map - BSD
 
 Tests
-  all-rights-reserved
+  all-rights-reserved || (MIT UoI-NCSA)
   box2d - ZLIB
     freeglut - MIT LGPL-2
   bullet - ZLIB GPL-2
@@ -51,7 +51,7 @@ Tests
 
 Package
   Package - UoI-NCSA MIT
-    all-rights-reserved (in source)
+    all-rights-reserved (in source) even with MIT license
   compiler-rt - Apache-2.0-with-LLVM-exceptions MIT UoI-NCSA
   sdl - ZLIB
   musl - all-rights-reserved MIT
