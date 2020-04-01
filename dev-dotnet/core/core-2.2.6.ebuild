@@ -1,4 +1,4 @@
-# Copyright 1999-2019 Gentoo Authors
+# Copyright 1999-2020 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=7
@@ -8,7 +8,9 @@ LICENSE="MIT"
 KEYWORDS="~amd64 ~x86 ~arm64 ~arm"
 IUSE="samples docs"
 CORE_V=${PV}
-SRC_URI="https://github.com/dotnet/core/archive/v${CORE_V}.tar.gz -> core-${CORE_V}.tar.gz"
+SRC_URI="\
+https://github.com/dotnet/core/archive/v${CORE_V}.tar.gz \
+	-> core-${CORE_V}.tar.gz"
 SLOT="0"
 S="${WORKDIR}"
 CORE_S="${S}/core-${CORE_V}"
@@ -23,7 +25,6 @@ src_install() {
 	local ddest="${D}/${dest}"
 	local dest_core="${dest}/core"
 	local ddest_core="${ddest}/core"
-
 	if use samples ; then
 		insinto "${dest}"
 		doins -r "${CORE_S}/"/samples
@@ -37,5 +38,6 @@ src_install() {
 }
 
 pkg_postinst() {
-	einfo "Samples and documents were installed in /usr/share/dotnetcore-sdk/core"
+	einfo \
+	"Samples and documents were installed in /usr/share/dotnetcore-sdk/core"
 }
