@@ -4,7 +4,7 @@
 EAPI=7
 DESCRIPTION="Radeon™ Software for Linux®"
 HOMEPAGE=\
-"https://www.amd.com/en/support/kb/release-notes/rn-rad-lin-19-50-unified"
+"https://www.amd.com/en/support/kb/release-notes/rn-amdgpu-unified-linux-20-10"
 LICENSE="AMD GPL-2 QPL-1.0"
 KEYWORDS="~amd64 ~x86"
 MULTILIB_COMPAT=( abi_x86_{32,64} )
@@ -67,45 +67,26 @@ RDEPEND="  app-eselect/eselect-opencl
 		>=sys-kernel/vanilla-sources-5.0
 		>=sys-kernel/xbox-sources-5.0
 		>=sys-kernel/zen-sources-5.0 ) )
-	 navi10? ( || (
-		>=sys-kernel/amdgpu-dkms-19.30.855429
-		>=sys-kernel/aufs-sources-5.3
-		>=sys-kernel/ck-sources-5.3
-		>=sys-kernel/gentoo-sources-5.3
-		>=sys-kernel/git-sources-5.3
-		>=sys-kernel/hardened-sources-5.3
-		>=sys-kernel/pf-sources-5.3
+	 || (
+		>=sys-kernel/amdgpu-dkms-${PV}
+		>=sys-kernel/aufs-sources-5.5
+		>=sys-kernel/ck-sources-5.5
+		>=sys-kernel/gentoo-sources-5.5
+		>=sys-kernel/git-sources-5.5
+		>=sys-kernel/hardened-sources-5.5
+		>=sys-kernel/pf-sources-5.5
 		  sys-kernel/rock-dkms
-		>=sys-kernel/rt-sources-5.3
-		>=sys-kernel/vanilla-sources-5.3
-		>=sys-kernel/xbox-sources-5.3
-		>=sys-kernel/zen-sources-5.3 )
-		|| ( >=sys-firmware/amdgpu-firmware-19.30.855429
+		>=sys-kernel/rt-sources-5.5
+		>=sys-kernel/vanilla-sources-5.5
+		>=sys-kernel/xbox-sources-5.5
+		>=sys-kernel/zen-sources-5.5 )
+		|| ( >=sys-firmware/amdgpu-firmware-${PV}
 	               sys-firmware/rock-firmware
-		     >=sys-kernel/linux-firmware-20190923 ) )
-	 navi14? ( || (
-		>=sys-kernel/amdgpu-dkms-19.30.934563
-		>=sys-kernel/aufs-sources-5.4
-		>=sys-kernel/ck-sources-5.4
-		>=sys-kernel/gentoo-sources-5.4
-		>=sys-kernel/git-sources-5.4
-		>=sys-kernel/hardened-sources-5.4
-		>=sys-kernel/pf-sources-5.4
-		  sys-kernel/rock-dkms
-		>=sys-kernel/rt-sources-5.4
-		>=sys-kernel/vanilla-sources-5.4
-		>=sys-kernel/xbox-sources-5.4
-		>=sys-kernel/zen-sources-5.4 )
-		|| ( >=sys-firmware/amdgpu-firmware-19.30.934563
-	               sys-firmware/rock-firmware
-		     >=sys-kernel/linux-firmware-20191008 ) )
+		     >=sys-kernel/linux-firmware-20200309 )
 	 >=media-libs/gst-plugins-base-1.6.0[${MULTILIB_USEDEP}]
 	 >=media-libs/gstreamer-1.6.0[${MULTILIB_USEDEP}]
 	 opencl? (  >=sys-devel/gcc-5.2.0 )
 	 openmax? ( >=media-libs/mesa-${PKG_VER_MESA}[openmax] )
-	 picasso? ( || ( >=sys-firmware/amdgpu-firmware-${PKG_VER}
-			   sys-firmware/rock-firmware
-			 >=sys-kernel/linux-firmware-20190926 ) )
 	 roct? ( !dev-libs/roct-thunk-interface
 		  sys-process/numactl )
 	 >=sys-libs/libselinux-1.32
