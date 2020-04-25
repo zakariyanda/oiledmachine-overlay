@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "http://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+  <!-- only on the oiledmachine-overlay -->
+  <maintainer type="person">
+    <email>orsonteodoro@hotmail.com</email>
+    <name>Orson Teodoro</name>
+  </maintainer>
+  <upstream>
+    <bugs-to>https://www.amd.com/report</bugs-to>
+  </upstream>
+  <longdescription>
+    This package is for both x86 and x86_64 (multilib).  Dependencies are LTS
+    (in other distros) but less secure with the older xorg-server-1.19.x.
+
+    For unilib x86_64 only, see amdgpu-pro instead.
+
+    This package is not recommended for security reasons.  Consider using
+    amdgpu-pro package instead.
+  </longdescription>
+  <use>
+    <flag name="amf">Install the Accelerated Media Framework support.</flag>
+    <flag name="dkms">Installs the enhanced amdgpu kernel driver with ROCm API
+      support and updated DRM driver.</flag>
+    <flag name="egl">Install EGL support.</flag>
+    <flag name="freesync">Enable the Freesync checks.</flag>
+    <flag name="gles2">Install GLESv2 support.</flag>
+    <flag name="hip-clang">Install the HIP-CLANG runtime</flag>
+    <flag name="hsa">Install the HSA (Heterogeneous System Architecture)
+      development libraries.</flag>
+    <flag name="opencl">Install OpenCL support.</flag>
+    <flag name="opencl_orca">Install the outdated legacy OpenCL Orca driver.</flag>
+    <flag name="opencl_pal">Install the OpenCL PAL (Platform Abstraction Layer)
+      driver for GCN 5.x GPUs (e.g. Vega) or newer.</flag>
+    <flag name="opengl">Install OpenGL support.</flag>
+    <flag name="openmax">Install OpenMAX support.</flag>
+    <flag name="vaapi">Install VAAPI (Video Acceleration API)
+      acceleration driver.</flag>
+    <flag name="vdpau">Install VDPAU (Video Decode and Presentation API for
+      Unix) acceleration driver.</flag>
+    <flag name="vulkan">Install the vulkan ICD.</flag>
+    <flag name="wayland">Install wayland support.</flag>
+  </use>
+</pkgmetadata>
