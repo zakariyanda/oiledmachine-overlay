@@ -19,10 +19,12 @@ D_FN1="${P}-plugin.zip"
 D_FN2="${P}-matlib.run"
 MIN_BLENDER_V="2.80"
 MAX_BLENDER_V="2.83" # exclusive
+SHA1SUM_PLUGIN="0e1bb299672dc111c6bb5ea4b52efa9dce8d55d6"
+SHA1SUM_MATLIB="a4b22ef16515eab431c682421e07ec5b2940319d"
 SLOT="0"
-IUSE="denoiser embree +materials opengl_mesa system-cffi system-tbb \
+IUSE="denoiser +materials opengl_mesa \
 -systemwide test video_cards_amdgpu video_cards_intel video_cards_nvidia \
-video_cards_r600 video_cards_radeonsi"
+video_cards_r600 video_cards_radeonsi vulkan"
 NV_DRIVER_VERSION="368.39" # >= OpenCL 1.2
 PYTHON_COMPAT=( python3_{7,8} ) # same as blender
 inherit python-single-r1
@@ -33,27 +35,26 @@ RDEPEND="${PYTHON_DEPS}
 		video_cards_amdgpu? (
 			opengl_mesa? (
 				|| (
-		x11-drivers/amdgpu-pro[X,developer,open-stack,opengl_mesa,opencl]
-		x11-drivers/amdgpu-pro-lts[X,developer,open-stack,opengl_mesa,opencl]
+			x11-drivers/amdgpu-pro[X,developer,open-stack,opengl_mesa,opencl]
+			x11-drivers/amdgpu-pro-lts[X,developer,open-stack,opengl_mesa,opencl]
 				) )
 			!opengl_mesa? ( || ( x11-drivers/amdgpu-pro[opencl] \
 					x11-drivers/amdgpu-pro-lts[opencl] ) )
 		)
 		virtual/opencl
 	)
-	denoiser? ( >=media-libs/openimageio-1.2.3 )
+	denoiser? (
+		dev-cpp/tbb
+		dev-lang/vtune
+		sys-libs/libomp
+	)
 	dev-lang/python[xml]
-	dev-libs/libbsd
 	$(python_gen_cond_dep 'dev-python/numpy[${PYTHON_MULTI_USEDEP}]')
-	embree? ( media-libs/embree:2[tbb,raymask] )
-	video_cards_amdgpu? ( media-libs/mesa )
-	>=media-gfx/blender-${MIN_BLENDER_V}[${PYTHON_SINGLE_USEDEP},opensubdiv]
-	 <media-gfx/blender-${MAX_BLENDER_V}[${PYTHON_SINGLE_USEDEP},opensubdiv]
-	>=media-libs/freeimage-3.17.0
-	  media-libs/opensubdiv[opencl]
+	>=media-gfx/blender-${MIN_BLENDER_V}[${PYTHON_SINGLE_USEDEP}]
+	 <media-gfx/blender-${MAX_BLENDER_V}[${PYTHON_SINGLE_USEDEP}]
+	>=media-libs/freeimage-3.17.0[jpeg,jpeg2k,openexr,png,raw,tiff,webp]
+	vulkan? ( media-libs/vulkan-loader )
 	sys-devel/gcc[openmp]
-	system-cffi? ( $(python_gen_cond_dep 'dev-python/cffi[${PYTHON_MULTI_USEDEP}]') )
-	system-tbb? ( dev-cpp/tbb )
 	x11-libs/libX11
 	x11-libs/libXau
 	x11-libs/libxcb
@@ -72,17 +73,18 @@ SRC_URI="https://drivers.amd.com/other/ver_2.x/${S_FN1} -> ${D_FN1}
 S="${WORKDIR}"
 S_PLUGIN="${WORKDIR}/${PN}-${PV}-plugin"
 S_MATLIB="${WORKDIR}/${PN}-${PV}-matlib"
-D_MATERIALS="/usr/share/${PN}/Radeon_ProRender/Blender/Material_Library"
+D_USER_MATLIB="Documents/Radeon ProRender/Material Library"
+D_MATERIALS="/usr/share/${PN}/${D_USER_MATLIB}"
 INTERNAL_PV="2.3.4"
 
 pkg_nofetch() {
 	local distdir=${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}
 	einfo "Please download"
-	einfo "  - ${S_FN1}"
+	einfo "  - ${S_FN1} (sha1sum is ${SHA1SUM_PLUGIN})"
 	einfo "from ${HOMEPAGE_DL} and rename it to ${D_FN1} place it in ${distdir}"
 	einfo
 	einfo "Please download"
-	einfo "  - ${S_FN2}"
+	einfo "  - ${S_FN2} (sha1sum is ${SHA1SUM_MATLIB})"
 	einfo "from ${HOMEPAGE_DL} and rename it to ${D_FN2} place it in ${distdir}"
 }
 
@@ -96,6 +98,23 @@ pkg_setup() {
 			eerror "Example RPR_USERS=\"johndoe janedoe\""
 			die
 		fi
+	fi
+	if use denoiser ; then
+		if [[ ! -f /usr/$(get_libdir)/libomp.so.5 ]] ; then
+			ewarn
+			ewarn "A libomp.so.5 symlink may be required for the denoiser.  Do:"
+			ewarn
+			ewarn "  ln -s /usr/lib64/libomp.so /usr/lib64/libiomp.so.5"
+			ewarn
+		fi
+	fi
+
+	if has_version "dev-libs/rocm-opencl-runtime" ; then
+		ewarn "${PN} may not be compatibile with dev-libs/rocm-opencl-runtime (ROCm OpenCL)"
+	fi
+
+	if has_version "media-libs/mesa[opencl]" ; then
+		ewarn "${PN} may not be compatibile with media-libs/mesa[opencl] (Mesa Clover, OpenCL 1.1)"
 	fi
 }
 
@@ -179,19 +198,8 @@ src_install_systemwide() {
 			exeinto "${d_install}/addon"
 			doexe "${T}/install_blender_addon.py"
 
-			if use system-cffi ; then
-				pushd "${ed_install}" || die
-					rm _cffi_backend.cpython-*m-x86_64-linux-gnu.so libffi-*.so.*.*.* || die
-				popd
-			fi
-
-			if use system-tbb ; then
-				pushd "${ed_install}" || die
-					rm libtbbmalloc.so libtbb.so || die
-				popd
-			fi
-			exeinto ""
-			doexe uninstall.py
+			#exeinto ""
+			#doexe uninstall.py
 		else
 			einfo "Blender ${d_ver} not supported.  Skipping..."
 		fi
@@ -210,8 +218,8 @@ src_install_per_user() {
 		local d_addon="/home/${u}/.local/share/${PLUGIN_NAME}"
 		local ed_addon="${ED}/${d_addon}"
 		local d_matlib_meta="/home/${u}/.local/share/rprmaterials"
-		local ed_matlib_meta="${ED}/home/${u}/.local/share/rprmaterials"
-		local d_matlib="/home/${u}/Documents/Radeon ProRender/Blender/Material Library"
+		local ed_matlib_meta="${ED}/${d_matlib_meta}"
+		local d_matlib="/home/${u}/${D_USER_MATLIB}"
 		local ed_matlib="${ED}/${d_matlib}"
 		cd "${S_PLUGIN}" || die
 		insinto "${d_addon}/addon"
@@ -229,14 +237,16 @@ src_install_per_user() {
 
 		fowners -R ${u}:${u} "${d_addon}"
 
-		cd "${S_MATLIB}" || die
-		insinto "${d_matlib}"
-		doins -r matlib/feature_MaterialLibrary/*
-		exeinto "${d_matlib_meta}"
-		doexe uninstall.py
-		echo "${d_matlib}" > "${ed_matlib_meta}/.matlib_installed" || die
-		echo "${d_matlib}" > "${ed_addon}/.matlib_installed" || die
-		fowners -R ${u}:${u} "${d_matlib}"
+		if use materials ; then
+			cd "${S_MATLIB}" || die
+			insinto "${d_matlib}"
+			doins -r matlib/feature_MaterialLibrary/*
+			exeinto "${d_matlib_meta}"
+			doexe uninstall.py
+			echo "${d_matlib}" > "${ed_matlib_meta}/.matlib_installed" || die
+			echo "${d_matlib}" > "${ed_addon}/.matlib_installed" || die
+			fowners -R ${u}:${u} "${d_matlib}"
+		fi
 	done
 }
 
@@ -279,7 +289,20 @@ pkg_postinst() {
 			einfo
 			einfo "Addon location: /home/${u}/.local/share/${PLUGIN_NAME}/addon/addon.zip"
 			if use materials ; then
-				einfo "Materials location: /home/${u}/Documents/Radeon ProRender/Blender/Material Library"
+				local d_matlib="/home/${u}/${D_USER_MATLIB}"
+				local blender_ver=$(ls "${EROOT}/usr/share/blender/")
+				einfo "Materials location: ${d_mats}"
+				einfo "To tell ${PN} the location of the materials directory:"
+				einfo
+				einfo "  Add the following to /home/${u}/.bashrc"
+				einfo "  export DEV_ENVIRONMENT_VARIABLE=\"${d_matlib}\""
+				einfo "  Then, re-log."
+				einfo
+				einfo "or"
+				einfo
+				einfo "  After installing and enabling the plugin run:"
+				einfo "  sed -i -e 's|material_library_path = None|material_library_path = \"${d_matlib}\"|' /home/${u}/.config/blender/${blender_ver}/scripts/addons/rprblender/config.py"
+				einfo
 			fi
 			einfo
 		done
