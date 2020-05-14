@@ -1,0 +1,355 @@
+# Copyright 1999-2020 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=7
+
+DESCRIPTION="An OpenCL accelerated scaleable raytracing rendering engine for \
+Blender"
+HOMEPAGE="https://www.amd.com/en/technologies/radeon-prorender-blender"
+HOMEPAGE_DL=\
+"https://www.amd.com/en/support/kb/release-notes/rn-prorender-blender-v2-4"
+LICENSE="AMD-RADEON-PRORENDER-BLENDER-EULA \
+	AMD-RADEON-PRORENDER-BLENDER-EULA-THIRD-PARTIES \
+	Apache-2.0 \
+	PSF-2 MIT BSD BSD-2 CC-BY"
+KEYWORDS="~amd64"
+INTERNAL_PV="2.4.11"
+PLUGIN_NAME="rprblender"
+MATLIB_NAME="rprmaterials"
+S_FN1="RadeonProRenderBlender_Ubuntu.zip"
+S_FN2="radeonprorendermateriallibraryinstaller.run"
+D_FN1="${P}-plugin.zip"
+MIN_BLENDER_V="2.80"
+MAX_BLENDER_V="2.84" # exclusive
+SHA1SUM_PLUGIN="39d8e6631f480ba9d4070d9040007687bf041f1a"
+SHA1SUM_MATLIB="a4b22ef16515eab431c682421e07ec5b2940319d"
+D_FN2="${PN}-matlib-${SHA1SUM_MATLIB}.run"
+SLOT="0"
+IUSE="denoiser intel +materials +opencl opengl_mesa -systemwide test \
+video_cards_amdgpu video_cards_i965 video_cards_iris video_cards_nvidia \
+video_cards_radeonsi vulkan"
+NV_DRIVER_VERSION_OCL_1_2="368.39" # >= OpenCL 1.2
+NV_DRIVER_VERSION_VULKAN="390.132"
+PYTHON_COMPAT=( python3_{7,8} ) # same as blender
+inherit python-single-r1
+RDEPEND="${PYTHON_DEPS}
+	opencl? (
+	intel? ( dev-util/intel-ocl-sdk )
+	|| (
+		video_cards_amdgpu? (
+			|| (
+				opengl_mesa? (
+					|| (
+			x11-drivers/amdgpu-pro[X,developer,open-stack,opengl_mesa,opencl]
+			x11-drivers/amdgpu-pro-lts[X,developer,open-stack,opengl_mesa,opencl]
+					)
+				)
+				!opengl_mesa? ( || (
+			x11-drivers/amdgpu-pro[opencl]
+			x11-drivers/amdgpu-pro-lts[opencl]
+						) )
+			)
+			dev-libs/amdgpu-pro-opencl
+		)
+		video_cards_i965? (
+			dev-libs/intel-neo
+		)
+		video_cards_iris? (
+			dev-libs/intel-neo
+		)
+		video_cards_nvidia? (
+			>=x11-drivers/nvidia-drivers-${NV_DRIVER_VERSION_OCL_1_2}
+		)
+		video_cards_radeonsi? (
+			dev-libs/amdgpu-pro-opencl
+		)
+	)
+	)
+	denoiser? (
+		dev-cpp/tbb
+		dev-lang/vtune
+		sys-libs/libomp
+	)
+	dev-lang/python[xml]
+	$(python_gen_cond_dep 'dev-python/numpy[${PYTHON_MULTI_USEDEP}]')
+	>=media-gfx/blender-${MIN_BLENDER_V}[${PYTHON_SINGLE_USEDEP}]
+	 <media-gfx/blender-${MAX_BLENDER_V}[${PYTHON_SINGLE_USEDEP}]
+	>=media-libs/freeimage-3.17.0[jpeg,jpeg2k,openexr,png,raw,tiff,webp]
+	vulkan? (
+		media-libs/vulkan-loader
+		|| (
+			video_cards_amdgpu? (
+				|| (
+		x11-drivers/amdgpu-pro[vulkan]
+		x11-drivers/amdgpu-pro-lts[vulkan]
+				)
+			)
+			video_cards_i965? (
+		media-libs/mesa[vulkan]
+			)
+			video_cards_iris? (
+		media-libs/mesa[vulkan]
+			)
+			video_cards_nvidia? (
+		>=x11-drivers/nvidia-drivers-${NV_DRIVER_VERSION_VULKAN}
+			)
+			video_cards_radeonsi? (
+		media-libs/mesa[vulkan]
+			)
+		)
+	)
+	sys-devel/gcc[openmp]
+	x11-libs/libX11
+	x11-libs/libXau
+	x11-libs/libxcb
+	x11-libs/libXdamage
+	x11-libs/libXdmcp
+	x11-libs/libXext
+	x11-libs/libXfixes
+	x11-libs/libxshmfence
+	x11-libs/libXxf86vm"
+DEPEND="${RDEPEND}"
+REQUIRED_USE="${PYTHON_REQUIRED_USE} !systemwide"
+RESTRICT="fetch strip"
+inherit check-reqs unpacker
+SRC_URI="https://drivers.amd.com/other/ver_2.x/${S_FN1} -> ${D_FN1}
+	materials? ( https://drivers.amd.com/other/${S_FN2} -> ${D_FN2} )"
+S="${WORKDIR}"
+S_PLUGIN="${WORKDIR}/${PN}-${PV}-plugin"
+S_MATLIB="${WORKDIR}/${PN}-${PV}-matlib"
+D_USER_MATLIB="Documents/Radeon ProRender/Material Library"
+D_MATERIALS="/usr/share/${PN}/${D_USER_MATLIB}"
+
+pkg_nofetch() {
+	local distdir=${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}
+	einfo "Please download"
+	einfo "  - ${S_FN1} (sha1sum is ${SHA1SUM_PLUGIN})"
+	einfo "from ${HOMEPAGE_DL} and rename it to ${D_FN1} place it in ${distdir}"
+	einfo
+	einfo "Please download"
+	einfo "  - ${S_FN2} (sha1sum is ${SHA1SUM_MATLIB})"
+	einfo "from ${HOMEPAGE_DL} and rename it to ${D_FN2} place it in ${distdir}"
+}
+
+_set_check_reqs_requirements() {
+	CHECKREQS_DISK_BUILD="970M"
+	CHECKREQS_DISK_USR="739M"
+}
+
+pkg_pretend() {
+	_set_check_reqs_requirements
+	check-reqs_pkg_setup
+}
+
+pkg_setup() {
+	_set_check_reqs_requirements
+	check-reqs_pkg_setup
+
+	if ! use systemwide ; then
+		if [[ -z "${RPR_USERS}" ]] ; then
+			eerror "You must add RPR_USERS to your make.conf or per-package-wise"
+			eerror "Example RPR_USERS=\"johndoe janedoe\""
+			die
+		fi
+	fi
+	if use denoiser ; then
+		if [[ ! -f /usr/$(get_libdir)/libomp.so.5 ]] ; then
+			ewarn
+			ewarn "A libomp.so.5 symlink may be required for the denoiser.  Do:"
+			ewarn
+			ewarn "  ln -s /usr/lib64/libomp.so /usr/lib64/libiomp.so.5"
+			ewarn
+		fi
+	fi
+
+	if ! use opencl ; then
+		einfo "The OpenCL use flag is strongly recommended"
+	fi
+
+	if has_version "dev-libs/rocm-opencl-runtime" ; then
+		ewarn "${PN} may not be compatibile with dev-libs/rocm-opencl-runtime (ROCm OpenCL)"
+	fi
+
+	if has_version "media-libs/mesa[opencl]" ; then
+		ewarn "${PN} may not be compatibile with media-libs/mesa[opencl] (Mesa Clover, OpenCL 1.1)"
+	fi
+
+	# We know because of embree and may be statically linked.
+	if cat /proc/cpuinfo | grep sse2 2>/dev/null 1>/dev/null ; then
+		einfo "CPU is compatible."
+	else
+		ewarn "CPU may not be compatible.  ${PN} requires SSE2."
+	fi
+}
+
+
+src_unpack() {
+	default
+
+	mkdir -p "${S_PLUGIN}" || die
+	mkdir -p "${S_MATLIB}" || die
+
+	cd "${S_PLUGIN}" || die
+
+	unpack_zip ${D_FN1}
+
+	cd "${S_MATLIB}" || die
+
+	unpack_makeself ${D_FN2}
+}
+
+src_install_systemwide_matlib() {
+	cd "${S_MATLIB}" || die
+	einfo "Copying materials..."
+	dodir "${D_MATERIALS}"
+	cp -a "${S_MATLIB}"/matlib/feature_MaterialLibrary/* \
+		"${ED}/${D_MATERIALS}" || die
+}
+
+src_install_systemwide_plugin() {
+	cd "${S_PLUGIN}" || die
+	local d
+	DIRS=$(find /usr/share/blender/ -maxdepth 1 | tail -n +2)
+
+	local old_dotglob=$(shopt dotglob | cut -f 2)
+	shopt -s dotglob # copy hidden files
+
+	for d_ver in ${DIRS} ; do
+		d_ver=$(basename ${d_ver})
+		if ver_test ${MIN_BLENDER_V} -le ${d_ver} \
+			&& ver_test ${d_ver} -lt ${MAX_BLENDER_V} ; then
+			einfo "Blender ${d_ver} is supported.  Installing..."
+			d_addon_base="/usr/share/blender/${d_ver}/scripts/addons_contrib"
+			ed_addon_base="${ED}/${d_addon_base}"
+			d_install="${d_addon_base}/${PLUGIN_NAME}"
+			ed_install="${ED}/${d_install}"
+			d_matlib_meta="${d_addon_base}/${MATLIB_NAME}"
+			ed_matlib_meta="${ED}/${d_install}"
+			dodir "${d_install}"
+			cp -a "${S_PLUGIN}/${PLUGIN_NAME}/"* "${ed_install}" || die
+			if use materials ; then
+				exeinto "${d_matlib_meta}"
+				doexe "${S_MATLIB}/uninstall.py"
+				echo "${D_MATERIALS}" > "${ed_matlib_meta}/.matlib_installed" || die
+				echo "${D_MATERIALS}" > "${ed_install}/.matlib_installed" || die
+			fi
+		else
+			einfo "Blender ${d_ver} not supported.  Skipping..."
+		fi
+	done
+
+	if [[ "${old_dotglob}" == "on" ]] ; then
+		shopt -s dotglob
+	else
+		shopt -u dotglob
+	fi
+}
+
+src_install_per_user() {
+	for u in ${RPR_USERS} ; do
+		einfo "Installing addon for user: ${u}"
+		local d_addon="/home/${u}/.local/share/${PLUGIN_NAME}"
+		local ed_addon="${ED}/${d_addon}"
+		local d_matlib_meta="/home/${u}/.local/share/rprmaterials"
+		local ed_matlib_meta="${ED}/${d_matlib_meta}"
+		local d_matlib="/home/${u}/${D_USER_MATLIB}"
+		local ed_matlib="${ED}/${d_matlib}"
+		cd "${S_PLUGIN}" || die
+		insinto "${d_addon}/addon"
+		doins "${DISTDIR}/${D_FN1}"
+		mv "${ed_addon}/addon/${D_FN1}" "${ed_addon}/addon/addon.zip" || die
+
+		if use materials ; then
+			cd "${S_MATLIB}" || die
+			insinto "${d_matlib}"
+			doins -r matlib/feature_MaterialLibrary/*
+			exeinto "${d_matlib_meta}"
+			doexe uninstall.py
+			echo "${d_matlib}" > "${ed_matlib_meta}/.matlib_installed" || die
+			echo "${d_matlib}" > "${ed_addon}/.matlib_installed" || die
+			fowners -R ${u}:${u} "${d_matlib}"
+			fowners -R ${u}:${u} "${d_matlib_meta}"
+		fi
+		fowners -R ${u}:${u} "${d_addon}"
+
+	done
+}
+
+src_install() {
+	if use systemwide ; then
+		src_install_systemwide_plugin
+		src_install_systemwide_matlib
+		if use materials ; then
+			cat <<EOF > ${T}/50${P}-matlib
+RPR_MATERIAL_LIBRARY_PATH="${D_MATERIALS}/Xml"
+EOF
+			doenvd "${T}"/50${P}-matlib
+		fi
+	else
+		src_install_per_user
+	fi
+	cd "${S_PLUGIN}/${PLUGIN_NAME}" || die
+	dodoc EULA.html
+}
+
+pkg_postinst() {
+	einfo
+	einfo "You must enable the addon manually."
+
+	if use systemwide ; then
+		einfo
+		einfo "It is listed under: Edit > Preferences > Add-ons > Testing > Render: Radeon ProRender"
+		if use materials ; then
+			einfo
+			einfo "The material library have been installed in:"
+			einfo "${D_MATERIALS}"
+		fi
+	else
+		einfo "You must install this product manually through blender per user."
+		for u in ${RPR_USERS} ; do
+			einfo
+			einfo "To install and enable the plugin, tell ${u} to run:"
+			einfo "/usr/bin/blender --background --python /home/${u}/.local/share/${PLUGIN_NAME}/addon/install_blender_addon.py"
+			einfo
+			einfo "or"
+			einfo
+			einfo "Edit > Preferences > Add-ons > Install"
+			einfo
+			einfo "Addon location: /home/${u}/.local/share/${PLUGIN_NAME}/addon/addon.zip"
+			einfo "Then, you must enable it at:"
+			einfo "Edit > Preferences > Add-ons > Community > Render: Radeon ProRender"
+			einfo
+			einfo "If you previously installed this plugin,"
+			einfo "You may try \`rm -rf ~/.config/blender/*/scripts/addons/${PLUGIN_NAME}\`"
+			einfo "Then check from Edit > Preferences > Add-ons > Community > Render: Radeon ProRender; then remove; then reinstall."
+			if use materials ; then
+				local d_matlib="/home/${u}/${D_USER_MATLIB}/Xml"
+				local blender_ver=$(ls "${EROOT}/usr/share/blender/")
+				einfo "Materials location: ${d_matlib}"
+				einfo "To tell ${PN} the location of the materials directory:"
+				einfo
+				einfo "  Add the following to /home/${u}/.bashrc"
+				einfo "  export RPR_MATERIAL_LIBRARY_PATH=\"${d_matlib}\""
+				einfo "  Then, re-log."
+				einfo
+			fi
+		done
+	fi
+
+	einfo
+	einfo "For this version, you are opt-in in sending render statistics to AMD.  See link below to disable this feature."
+	einfo "https://radeon-pro.github.io/RadeonProRenderDocs/plugins/blender/debug.html"
+	einfo
+	einfo "You may need to clear the caches.  Run:"
+	einfo "rm -rf ~/.config/blender/*/cache/"
+	einfo
+	einfo "You need to switch to the new renderer:"
+	einfo "See https://radeon-pro.github.io/RadeonProRenderDocs/plugins/blender/switching.html"
+	einfo
+	einfo "Setting Quality > Render Quality > Full is likely bugged and will emit \"Error: Compiling CL to IR\"."
+	einfo "Lower settings work."
+	einfo
+	einfo "The Full Spectrum Rendering (FSR) modes Low, Medium, High require the vulkan USE flag.  For details, see"
+	einfo "https://radeon-pro.github.io/RadeonProRenderDocs/plugins/blender/full_spectrum_rendering.html"
+	einfo
+}

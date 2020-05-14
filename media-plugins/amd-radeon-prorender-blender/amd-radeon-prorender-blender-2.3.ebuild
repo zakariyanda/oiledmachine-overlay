@@ -12,16 +12,17 @@ LICENSE="AMD-RADEON-PRORENDER-BLENDER-EULA \
 	AMD-RADEON-PRORENDER-BLENDER-EULA-THIRD-PARTIES \
 	PSF-2 MIT BSD BSD-2 CC-BY"
 KEYWORDS="~amd64"
+INTERNAL_PV="2.3.4"
 PLUGIN_NAME="rprblender"
 MATLIB_NAME="rprmaterials"
 S_FN1="radeonprorenderblender_ubuntu.zip"
 S_FN2="radeonprorendermateriallibraryinstaller.run"
 D_FN1="${P}-plugin.zip"
-D_FN2="${P}-matlib.run"
 MIN_BLENDER_V="2.80"
 MAX_BLENDER_V="2.83" # exclusive
 SHA1SUM_PLUGIN="0e1bb299672dc111c6bb5ea4b52efa9dce8d55d6"
 SHA1SUM_MATLIB="a4b22ef16515eab431c682421e07ec5b2940319d"
+D_FN2="${PN}-matlib-${SHA1SUM_MATLIB}.run"
 SLOT="0"
 IUSE="denoiser intel +materials +opencl opengl_mesa -systemwide test \
 video_cards_amdgpu video_cards_i965 video_cards_iris video_cards_nvidia \
@@ -117,7 +118,6 @@ S_PLUGIN="${WORKDIR}/${PN}-${PV}-plugin"
 S_MATLIB="${WORKDIR}/${PN}-${PV}-matlib"
 D_USER_MATLIB="Documents/Radeon ProRender/Material Library"
 D_MATERIALS="/usr/share/${PN}/${D_USER_MATLIB}"
-INTERNAL_PV="2.3.4"
 
 pkg_nofetch() {
 	local distdir=${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}
@@ -247,8 +247,6 @@ src_install_systemwide_plugin() {
 			d_matlib_meta="${d_addon_base}/${MATLIB_NAME}"
 			ed_matlib_meta="${ED}/${d_install}"
 			dodir "${d_install}"
-			chmod 775 "${ed_install}" || die
-			chown root:users "${ed_install}" || die
 			cp -a "${S_PLUGIN}/${PLUGIN_NAME}/"* "${ed_install}" || die
 			if use materials ; then
 				exeinto "${d_matlib_meta}"
@@ -302,8 +300,6 @@ src_install_per_user() {
 		exeinto "${d_addon}/addon"
 		doexe "${T}/install_blender_addon.py"
 
-		fowners -R ${u}:${u} "${d_addon}"
-
 		if use materials ; then
 			cd "${S_MATLIB}" || die
 			insinto "${d_matlib}"
@@ -313,7 +309,9 @@ src_install_per_user() {
 			echo "${d_matlib}" > "${ed_matlib_meta}/.matlib_installed" || die
 			echo "${d_matlib}" > "${ed_addon}/.matlib_installed" || die
 			fowners -R ${u}:${u} "${d_matlib}"
+			fowners -R ${u}:${u} "${d_matlib_meta}"
 		fi
+		fowners -R ${u}:${u} "${d_addon}"
 	done
 }
 
@@ -358,6 +356,12 @@ pkg_postinst() {
 			einfo "Edit > Preferences > Add-ons > Install"
 			einfo
 			einfo "Addon location: /home/${u}/.local/share/${PLUGIN_NAME}/addon/addon.zip"
+			einfo "Then, you must enable it at:"
+			einfo "Edit > Preferences > Add-ons > Community > Render: Radeon ProRender"
+			einfo
+			einfo "If you previously installed this plugin,"
+			einfo "You may try \`rm -rf ~/.config/blender/*/scripts/addons/${PLUGIN_NAME}\`"
+			einfo "Then check from Edit > Preferences > Add-ons > Community > Render: Radeon ProRender; then remove; then reinstall."
 			if use materials ; then
 				local d_matlib="/home/${u}/${D_USER_MATLIB}/Xml"
 				local blender_ver=$(ls "${EROOT}/usr/share/blender/")
@@ -371,7 +375,7 @@ pkg_postinst() {
 				einfo "or"
 				einfo
 				einfo "  After installing and enabling the plugin run:"
-				einfo "  sed -i -e 's|material_library_path = None|material_library_path = \"${d_matlib}\"|' /home/${u}/.config/blender/${blender_ver}/scripts/addons/rprblender/config.py"
+				einfo "  sed -i -e 's|material_library_path = None|material_library_path = \"${d_matlib}\"|' /home/${u}/.config/blender/${blender_ver}/scripts/addons/${PLUGIN_NAME}/config.py"
 				einfo
 			fi
 			einfo
