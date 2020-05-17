@@ -11,7 +11,7 @@ LICENSE="GPL-3+ BSD
 	csharp? ( !system-omnisharp-roslyn? ( all-rights-reserved MIT Apache-2.0 ) )
 	examples? ( Apache-2.0 )
 	go? ( !system-go-tools? ( BSD ) )
-	java? ( Apache-1.1 Apache-2.0 BSD BSD-2 BSD-4 CPL-1.0 dom4j EPL-2.0 icu MPL-1.1 Unicode-DFS W3C W3C-document )
+	java? ( Apache-1.1 Apache-2.0 BSD BSD-2 BSD-4 CPL-1.0 dom4j EPL-2.0 icu MPL-1.1 NAIST-IPADIC unicode W3C W3C-document )
 	javascript? ( !system-tern? ( MIT ) )
 	libclang? ( !system-libclang? ( Apache-2.0-with-LLVM-exceptions MIT UoI-NCSA ) )
 	python? ( !system-jedi? ( BSD-2 MIT PSF-2 ) )
@@ -730,17 +730,17 @@ libstd-763271b142020d6a.so" \
 "${BD_ABS}/third_party/rls/lib/rustlib/${arch}-unknown-linux-${abi}/lib/\
 libtest-73f108977db97b26.so" \
 "${BD_ABS}/third_party/rls/lib/rustlib/${arch}-unknown-linux-${abi}/bin/rust-lld" \
+"${BD_ABS}/third_party/rls/bin/cargo" \
 "${BD_ABS}/third_party/rls/bin/cargo-clippy" \
-"${BD_ABS}/third_party/rls/bin/rustfmt" \
-"${BD_ABS}/third_party/rls/bin/rls" \
-"${BD_ABS}/third_party/rls/bin/rust-gdb" \
-"${BD_ABS}/third_party/rls/bin/rustdoc" \
-"${BD_ABS}/third_party/rls/bin/rustc" \
-"${BD_ABS}/third_party/rls/bin/clippy-driver" \
-"${BD_ABS}/third_party/rls/bin/rust-gdbgui" \
-"${BD_ABS}/third_party/rls/bin/rust-lldb" \
 "${BD_ABS}/third_party/rls/bin/cargo-fmt" \
-"${BD_ABS}/third_party/rls/bin/cargo"
+"${BD_ABS}/third_party/rls/bin/clippy-driver" \
+"${BD_ABS}/third_party/rls/bin/rls" \
+"${BD_ABS}/third_party/rls/bin/rustc" \
+"${BD_ABS}/third_party/rls/bin/rustdoc" \
+"${BD_ABS}/third_party/rls/bin/rustfmt" \
+"${BD_ABS}/third_party/rls/bin/rust-gdb" \
+"${BD_ABS}/third_party/rls/bin/rust-gdbgui" \
+"${BD_ABS}/third_party/rls/bin/rust-lldb"
 		fi
 
 		if ! use system-tern \
