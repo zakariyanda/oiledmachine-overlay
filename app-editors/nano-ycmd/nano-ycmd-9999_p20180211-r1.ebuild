@@ -11,8 +11,9 @@ https://github.com/orsonteodoro/nano-ycmd"
 LICENSE="GPL-3+ LGPL-2+"
 KEYWORDS="~amd64 ~x86"
 SLOT="0"
-IUSE="debug justify libgcrypt +magic minimal ncurses nls slang +spell static \
-nettle openmp openssl system-gocode system-godef system-gnulib system-racerd unicode"
+IUSE="debug justify libgcrypt +magic minimal ncurses nettle nls slang +spell \
+static openmp openssl system-gnulib system-gocode system-godef system-racerd \
+unicode"
 PYTHON_COMPAT=( python3_{6,7,8} )
 inherit python-single-r1
 REQUIRED_USE="${PYTHON_REQUIRED_USE}
@@ -27,11 +28,11 @@ LIB_DEPEND="
 RDEPEND="${PYTHON_DEPS}
 	>=app-shells/bash-4
 	dev-libs/nxjson
-	dev-util/bear[${PYTHON_USEDEP}]
-	dev-util/compdb[${PYTHON_USEDEP}]
+	$(python_gen_cond_dep 'dev-util/bear[${PYTHON_USEDEP}]' python3_{6,7,8} )
+	$(python_gen_cond_dep 'dev-util/compdb[${PYTHON_USEDEP}]' python3_{6,7,8} )
 	dev-util/ninja
-	dev-util/ycm-generator[${PYTHON_USEDEP}]
-	dev-util/ycmd:${YCMD_SLOT}[${PYTHON_USEDEP}]
+	$(python_gen_cond_dep 'dev-util/ycm-generator[${PYTHON_USEDEP}]' python3_{6,7,8} )
+	$(python_gen_cond_dep 'dev-util/ycmd:'${YCMD_SLOT}'[${PYTHON_USEDEP}]' python3_{6,7,8} )
 	libgcrypt? ( dev-libs/libgcrypt )
 	nettle? ( dev-libs/nettle )
 	net-libs/neon
@@ -71,6 +72,13 @@ src_prepare() {
 }
 
 src_configure() {
+        if use ycmd-slot-1 ; then
+                ycmd_slot=1
+        elif use ycmd-slot-2 ; then
+                ycmd_slot=2
+        fi
+        BD_REL="ycmd/${ycmd_slot}"
+        BD_ABS="$(python_get_sitedir)/${BD_REL}"
 	use static && append-ldflags -static
 	local myconf=()
 	case ${CHOST} in
@@ -85,17 +93,17 @@ src_configure() {
 	if use system-gocode ; then
 		gocode_path="/usr/bin/gocode"
 	else
-		gocode_path="$(python_get_sitedir)/third_party/gocode/gocode"
+		gocode_path="${BD_ABS}/third_party/gocode/gocode"
 	fi
 	if use system-godef ; then
 		godef_path="/usr/bin/godef"
 	else
-		godef_path="$(python_get_sitedir)/third_party/godef/godef"
+		godef_path="${BD_ABS}/third_party/godef/godef"
 	fi
 	if use system-racerd ; then
 		racerd_path="/usr/bin/racerd"
 	else
-		racerd_path="$(python_get_sitedir)/third_party/racerd/racerd"
+		racerd_path="${BD_ABS}/third_party/racerd/racerd"
 	fi
 
 	GOCODE_PATH="${gocode_path}" \
@@ -103,7 +111,7 @@ src_configure() {
 	NINJA_PATH="/usr/bin/ninja" \
 	RACERD_PATH="${racerd_path}" \
 	RUST_SRC_PATH="/usr/share/rust/src" \
-	YCMD_PATH="$(python_get_sitedir)/ycmd/${YCMD_SLOT}/ycmd" \
+	YCMD_PATH="${BD_ABS}/ycmd" \
 	YCMD_PYTHON_PATH="/usr/bin/${EPYTHON}" \
         YCMG_PATH="/usr/bin/config_gen.py" \
 	YCMG_PYTHON_PATH="/usr/bin/${EPYTHON}" \
