@@ -110,7 +110,7 @@ RDEPEND="${COMMON_DEPEND}
 		  dev-python/pyinotify[${PYTHON_USEDEP}]
 		>=media-libs/opencv-2.0[python] )"
 DEPEND="${COMMON_DEPEND}
-	cuda? ( dev-util/nvidia-cuda-sdk )
+	cuda? ( >=dev-util/nvidia-cuda-sdk-7.5 )
 	>=dev-python/cython-0.16[${PYTHON_USEDEP}]
 	virtual/pkgconfig"
 PATCHES=( "${FILESDIR}"/${PN}-2.5.0_rc5-ignore-gentoo-no-compile.patch
