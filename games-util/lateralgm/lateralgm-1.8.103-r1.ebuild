@@ -11,17 +11,17 @@ IUSE="libmaker +vanilla"
 SLOT_JOSHEDIT="1"
 inherit multilib-build
 RDEPEND="dev-java/joshedit:${SLOT_JOSHEDIT}[lateralgm]
-	 libmaker? ( games-util/libmaker )
 	 virtual/jre"
 DEPEND="${RDEPEND}
 	 virtual/jdk"
 inherit desktop enigma eutils
+MY_PN="LateralGM"
 SRC_URI=\
-"https://github.com/IsmAvatar/LateralGM/archive/v${PV}.tar.gz -> ${P}.tar.gz
-https://github.com/IsmAvatar/LateralGM/commit/af0cadc1557914f02fb316b74d112d0fb9a00c6d.patch \
+"https://github.com/IsmAvatar/${MY_PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz
+https://github.com/IsmAvatar/${MY_PN}/commit/af0cadc1557914f02fb316b74d112d0fb9a00c6d.patch \
 	-> ${PN}-${PV}-revert-casts.patch"
 RESTRICT="mirror"
-S="${WORKDIR}/LateralGM-${PV}"
+S="${WORKDIR}/${MY_PN}-${PV}"
 JAVA_V="1.7"
 
 src_prepare() {
@@ -62,7 +62,7 @@ src_install() {
 			doicon org/lateralgm/main/lgm-logo.ico
 			make_desktop_entry \
 				"/usr/bin/lateralgm-${EENIGMA}${suffix}" \
-				"LateralGM${descriptor_suffix}" \
+				"${MY_PN}${descriptor_suffix}" \
 				"/usr/share/pixmap/lgm-logo.ico" "Development;IDE"
 		}
 		multilib_foreach_abi ml_install_abi
@@ -71,6 +71,7 @@ src_install() {
 }
 
 pkg_postinst() {
+	einfo "Consider adding games-util/libmaker"
 	elog \
 "If you are using dwm or non-parenting window manager or a non-responsive\n\
 title bar menus, you need to:\n\
