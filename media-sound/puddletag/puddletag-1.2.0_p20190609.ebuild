@@ -20,12 +20,12 @@ SRC_URI="https://github.com/keithgg/${PN}/archive/${EGIT_COMMIT}.tar.gz -> ${PF}
 IUSE="acoustid cover musicbrainz quodlibet"
 RDEPEND="acoustid? ( >=media-libs/chromaprint-0.6 )
 	 dev-python/PyQt5[${PYTHON_USEDEP},svg,gui,widgets]
-	 >=dev-python/configobj-4.7.2-r1[${PYTHON_USEDEP}]
+	 >=dev-python/configobj-4.7.2[${PYTHON_USEDEP}]
 	 >=dev-python/lxml-3.0.1[${PYTHON_USEDEP}]
 	 >=dev-python/pyparsing-1.5.1[${PYTHON_USEDEP}]
-	 >=dev-python/sip-4.14.2-r1:0[${PYTHON_USEDEP}]
+	 >=dev-python/sip-4.14.2:0[${PYTHON_USEDEP}]
 	 >=media-libs/mutagen-1.21[${PYTHON_USEDEP}]
-	 musicbrainz? ( >=dev-python/python-musicbrainz-0.7.4-r1[${PYTHON_USEDEP}] )
+	 musicbrainz? ( >=dev-python/python-musicbrainz-0.7.4[${PYTHON_USEDEP}] )
 	 quodlibet? ( >=media-sound/quodlibet-2.5[${PYTHON_USEDEP}] )"
 #	 dev-python/python-levenshtein[${PYTHON_USEDEP}]
 DEPEND="${RDEPEND}"
