@@ -162,6 +162,7 @@ src_install() {
 				chmod 0755 $(realpath "${file_abs_path}") || die
 			done
 		done
+		export NPM_SECAUDIT_REG_PATH="${d_node}"
 	fi
 
 	if use closure_compiler_native ; then
