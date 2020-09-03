@@ -14,6 +14,7 @@ SLOT=${PV}
 inherit ot-kernel-v5.8
 
 pkg_setup() {
+	ewarn "ebuild for testing purposes only.  do not use at this time."
 	ot-kernel-common_pkg_setup
 }
 
