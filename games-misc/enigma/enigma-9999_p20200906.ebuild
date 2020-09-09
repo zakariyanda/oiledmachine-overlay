@@ -9,16 +9,26 @@ HOMEPAGE="http://enigma-dev.org"
 LICENSE="GPL-3+"
 KEYWORDS="~amd64 ~x86"
 SLOT="0/${PV}"
-IUSE="android curl doc gles gles2 gles3 gnome gtk2 kde linux minimal \
-+openal +opengl opengl1 opengl3 radialgm sdl2 test +vanilla +X"
+IUSE="android box2d bullet clang curl doc gles gles2 gles3 gme gnome gtk2 kde \
+linux minimal +openal +opengl opengl1 opengl3 radialgm sdl2 test +vanilla +X"
 inherit multilib-minimal
+# For some list of dependencies, see
+# https://github.com/enigma-dev/enigma-dev/blob/master/CI/install_emake_deps.sh
+# https://github.com/enigma-dev/enigma-dev/blob/master/CI/solve_engine_deps.sh
+# https://github.com/enigma-dev/enigma-dev/blob/master/CI/build_sdl.sh
+# grep -r -F -e "find_library(" -e "find_package("
+#
+# No code references but only on build files: libvorbis3, vorbisfile,
+# pulseaudio, libpulse
+# media-libs/libvorbis[${MULTILIB_USEDEP}] # line to be placed in openal RDEPEND
 RDEPEND="android? ( dev-util/android-ndk
 		    dev-util/android-sdk-update-manager )
+	 box2d? ( sci-physics/box2d[${MULTILIB_USEDEP}] )
+	 bullet? ( sci-physics/bullet[${MULTILIB_USEDEP}] )
 	 curl? ( net-misc/curl[${MULTILIB_USEDEP}] )
 	 dev-cpp/yaml-cpp[${MULTILIB_USEDEP}]
 	 dev-libs/boost[${MULTILIB_USEDEP}]
 	 dev-libs/libffi[${MULTILIB_USEDEP}]
-	 media-libs/freetype[${MULTILIB_USEDEP}]
 	 dev-libs/double-conversion[${MULTILIB_USEDEP}]
 	 dev-libs/libpcre2[${MULTILIB_USEDEP},pcre16]
 	 dev-libs/openssl[${MULTILIB_USEDEP}]
@@ -27,22 +37,28 @@ RDEPEND="android? ( dev-util/android-ndk
 	 dev-libs/rapidjson[${MULTILIB_USEDEP}]
 	 games-misc/lgmplugin
 	 games-util/lateralgm[android?,linux?,vanilla?,${MULTILIB_USEDEP}]
-	 gles? ( media-libs/mesa[${MULTILIB_USEDEP}] )
+	 gles? (
+		media-libs/glm[${MULTILIB_USEDEP}]
+		media-libs/libepoxy[${MULTILIB_USEDEP}]
+		media-libs/mesa[${MULTILIB_USEDEP}]
+	 )
+	 gme? ( media-libs/libgme[${MULTILIB_USEDEP}] )
 	 gnome? ( gnome-extra/zenity )
 	 gtk2? ( x11-libs/gtk+[${MULTILIB_USEDEP}] )
 	 kde? ( kde-apps/kdialog )
+	 media-libs/freetype[${MULTILIB_USEDEP}]
 	 media-libs/harfbuzz[${MULTILIB_USEDEP}]
 	 media-libs/libpng[${MULTILIB_USEDEP}]
 	 openal? (
 		media-libs/alure[${MULTILIB_USEDEP}]
 		media-libs/dumb[${MULTILIB_USEDEP}]
-		media-libs/libvorbis[${MULTILIB_USEDEP}]
 		media-libs/openal[${MULTILIB_USEDEP}] )
 	 opengl? ( media-libs/glew[${MULTILIB_USEDEP}]
+		   media-libs/glm[${MULTILIB_USEDEP}]
 		   media-libs/mesa[${MULTILIB_USEDEP}] )
 	 radialgm? ( net-dns/c-ares[${MULTILIB_USEDEP}]
 		     net-libs/grpc[${MULTILIB_USEDEP}] )
-	 sdl2? ( media-libs/libsdl2[${MULTILIB_USEDEP}] )
+	 sdl2? ( >=media-libs/libsdl2-2.0.12[${MULTILIB_USEDEP},gles2?] )
 	 sys-libs/zlib[${MULTILIB_USEDEP}]
 	 wine? ( sys-devel/crossdev
 		 virtual/wine )
@@ -52,15 +68,27 @@ RDEPEND="android? ( dev-util/android-ndk
 "
 REQUIRED_USE="
 	!android
+	gles? ( sdl2 )
 	gles2? ( gles opengl )
 	gles3? ( gles opengl )
+	opengl? ( || ( sdl2 X ) )
 	opengl1? ( opengl )
 	opengl3? ( opengl )"
 DEPEND="${RDEPEND}
+	!clang? (
+		>=sys-devel/gcc-9
+	)
+	clang? (
+		>=sys-devel/clang-10
+		>=sys-devel/lld-10
+		>=sys-devel/llvm-10
+	)
+	>=dev-util/cmake-3.14
+	dev-util/pkgconfig[${MULTILIB_USEDEP}]
 	test? ( dev-cpp/gtest[${MULTILIB_USEDEP}]
 		dev-libs/boost[${MULTILIB_USEDEP}]
 		x11-libs/libX11[${MULTILIB_USEDEP}] )"
-EGIT_COMMIT="87a7f56576b087343752cf8de86880b735c2fbd8"
+EGIT_COMMIT="6b37591579ee7de649c7312ddda6a6e8d6893116"
 SRC_URI=\
 "https://github.com/enigma-dev/enigma-dev/archive/${EGIT_COMMIT}.tar.gz \
 	-> ${P}.tar.gz"
@@ -68,6 +96,26 @@ inherit desktop enigma eutils toolchain-funcs
 S="${WORKDIR}/enigma-dev-${EGIT_COMMIT}"
 RESTRICT="mirror"
 DOCS=( Readme.md )
+
+pkg_setup() {
+	CC=$(tc-getCC)
+	CXX=$(tc-getCXX)
+	if tc-is-gcc ; then
+		if ver_test $(gcc-version) -lt 9 ; then
+			die \
+"You need to update your GCC to >=9 via eselect or switch to Clang/LLVM to \
+>=10 in your per-package environmental variable settings."
+		fi
+	elif tc-is-clang ; then
+		if ver_test $(gcc-version) -lt 10 ; then
+			die \
+"You need to update your Clang/LLVM to >=10 or switch to GCC >=9 via eselect \
+in your per-package environmental variable settings."
+		fi
+	else
+		die "Compiler CC=${CC} CXX=${CXX} is not supported"
+	fi
+}
 
 src_prepare() {
 	default
@@ -82,6 +130,13 @@ src_prepare() {
 		multilib_copy_sources
 	}
 	enigma_foreach_impl platform_prepare
+	if use android ; then
+		ewarn "Android support is experimental"
+	fi
+	if use wine ; then
+		ewarn \
+"WINE support is experimental and may not work and be feature complete."
+	fi
 }
 
 src_configure() {
@@ -147,8 +202,9 @@ src_compile() {
 		cd "${BUILD_DIR}" || die
 		ml_compile_abi() {
 			cd "${BUILD_DIR}" || die
-			local targets=( libProtocols libEGM ENIGMA \
-					emake )
+			# libpng-util lacks a main()
+			local targets=( ENIGMA emake gm2egm \
+					libProtocols libEGM gm2egm )
 			if use test ; then
 				targets+=( emake-tests test-runner )
 			fi
@@ -166,11 +222,10 @@ src_compile() {
 shrink_install() {
 	rm -rf Compilers/{MacOSX,Windows} || die
 	rm -rf Compilers/Linux/AppleCross64.ey || die
-	rm -rf ENIGMAsystem/SHELL/Audio_Systems/{FMODAudio,iOSOpenAL} \
-		|| die
-	rm -rf ENIGMAsystem/SHELL/Bridges/{Cocoa-OpenGL,Cocoa-OpenGL1,\
-Cocoa-OpenGL3,iPhone-OpenGLES,SDL-Direct3D,SDL-Direct3D11,SDL-Direct3D9,\
-SDL-Win32} || die
+	rm -rf ENIGMAsystem/SHELL/Audio_Systems/{FMODAudio,iOSOpenAL} || die
+	rm -rf \
+ENIGMAsystem/SHELL/Bridges/{Cocoa-OpenGL,Cocoa-OpenGL1,Cocoa-OpenGL3,\
+iPhone-OpenGLES,SDL-Direct3D,SDL-Direct3D11,SDL-Direct3D9,SDL-Win32} || die
 	rm -rf ENIGMAsystem/SHELL/Makefiles/MacOSX || die
 	rm -rf ENIGMAsystem/SHELL/Platforms/{Cocoa,iPhone} || die
 	rm -rf ENIGMAsystem/SHELL/Widget_Systems/Cocoa || die
@@ -180,15 +235,15 @@ SDL-Win32} || die
 	else
 		if ! use wine ; then
 			rm -rf Compilers/Linux/{MinGW32.ey,MinGW64.ey} || die
-			rm -rf ENIGMAsystem/SHELL/Audio_Systems/\
-{DirectSound,XAudio2} || die
-			rm -rf ENIGMAsystem/SHELL/Bridges/{Win32,\
-Win32-Direct3D11,Win32-Direct3D9,Win32-OpenGL,Win32-OpenGL1,Win32-OpenGL3} \
-|| die
-			rm -rf ENIGMAsystem/SHELL/Graphics_Systems/\
-{Direct3D11,Direct3D9} || die
-			rm -rf ENIGMAsystem/SHELL/Networking_Systems/\
-DirectPlay || die
+			rm -rf \
+ENIGMAsystem/SHELL/Audio_Systems/{DirectSound,XAudio2} || die
+			rm -rf \
+ENIGMAsystem/SHELL/Bridges/{Win32,Win32-Direct3D11,Win32-Direct3D9,\
+Win32-OpenGL,Win32-OpenGL1,Win32-OpenGL3} || die
+			rm -rf \
+ENIGMAsystem/SHELL/Graphics_Systems/{Direct3D11,Direct3D9} || die
+			rm -rf \
+ENIGMAsystem/SHELL/Networking_Systems/DirectPlay || die
 			rm -rf ENIGMAsystem/SHELL/Platforms/Win32 || die
 			rm -rf ENIGMAsystem/SHELL/Widget_Systems/Win32 || die
 		fi
@@ -210,7 +265,8 @@ DirectPlay || die
 	else
 		if ! use android ; then
 			rm -rf Compilers/Linux/{Android.ey,AndroidSym.ey} || die
-			rm -rf ENIGMAsystem/SHELL/Audio_Systems/androidAudio || die
+			rm -rf ENIGMAsystem/SHELL/Audio_Systems/androidAudio \
+				|| die
 			rm -rf ENIGMAsystem/SHELL/Platforms/Android || die
 		fi
 	fi
@@ -238,8 +294,8 @@ DirectPlay || die
 
 	if ! use opengl ; then
 		rm -rf ENIGMAsystem/SHELL/Bridges/OpenGL || die
-		rm -rf ENIGMAsystem/SHELL/Graphics_Systems/{OpenGL-Debug,\
-OpenGL-Desktop} || die
+		rm -rf \
+ENIGMAsystem/SHELL/Graphics_Systems/{OpenGL-Debug,OpenGL-Desktop} || die
 	fi
 
 	if ! use opengl1 ; then
@@ -326,16 +382,18 @@ src_install() {
 					shrink_install
 				fi
 				eapply \
-"${FILESDIR}/enigma-9999_p20200618-makefile-stripped-for-production.patch"
+"${FILESDIR}/enigma-9999_p20200906-makefile-stripped-for-production.patch"
 			fi
 			if use radialgm ; then
 				doexe emake
 			fi
-			doexe libcompileEGMf.so libEGM.so libENIGMAShared.so libProtocols.so
-			doins -r ENIGMAsystem Compilers settings.ey events.res \
-				Makefile
+			doexe libcompileEGMf.so libEGM.so libENIGMAShared.so \
+				libProtocols.so gm2egm
+			doins -r ENIGMAsystem Compilers settings.ey events.ey \
+				Config.mk Makefile
 			if use radialgm ; then
-				insinto "/usr/$(get_libdir)/enigma/${EENIGMA}${suffix}/CommandLine"
+				insinto \
+		"/usr/$(get_libdir)/enigma/${EENIGMA}${suffix}/CommandLine"
 				doins -r CommandLine/libEGM
 			fi
 			exeinto /usr/bin
