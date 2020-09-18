@@ -1,13 +1,15 @@
 # Copyright 1999-2020 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
+# This is the last version released for c++11
+
 EAPI=7
 DESCRIPTION="Generated headers and sources for OpenXR loader."
 HOMEPAGE="https://khronos.org/openxr"
 KEYWORDS="~amd64"
 LICENSE="Apache-2.0 MIT"
 PYTHON_COMPAT=( python3_{6,7,8} )
-inherit cmake-utils eutils flag-o-matic python-single-r1 toolchain-funcs
+inherit cmake-utils eutils python-single-r1 toolchain-funcs
 ORG_GH="https://github.com/KhronosGroup"
 SLOT="0/${PV}"
 MY_PN="OpenXR-SDK-Source"
@@ -42,7 +44,7 @@ RDEPEND="${PYTHON_DEPS}
 	x11-base/xorg-drivers[video_cards_radeonsi]
 		)
 	)
-	blender-libs/mesa:=[libglvnd_]
+	blender-libs/mesa:=[libglvnd]
 	media-libs/vulkan-loader
 	system-jsoncpp? ( dev-libs/jsoncpp )
 	xcb? (
@@ -72,14 +74,6 @@ iprfx() {
 
 src_configure() {
 	ewarn "This ebuild-package is a Work in Progress (WIP)"
-	# Match Blender's c++11 default
-	sed -i -e "s|CMAKE_CXX_STANDARD 14|CMAKE_CXX_STANDARD 11|g" \
-		src/CMakeLists.txt || die
-
-	# For scanning errors introduced by downgrading from c++14 to c++11
-	# There's still a chance that it doesn't flag headers with c++14.
-	append-cxxflags -Wall -Werror
-
 	mycmakeargs=(
 		-DBUILD_API_LAYERS=OFF
 		-DBUILD_TESTS=OFF
@@ -98,8 +92,8 @@ src_configure() {
 		die "Must choose a PRESENTATION_BACKEND"
 	fi
 
-	if has_version 'blender-libs/mesa:=[libglvnd_]' ; then
-		einfo "Detected blender-libs/mesa:=[libglvnd_]"
+	if has_version 'blender-libs/mesa:=[libglvnd]' ; then
+		einfo "Detected blender-libs/mesa:=[libglvnd]"
 		export CMAKE_LIBRARY_PATH="\
 ${EROOT}/usr/$(get_libdir);${CMAKE_LIBRARY_PATH}"
 		export CMAKE_INCLUDE_PATH="\
@@ -111,7 +105,7 @@ ${EROOT}/usr/include;${CMAKE_INCLUDE_PATH}"
 			-DOPENGL_opengl_LIBRARY=/usr/$(get_libdir)/libOpenGL.so
 		)
 	else
-		einfo "Detected blender-libs/mesa:=[-libglvnd_]"
+		einfo "Detected blender-libs/mesa:=[-libglvnd]"
 		export CMAKE_LIBRARY_PATH="\
 ${EROOT}/usr/$(get_libdir)/blender/mesa/${LLVM_V}/usr/$(get_libdir);${CMAKE_LIBRARY_PATH}"
 		export CMAKE_INCLUDE_PATH="\

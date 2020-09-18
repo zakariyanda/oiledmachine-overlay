@@ -1,7 +1,8 @@
 # Copyright 1999-2020 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-# This is the last version released for c++11
+# This is the first version with build system updated to c++14 but without any c++14 code.
+# See https://github.com/KhronosGroup/OpenXR-SDK-Source/blob/release-1.0.4/CHANGELOG.SDK.md
 
 EAPI=7
 DESCRIPTION="Generated headers and sources for OpenXR loader."
@@ -44,7 +45,7 @@ RDEPEND="${PYTHON_DEPS}
 	x11-base/xorg-drivers[video_cards_radeonsi]
 		)
 	)
-	blender-libs/mesa:=[libglvnd_]
+	blender-libs/mesa:=[libglvnd]
 	media-libs/vulkan-loader
 	system-jsoncpp? ( dev-libs/jsoncpp )
 	xcb? (
@@ -92,8 +93,8 @@ src_configure() {
 		die "Must choose a PRESENTATION_BACKEND"
 	fi
 
-	if has_version 'blender-libs/mesa:=[libglvnd_]' ; then
-		einfo "Detected blender-libs/mesa:=[libglvnd_]"
+	if has_version 'blender-libs/mesa:=[libglvnd]' ; then
+		einfo "Detected blender-libs/mesa:=[libglvnd]"
 		export CMAKE_LIBRARY_PATH="\
 ${EROOT}/usr/$(get_libdir);${CMAKE_LIBRARY_PATH}"
 		export CMAKE_INCLUDE_PATH="\
@@ -105,7 +106,7 @@ ${EROOT}/usr/include;${CMAKE_INCLUDE_PATH}"
 			-DOPENGL_opengl_LIBRARY=/usr/$(get_libdir)/libOpenGL.so
 		)
 	else
-		einfo "Detected blender-libs/mesa:=[-libglvnd_]"
+		einfo "Detected blender-libs/mesa:=[-libglvnd]"
 		export CMAKE_LIBRARY_PATH="\
 ${EROOT}/usr/$(get_libdir)/blender/mesa/${LLVM_V}/usr/$(get_libdir);${CMAKE_LIBRARY_PATH}"
 		export CMAKE_INCLUDE_PATH="\
