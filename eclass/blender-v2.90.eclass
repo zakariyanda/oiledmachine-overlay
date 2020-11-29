@@ -8,7 +8,7 @@
 # The blender-v2.90.eclass helps reduce code duplication across ebuilds
 # using the same major.minor version.
 
-CXXABI_V=17
+CXXABI_V=17 # Linux builds should be gnu11, but in Win builds it is c++17
 LLVM_V=10
 LLVM_MAX_SLOT=${LLVM_V}
 PYTHON_COMPAT=( python3_{7,8} )
