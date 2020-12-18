@@ -27,7 +27,7 @@ PATCH_BFQ_VER="5.9"
 PATCH_BMQ_MAJOR_MINOR="5.9"
 PATCH_PROJECT_C_MAJOR_MINOR="5.9"
 DISABLE_DEBUG_V="1.1"
-ZENTUNE_5_9_COMMIT="8141729974d4c2fae2c758e83136ae4b12feba7a..cbef2dd68b27d957d4b24ee020fd33ef5ebdf26b" # (exclusive-end,inclusive-start]
+ZENTUNE_5_9_COMMIT="8141729974d4c2fae2c758e83136ae4b12feba7a..cbef2dd68b27d957d4b24ee020fd33ef5ebdf26b" # (exclusive-end,inclusive-start]  (top,bottom]
 PATCH_TRESOR_VER="3.18.5"
 MUQSS_VER="0.204"
 
@@ -104,7 +104,8 @@ SRC_URI+=" genpatches? (
 	   uksm? ( ${UKSM_SRC_URL} )"
 
 SRC_URI_DISABLED+="
-	   bmq? ( ${BMQ_SRC_URL} )"
+	bmq? ( ${BMQ_SRC_URL} )
+"
 
 # @FUNCTION: ot-kernel_pkg_setup_cb
 # @DESCRIPTION:
