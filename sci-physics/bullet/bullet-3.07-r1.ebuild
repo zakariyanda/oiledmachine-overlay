@@ -2,6 +2,10 @@
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=7
+
+PYTHON_COMPAT=( python3_{6..8} )
+inherit cmake-multilib python-r1
+
 DESCRIPTION="Continuous Collision Detection and Physics Library"
 HOMEPAGE="http://www.bulletphysics.com/"
 
@@ -111,36 +115,34 @@ LICENSE+=" examples? ( Apache-2.0 BSD ) demos? ( Apache-2.0 BSD ) python? ( Apac
 #   stated
 LICENSE+=" test? ( all-rights-reserved ZLIB )"
 
-
 KEYWORDS="~amd64 ~arm ~ppc ~ppc64 ~x86 ~amd64-linux ~x86-linux"
-PYTHON_COMPAT=( python3_6 )
-inherit cmake-multilib python-r1
 SRC_URI=\
 "https://github.com/bulletphysics/bullet3/archive/${PV}.tar.gz -> ${P}.tar.gz"
 SLOT="0/${PV}"
-IUSE="+bullet3 +demos doc -double-precision examples +extras +networking -numpy -python test"
-RDEPEND="demos? (
-		media-libs/mesa[${MULTILIB_USEDEP},egl]
-		x11-libs/libX11[${MULTILIB_USEDEP}]
-	 )
-	 media-libs/freeglut[${MULTILIB_USEDEP}]
-	 python? (
-		${PYTHON_DEPS}
-		numpy? ( dev-python/numpy[${PYTHON_USEDEP}] )
-	 )
-	 virtual/opengl[${MULTILIB_USEDEP}]"
-DEPEND="${RDEPEND}
-	doc? ( app-doc/doxygen[dot] )"
-REQUIRED_USE="
+IUSE+=" +bullet3 +demos doc -double-precision examples +extras +networking -numpy -python test"
+REQUIRED_USE+="
 	demos? ( extras )
 	numpy? ( python )
 	python? ( demos )"
+BRDEPEND="python? (
+		${PYTHON_DEPS}
+		numpy? ( dev-python/numpy[${PYTHON_USEDEP}] )
+	  )"
+DEPEND="demos? (
+		media-libs/mesa[${MULTILIB_USEDEP},egl]
+		x11-libs/libX11[${MULTILIB_USEDEP}]
+	)
+	media-libs/freeglut[${MULTILIB_USEDEP}]
+	virtual/opengl[${MULTILIB_USEDEP}]"
+RDEPEND="${BRDEPEND}
+	 ${DEPEND}"
+BDEPEND="${BRDEPEND}
+	 doc? ( app-doc/doxygen[dot] )"
 PATCHES=( "${FILESDIR}"/${PN}-2.85-soversion.patch )
 DOCS=( AUTHORS.txt LICENSE.txt README.md )
 # Building / linking of third Party library BussIK does not work out of the box
 RESTRICT="mirror test"
 S="${WORKDIR}/${PN}3-${PV}"
-RESTRICT="mirror"
 
 src_prepare() {
 	cmake-utils_src_prepare

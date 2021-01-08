@@ -2,6 +2,10 @@
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=7
+
+PYTHON_COMPAT=( python3_6 )
+inherit cmake-multilib python-r1
+
 DESCRIPTION="Continuous Collision Detection and Physics Library"
 HOMEPAGE="http://www.bulletphysics.com/"
 
@@ -10,17 +14,6 @@ LICENSE="ZLIB" # The default license
 # src/Bullet3OpenCL/NarrowphaseCollision/b3VoronoiSimplexSolver.cpp
 
 # Additional licenses found:
-
-# build3/cmake,
-# Extras/ConvexDecomposition/bestfit.cpp
-# examples/OpenGLWindow/TwFonts.h
-# src/BulletCollision/NarrowPhaseCollision,
-# src/Bullet3Collision/NarrowPhaseCollision/shared,
-# src/Bullet3OpenCL/NarrowphaseCollision/kernels/mprKernels.h
-LICENSE+=" BSD examples? ( BSD ) extras? ( BSD )"
-
-# The ^^ ( LGPL-2.1+ BSD ) conditional was subsituted with BSD.
-LICENSE+=" BSD ZLIB" # src/BulletDynamics/MLCPSolvers
 
 # data/MPL, test/OpenCL/RadixSortBenchmark/
 LICENSE+=" demos? ( Apache-2.0 ) test? ( Apache-2.0 )"
@@ -33,6 +26,17 @@ LICENSE+=" demos? ( all-rights-reserved Apache-2.0 )"
 # examples/ThirdPartyLibs/Wavefront
 LICENSE+=" demos? ( BSD-2 ) examples? ( BSD-2 )"
 
+# build3/cmake,
+# Extras/ConvexDecomposition/bestfit.cpp
+# examples/OpenGLWindow/TwFonts.h
+# src/BulletCollision/NarrowPhaseCollision,
+# src/Bullet3Collision/NarrowPhaseCollision/shared,
+# src/Bullet3OpenCL/NarrowphaseCollision/kernels/mprKernels.h
+LICENSE+=" BSD examples? ( BSD ) extras? ( BSD )"
+
+# The ^^ ( LGPL-2.1+ BSD ) conditional was subsituted with BSD.
+LICENSE+=" BSD ZLIB" # src/BulletDynamics/MLCPSolvers
+
 LICENSE+=" demos? ( CC-BY-SA-4.0 )" # data/dinnerware (It actually says "CC-SA")
 LICENSE+=" demos? ( CC-BY-3.0 )" # data/kuka_lwr/meshes_arm
 
@@ -42,14 +46,6 @@ LICENSE+=" demos? ( SCEA ) examples? ( SCEA )"
 
 # data/kitchens https://blog.turbosquid.com/royalty-free-license/
 LICENSE+=" demos? ( TurboSquid-Royalty-Free-License )"
-
-# docs/pybullet_quickstart_guide/WordpressPreview/markdeep.min.js
-# docs/pybullet_quickstart_guide/WordpressPreview/PreviewBlogPage.htm
-LICENSE+=" doc? ( BSD-2 BSD GPL-2+ )"
-
-# examples/ThirdPartyLibs/Eigen/src/SparseCholesky/SimplicialCholesky_impl.h
-# The LGPL-2.1+ does not have all rights reserved.
-LICENSE+=" examples? ( all-rights-reserved LGPL-2.1+ )"
 
 # examples/ThirdPartyLibs/openvr/bin/osx64/OpenVR.framework/Headers/openvr_api.cs
 # examples/ThirdPartyLibs/openvr/bin/osx64/OpenVR.framework/Headers/openvr_capi.h
@@ -68,11 +64,7 @@ LICENSE+=" examples? ( BSD-4 )"
 LICENSE+=" examples? ( GPL-2+ )"
 
 LICENSE+=" examples? ( Info-ZIP )" # examples/ThirdPartyLibs/minizip/unzip.c
-
-# The ^^ ( MIT Unlicense ) conditional was subsituted with Unlicense
-# You may fork the ebuild if you want the MIT license instead.
-LICENSE+=" examples? ( Unlicense )" # examples/ThirdPartyLibs/imgui/stb_truetype.h
-
+LICENSE+=" examples? ( imgui-public-domain )" # examples/ThirdPartyLibs/imgui/stb_truetype.h
 LICENSE+=" examples? ( imgui-public-domain )" # examples/ThirdPartyLibs/imgui/stb_textedit.h
 LICENSE+=" examples? ( RtAudio )" # examples/TinyAudio ; modified MIT
 LICENSE+=" examples? ( RtMidi )" # examples/ThirdPartyLibs/midi ; modified MIT
@@ -100,8 +92,6 @@ LICENSE+=" extras? ( all-rights-reserved GPL-2+ ZLIB )"
 # src/clew/clew.h,
 LICENSE+=" MIT examples? ( MIT ) extras? ( MIT )"
 
-LICENSE+=" MPL-2.0" # some files in examples/ThirdPartyLibs/Eigen
-
 # examples/pybullet/gym/pybullet_envs/agents # Apache-2.0
 # examples/pybullet/gym/pybullet_data/husky/husky.urdf # BSD
 LICENSE+=" examples? ( Apache-2.0 BSD ) demos? ( Apache-2.0 BSD ) python? ( Apache-2.0 BSD )"
@@ -111,36 +101,36 @@ LICENSE+=" examples? ( Apache-2.0 BSD ) demos? ( Apache-2.0 BSD ) python? ( Apac
 #   stated
 LICENSE+=" test? ( all-rights-reserved ZLIB )"
 
-
-KEYWORDS="~amd64 ~arm ~ppc ~ppc64 ~x86 ~amd64-linux ~x86-linux"
-PYTHON_COMPAT=( python3_{6..8} )
-inherit cmake-multilib python-r1
+KEYWORDS="amd64 ~arm ~ppc ~ppc64 x86 ~amd64-linux ~x86-linux"
 SRC_URI=\
 "https://github.com/bulletphysics/bullet3/archive/${PV}.tar.gz -> ${P}.tar.gz"
 SLOT="0/${PV}"
-IUSE="+bullet3 +demos doc -double-precision examples +extras +networking -numpy -python test"
-RDEPEND="demos? (
-		media-libs/mesa[${MULTILIB_USEDEP},egl]
-		x11-libs/libX11[${MULTILIB_USEDEP}]
-	 )
-	 media-libs/freeglut[${MULTILIB_USEDEP}]
-	 python? (
-		${PYTHON_DEPS}
-		numpy? ( dev-python/numpy[${PYTHON_USEDEP}] )
-	 )
-	 virtual/opengl[${MULTILIB_USEDEP}]"
-DEPEND="${RDEPEND}
-	doc? ( app-doc/doxygen[dot] )"
-REQUIRED_USE="
+# Python bindings is default on because Gentoo comes with python.
+# Upstream picks Python bindings on if Python libraries found.
+IUSE+=" +bullet3 +demos doc -double-precision examples +extras +networking -numpy +python test"
+REQUIRED_USE+="
 	demos? ( extras )
 	numpy? ( python )
 	python? ( demos )"
+BRDEPEND="python? (
+		${PYTHON_DEPS}
+		numpy? ( dev-python/numpy[${PYTHON_USEDEP}] )
+	  )"
+DEPEND="demos? (
+		media-libs/mesa[${MULTILIB_USEDEP},egl]
+		x11-libs/libX11[${MULTILIB_USEDEP}]
+	)
+	media-libs/freeglut[${MULTILIB_USEDEP}]
+	virtual/opengl[${MULTILIB_USEDEP}]"
+RDEPEND="${BRDEPEND}
+	 ${DEPEND}"
+BDEPEND="${BRDEPEND}
+	 doc? ( app-doc/doxygen[dot] )"
 PATCHES=( "${FILESDIR}"/${PN}-2.85-soversion.patch )
 DOCS=( AUTHORS.txt LICENSE.txt README.md )
 # Building / linking of third Party library BussIK does not work out of the box
 RESTRICT="mirror test"
 S="${WORKDIR}/${PN}3-${PV}"
-RESTRICT="mirror"
 
 src_prepare() {
 	cmake-utils_src_prepare
@@ -154,10 +144,10 @@ src_configure() {
 		local mycmakeargs=(
 			-DBUILD_BULLET2_DEMOS=$(usex demos)
 			-DBUILD_BULLET3=$(usex bullet3)
-			-DBUILD_CLSOCKET=$(usex networking)
-			-DBUILD_ENET=$(usex networking)
 			-DBUILD_EXTRAS=$(usex extras)
 			-DBUILD_PYBULLET=$(multilib_native_usex python $(usex python) OFF)
+			-DBUILD_PYBULLET_CLSOCKET=$(usex networking)
+			-DBUILD_PYBULLET_ENET=$(usex networking)
 			-DBUILD_PYBULLET_NUMPY=$(multilib_native_usex python $(usex numpy) OFF)
 			-DBUILD_SHARED_LIBS=ON
 			-DBUILD_UNIT_TESTS=$(usex test)
@@ -210,7 +200,7 @@ pkg_postinst() {
 		einfo "To properly render the TwoJoint do:"
 		einfo "  cd /usr/share/bullet/demos/data"
 		einfo \
-"  /usr/share/bullet/demos/examples/TwoJoint/App_TwoJoint-2.89"
+"  /usr/share/bullet/demos/examples/TwoJoint/App_TwoJoint-2.87"
 		einfo
 		einfo "To properly render the pybullet models do:"
 		einfo "  cd /usr/share/bullet/demos/data"
