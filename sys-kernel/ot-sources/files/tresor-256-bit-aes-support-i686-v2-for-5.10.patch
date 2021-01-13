@@ -1,4 +1,4 @@
-Patch Status: Testing
+Patch Status: Testing, currently broken
 Patch Author: Orson Teodoro <orsonteodoro@hotmail.com>
 Date: Jul 23, 2020
 Subject:  Add 256-bit AES support to TRESOR sse2 on 64-bit machines
@@ -25,8 +25,8 @@ todo: Check sanitation of key or temporary variables at the end of macro and
 
 ----
 diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_asm.S linux-5.10.6-ot/arch/x86/crypto/tresor_asm.S
---- linux-5.10.6-ot.orig/arch/x86/crypto/tresor_asm.S	2021-01-12 00:03:01.080207178 -0800
-+++ linux-5.10.6-ot/arch/x86/crypto/tresor_asm.S	2021-01-12 00:56:13.399745562 -0800
+--- linux-5.10.6-ot.orig/arch/x86/crypto/tresor_asm.S	2021-01-12 22:07:07.696392152 -0800
++++ linux-5.10.6-ot/arch/x86/crypto/tresor_asm.S	2021-01-12 22:12:20.696922164 -0800
 @@ -1,6 +1,7 @@
  /***************************************************************************
   *
@@ -1157,11 +1157,9 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_asm.S linux-5.10.6-ot/arch
  
  	popq		rax
  	popq		rbx
-Only in linux-5.10.6-ot/arch/x86/crypto: tresor_asm.S.orig
-Only in linux-5.10.6-ot/arch/x86/crypto: tresor_asm.S.rej
 diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arch/x86/crypto/tresor_glue.c
---- linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c	2021-01-12 00:03:01.080207178 -0800
-+++ linux-5.10.6-ot/arch/x86/crypto/tresor_glue.c	2021-01-12 00:23:35.495297571 -0800
+--- linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c	2021-01-12 22:07:07.700392311 -0800
++++ linux-5.10.6-ot/arch/x86/crypto/tresor_glue.c	2021-01-12 22:12:34.541479872 -0800
 @@ -60,6 +60,12 @@ asmlinkage void tresor_set_key(const u8
  asmlinkage void tresor_set_key_xts_tweak_128(const u8 *in_key);
  asmlinkage void tresor_encblk_128(u8 *out, const u8 *in);
@@ -1191,7 +1189,7 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
  
  	ctx->key_length = key_len;
  	return 0;
-@@ -104,17 +117,52 @@ static inline void tresor_epilog(unsigne
+@@ -104,17 +117,53 @@ static inline void tresor_epilog(unsigne
  	preempt_enable();
  }
  
@@ -1217,6 +1215,7 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
 +
 +void __tresor_decrypt(int key_length, u8 *dst, const u8 *src)
 +{
++	unsigned long irq_flags;
 +	tresor_prolog(&irq_flags);
 +	switch (key_length) {
 +		case AES_KEYSIZE_128:
@@ -1249,16 +1248,16 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
  }
  
  
-@@ -123,11 +171,9 @@ void tresor_encrypt(struct crypto_tfm *t
+@@ -123,11 +172,8 @@ void tresor_encrypt(struct crypto_tfm *t
   */
  void tresor_decrypt(struct crypto_tfm *tfm, u8 *dst, const u8 *src)
  {
-+	struct crypto_aes_ctx *ctx = crypto_tfm_ctx(tfm);
- 	unsigned long irq_flags;
+-	unsigned long irq_flags;
 -
 -	tresor_prolog(&irq_flags);
 -	tresor_decblk_128(dst, src);
 -	tresor_epilog(&irq_flags);
++	struct crypto_aes_ctx *ctx = crypto_tfm_ctx(tfm);
 +	__tresor_decrypt(ctx->key_length, dst, src);
  }
  
@@ -1340,11 +1339,11 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
  
  		nbytes -= bsize;
  		if (nbytes < bsize)
-@@ -305,13 +346,12 @@ static void tresor_crypt_ctr(const void
+@@ -304,14 +345,11 @@ static void tresor_crypt_ctr(const void
+ 	be128 ctrblk;
  	u128 *dst = (u128 *)d;
  	const u128 *src = (const u128 *)s;
- 	unsigned long irq_flags;
-+	void (*f)(u8 *out, const u8 *in);
+-	unsigned long irq_flags;
  
  	le128_to_be128(&ctrblk, iv);
  	le128_inc(iv);
@@ -1352,11 +1351,11 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
 -	tresor_prolog(&irq_flags);
 -	tresor_encblk_128((u8 *)&ctrblk, (u8 *)&ctrblk);
 -	tresor_epilog(&irq_flags);
-+	__tresor_encrypt(ctx->key_length, (u8 *)&ctrblk, (u8 *)&ctrblk);
++	__tresor_encrypt(((struct crypto_aes_ctx *)ctx)->key_length, (u8 *)&ctrblk, (u8 *)&ctrblk);
  
  	u128_xor(dst, src, (u128 *)&ctrblk);
  }
-@@ -333,22 +373,14 @@ static int ctr_crypt(struct skcipher_req
+@@ -333,22 +371,14 @@ static int ctr_crypt(struct skcipher_req
  
  #ifdef CONFIG_X86_64
  /* 32-bit doesn't support 64-bit hardware breakpoint addresses */
@@ -1383,7 +1382,7 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
  }
  
  void __xts_tweak_tresor_encrypt(const void *ctx, u8 *dst, const u8 *src) {
-@@ -391,13 +423,13 @@ static int xts_tresor_setkey(struct cryp
+@@ -391,13 +421,13 @@ static int xts_tresor_setkey(struct cryp
  static void tresor_xts_enc(const void *ctx, u8 *dst, const u8 *src, le128 *iv)
  {
  	glue_xts_crypt_128bit_one(ctx, dst, src, iv,
@@ -1399,7 +1398,7 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
  }
  
  static const struct common_glue_ctx tresor_enc_xts = {
-@@ -457,7 +489,11 @@ static struct crypto_alg tresor_alg = {
+@@ -457,7 +487,11 @@ static struct crypto_alg tresor_alg = {
  	.cra_u	= {
  		.cipher	= {
  			.cia_min_keysize	= AES_MIN_KEY_SIZE,
@@ -1411,7 +1410,7 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
  			.cia_setkey		= tresor_setdummykey,
  			.cia_encrypt		= tresor_encrypt,
  			.cia_decrypt		= tresor_decrypt
-@@ -477,7 +513,11 @@ static struct skcipher_alg tresor_skciph
+@@ -477,7 +511,11 @@ static struct skcipher_alg tresor_skciph
  			.cra_module		= THIS_MODULE,
  		},
  		.min_keysize	= AES_MIN_KEY_SIZE,
@@ -1423,7 +1422,7 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
  		.setkey		= tresor_skcipher_setkey,
  		.encrypt	= ecb_encrypt,
  		.decrypt	= ecb_decrypt,
-@@ -492,7 +532,11 @@ static struct skcipher_alg tresor_skciph
+@@ -492,7 +530,11 @@ static struct skcipher_alg tresor_skciph
  			.cra_module		= THIS_MODULE,
  		},
  		.min_keysize	= AES_MIN_KEY_SIZE,
@@ -1435,7 +1434,7 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
  		.ivsize		= AES_BLOCK_SIZE,
  		.setkey		= tresor_skcipher_setkey,
  		.encrypt	= cbc_encrypt,
-@@ -509,7 +553,7 @@ static struct skcipher_alg tresor_skciph
+@@ -509,7 +551,7 @@ static struct skcipher_alg tresor_skciph
  			.cra_module		= THIS_MODULE,
  		},
  		.min_keysize	= AES_MIN_KEY_SIZE,
@@ -1444,5 +1443,3 @@ diff -urp linux-5.10.6-ot.orig/arch/x86/crypto/tresor_glue.c linux-5.10.6-ot/arc
  		.ivsize		= AES_BLOCK_SIZE,
  		.chunksize	= AES_BLOCK_SIZE,
  		.setkey		= tresor_skcipher_setkey,
-Only in linux-5.10.6-ot/arch/x86/crypto: tresor_glue.c.orig
-Only in linux-5.10.6-ot/arch/x86/crypto: tresor_glue.c.rej
