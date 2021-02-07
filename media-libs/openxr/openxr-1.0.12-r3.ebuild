@@ -2,26 +2,27 @@
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=7
+
+PYTHON_COMPAT=( python3_{6..9} )
+inherit cmake-utils eutils python-single-r1 toolchain-funcs
+
 DESCRIPTION="Generated headers and sources for OpenXR loader."
 HOMEPAGE="https://khronos.org/openxr"
-KEYWORDS="~amd64"
 LICENSE="Apache-2.0 MIT"
-PYTHON_COMPAT=( python3_{6,7,8} )
-inherit cmake-utils eutils python-single-r1 toolchain-funcs
+KEYWORDS="~amd64"
 ORG_GH="https://github.com/KhronosGroup"
 SLOT="0/${PV}"
 MY_PN="OpenXR-SDK-Source"
-SRC_URI="\
-	${ORG_GH}/${MY_PN}/archive/release-${PV}.tar.gz
--> ${P}.tar.gz"
+SRC_URI="
+${ORG_GH}/${MY_PN}/archive/release-${PV}.tar.gz
+	-> ${P}.tar.gz"
 NV_DRIVER_VERSION_VULKAN="390.132"
-IUSE="+system-jsoncpp video_cards_amdgpu video_cards_amdgpu-pro \
+IUSE+=" +system-jsoncpp video_cards_amdgpu video_cards_amdgpu-pro \
 video_cards_amdgpu-pro-lts video_cards_i965 video_cards_iris \
 video_cards_nvidia video_cards_radeonsi wayland xcb +xlib"
-REQUIRED_USE="${PYTHON_REQUIRED_USE}
-	^^ ( xlib xcb wayland )
-"
-RDEPEND="${PYTHON_DEPS}
+REQUIRED_USE+="	${PYTHON_REQUIRED_USE}
+		^^ ( xlib xcb wayland )"
+DEPEND+=" ${PYTHON_DEPS}
 	|| (
 		video_cards_amdgpu? (
 	media-libs/mesa[video_cards_radeonsi,vulkan]
@@ -53,6 +54,7 @@ RDEPEND="${PYTHON_DEPS}
 	media-libs/mesa[libglvnd(+)]
 	media-libs/vulkan-loader
 	system-jsoncpp? ( dev-libs/jsoncpp )
+	virtual/libc
 	xcb? (
 		x11-libs/libxcb
 		x11-libs/xcb-util-keysyms
@@ -69,7 +71,9 @@ RDEPEND="${PYTHON_DEPS}
 	)"
 #	x11-libs/libXrandr
 #	x11-libs/libXxf86vm
-DEPEND="${RDEPEND}"
+RDEPEND+=" ${DEPEND}"
+BDEPEND+=" ${PYTHON_DEPS}
+	>=dev-util/cmake-3.0"
 CMAKE_BUILD_TYPE=Release
 RESTRICT="mirror"
 S="${WORKDIR}/${MY_PN}-release-${PV}"
