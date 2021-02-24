@@ -20,11 +20,15 @@ K_GENPATCHES_VER="${K_GENPATCHES_VER:?1}"
 K_MAJOR=$(ver_cut 1 ${PV})
 K_MAJOR_MINOR=$(ver_cut 1-2 ${PV})
 MUQSS_VER="0.205"
-PATCH_ALLOW_O3_COMMIT="d0ee207cac1217d2b111bef6f0f9581a10b35f6c"
-PATCH_CK_COMMIT_B="9cdf59bc2dbfb640dbb057757e4101b147275e86" # bottom / oldest
-PATCH_CK_COMMIT_T="35f6640868573a07b1291c153021f5d75749c15e" # top / newest
-PATCH_FUTEX_COMMIT_B="f678870308608b485d1c771509208c93eab8538a" # bottom / oldest
-PATCH_FUTEX_COMMIT_T="9fd101849c8a3324c6038ef31fe08a528f7a6fe4" # top / newest
+PATCH_ALLOW_O3_COMMIT="228e792a116fd4cce8856ea73f2958ec8a241c0c"
+PATCH_CK_COMMIT_B="13f5f8abb25489af1cc019a4a3bc83cced6da67c" # bottom / newest
+PATCH_CK_COMMIT_T="35f6640868573a07b1291c153021f5d75749c15e" # top / oldest
+PATCH_FUTEX_COMMIT_B="f678870308608b485d1c771509208c93eab8538a" # bottom / newest
+PATCH_FUTEX_COMMIT_T="9fd101849c8a3324c6038ef31fe08a528f7a6fe4" # top / oldest
+PATCH_FUTEX2_COMMIT_B="65d8ec592b14a8c75ce2a04bfef5a188cd279d00" # bottom / newest
+PATCH_FUTEX2_COMMIT_T="4f6d01d9753e7ff0e6ca0ab6082f8b75256cdb57" # top / oldest
+PATCH_BBRV2_COMMIT_B="00ac5e0aceb8f6d56065072ddc71b7324bbb48ce" # bottom / newest
+PATCH_BBRV2_COMMIT_T="c13e23b9782c9a7f4bcc409bfde157e44a080e82" # top / oldest
 PATCH_KGCCP_COMMIT="986ea2483af3ba52c0e6c9e647c05c753a548fb8"
 PATCH_TRESOR_V="3.18.5"
 # To update some of these sections you can
@@ -49,12 +53,24 @@ b5e9497d44347c16e732f6ea8838a79a64694b36 \
 7e5629d0fc7ed407babc036c1bc7910d9c73dbef \
 0e9fea26940d7e6e784dcf57909428138b8109e8 \
 fade4cc2bf56ce6c563c04764224b6b84a45587f \
-b7b24b494b62e02c21a9a349da2d036849f9dd8b"
-PATCH_ZENTUNE_COMMIT_B="b7b24b494b62e02c21a9a349da2d036849f9dd8b" # bottom / oldest
-PATCH_ZENTUNE_COMMIT_T="890ac858741436a40c274efb3514c5f6a96c7c80" # top / newest
-ZENTUNE_COMMITS=\
+b7b24b494b62e02c21a9a349da2d036849f9dd8b \
+b7b984993f303b89dd738c26f8742cfcf0ac98ea \
+8cd3f16931b2a05a693bbfc093d44fd504c67700 \
+843f85a8fb80f3b8e4de4ca3c0cab34730cc1b33 \
+5dc3c67b4c2497187c2e4331a4822cb52db9aa65 \
+3f2c3d43bb1330953e090c01f8dfb6a4701bbac4 \
+223b7e095efa96045c164f3bf3576e1d1f599946 \
+2b52b792670d6c1a93d086a10c6872575e849c17 \
+e1b127aa22601f9cb2afa3daad4c69e6a42a89f5"
+
+#--
+
+# Disabled 0cbcc41992693254e5e4c7952853c6aa7404f28e : ZEN: INTERACTIVE: Use BFQ as our elevator
+# Reason: It's better to change via sysfs.  Benchmarks show throughput performance degration with SSD with BFQ.
+
+# top / oldest, bottom / newest
+PATCH_ZENTUNE_COMMITS=\
 "890ac858741436a40c274efb3514c5f6a96c7c80 \
-0cbcc41992693254e5e4c7952853c6aa7404f28e \
 9b6c7af596e209356850e0991969df68f396aea6 \
 b5e9497d44347c16e732f6ea8838a79a64694b36 \
 7e5629d0fc7ed407babc036c1bc7910d9c73dbef \
@@ -64,17 +80,21 @@ b7b24b494b62e02c21a9a349da2d036849f9dd8b"
 PATCH_ZENSAUCE_BL="
 	${PATCH_ALLOW_O3_COMMIT}
 	${PATCH_KGCCP_COMMIT}
-	${ZENTUNE_COMMITS}
+	${PATCH_ZENTUNE_COMMITS}
 "
 
-#ZENTUNE_MUQSS_COMMIT="" # (exclusive-end,inclusive-start]  (top,bottom]
+# top is oldest, bottom is newest
+PATCH_ZENTUNE_MUQSS_COMMITS=\
+"4d8602abd84dbc4219e337331f7d8bd7a91ce8c6 \
+aa17b2d1d0c2814b2cdd33e2b1cf171b5ac30b86 \
+9089e95bb3d0e64dc64ae90eb509da5075f49248 \
+16b6c9f2c576d43096a216a802c61573286ae5a7"
 
-IUSE="+cfs disable_debug futex-wait-multiple +genpatches \
+IUSE+=" bbrv2 +cfs disable_debug futex-wait-multiple futex2 +genpatches \
 +kernel-gcc-patch muqss +O3 prjc rt tresor tresor_aesni tresor_i686 \
 tresor_sysfs tresor_x86_64 tresor_x86_64-256-bit-key-support uksm zen-sauce \
 -zen-tune zen-tune-muqss"
-REQUIRED_USE="
-	!zen-tune-muqss
+REQUIRED_USE+="
 	^^ ( cfs muqss prjc )
 	tresor? ( ^^ ( tresor_aesni tresor_i686 tresor_x86_64 ) )
 	tresor_aesni? ( tresor )
@@ -100,12 +120,14 @@ Project C CPU Scheduler, genpatches, CVE fixes, TRESOR"
 
 inherit ot-kernel
 
+LICENSE+=" bbrv2? ( GPL-2 )" # tcp_bbr2.c is Dual BSD/GPL but other parts are based on licensing of original file
 LICENSE+=" cfs? ( GPL-2 )" # This is just a placeholder to not use a
   # third-party CPU scheduler but the stock CPU scheduler.
 LICENSE+=" prjc? ( GPL-2 Linux-syscall-note )" # some new files in the patch \
   # do not come with an explicit license but defaults to
   # GPL-2 with Linux-syscall-note.
 LICENSE+=" futex-wait-multiple? ( GPL-2 Linux-syscall-note GPL-2+ )"
+LICENSE+=" futex2? ( GPL-2 Linux-syscall-note GPL-2+ )" # same as original file
 LICENSE+=" genpatches? ( GPL-2 )" # same as sys-kernel/gentoo-sources
 LICENSE+=" kernel-gcc-patch? ( GPL-2 )"
 LICENSE+=" muqss? ( GPL-2 )"
@@ -129,7 +151,9 @@ https://${KERNEL_DOMAIN_URI}/pub/linux/kernel/v${K_MAJOR}.x/${KERNEL_SERIES_TARB
 	   ${KERNEL_PATCH_URIS[@]}"
 fi
 
-SRC_URI+=" futex-wait-multiple? ( ${FUTEX_WAIT_MULTIPLE_SRC_URI} )
+SRC_URI+=" bbrv2? ( ${BBRV2_SRC_URI} )
+	   futex-wait-multiple? ( ${FUTEX_WAIT_MULTIPLE_SRC_URI} )
+	   futex2? ( ${FUTEX2_SRC_URI} )
 	   genpatches? (
 		${GENPATCHES_URI}
 		${GENPATCHES_BASE_SRC_URI}
@@ -155,11 +179,9 @@ SRC_URI+=" futex-wait-multiple? ( ${FUTEX_WAIT_MULTIPLE_SRC_URI} )
 		${TRESOR_SYSFS_SRC_URI}
 	   )
 	   uksm? ( ${UKSM_SRC_URI} )
-	   zen-sauce? ( ${ZENSAUCE_URIS} )"
-
-SRC_URI_DISABLED+="
-	   zen-tune-muqss? ( ${ZENTUNE_MUQSS_SRC_URI} )
-"
+	   zen-sauce? ( ${ZENSAUCE_URIS} )
+	   zen-tune? ( ${ZENTUNE_URIS} )
+	   zen-tune-muqss? ( ${ZENTUNE_MUQSS_URIS} )"
 
 # @FUNCTION: ot-kernel_pkg_setup_cb
 # @DESCRIPTION:
