@@ -2,21 +2,32 @@
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=6
+
+inherit cmake-utils eutils multilib-minimal static-libs toolchain-funcs versionator
+
 DESCRIPTION="a fast key-value storage library written at Google"
 HOMEPAGE="http://leveldb.org/ https://github.com/google/leveldb"
 LICENSE="BSD"
 KEYWORDS="~amd64 ~arm ~arm64 ~mips ~ppc ~ppc64 ~x86 ~amd64-fbsd ~amd64-linux \
 ~x86-linux"
-inherit cmake-utils eutils multilib-minimal static-libs toolchain-funcs versionator
 SRC_URI="https://github.com/google/${PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz"
 SLOT="0/${PV}"
 IUSE+=" +snappy +tcmalloc kernel_FreeBSD"
-RDEPEND="${DEPEND}"
-DEPEND="tcmalloc? ( dev-util/google-perftools[${MULTILIB_USEDEP}] )
+# See .travis.yml for details
+SNAPPY_V="0.3.7"
+# Skipped sqlite and kyotocabinet
+CDEPEND=">=sys-devel/gcc-10"
+DEPEND+=" ${CDEPEND}
+	tcmalloc? ( >=dev-util/google-perftools-2.4[${MULTILIB_USEDEP}] )
 	snappy? (
-		app-arch/snappy:=[${MULTILIB_USEDEP}]
-		static-libs? ( app-arch/snappy:=[static-libs,${MULTILIB_USEDEP}] )
+		>=app-arch/snappy-${SNAPPY_V}:=[${MULTILIB_USEDEP}]
+		static-libs? ( >=app-arch/snappy-${SNAPPY_V}:=[static-libs,${MULTILIB_USEDEP}] )
 	)"
+RDEPEND+=" ${DEPEND}"
+BDEPEND+=" ${CDEPEND}
+	>=dev-util/cmake-3.9
+	>=dev-util/ninja-0.1.3
+	>=sys-devel/clang-10"
 PATCHES=( "${FILESDIR}/${PN}-1.22-add-options.patch" )
 
 src_prepare() {
