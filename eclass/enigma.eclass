@@ -10,11 +10,11 @@
 
 inherit multibuild
 
-# @ECLASS-VARIABLE: _IMPLS
+# @ECLASS-VARIABLE: _ENIGMA_IMPLS
 # @DESCRIPTION: (Private) Generates a list of implementations for the enigma-multibuild context
-_IMPLS="vanilla android linux wine"
-IUSE+=" ${_IMPLS}"
-REQUIRED_USE="|| ( ${_IMPLS} )"
+_ENIGMA_IMPLS="vanilla android linux wine"
+IUSE+=" ${_ENIGMA_IMPLS}"
+REQUIRED_USE="|| ( ${_ENIGMA_IMPLS} )"
 
 # @FUNCTION: _python_multibuild_wrapper
 # @DESCRIPTION: Initialize the environment for this implementation
@@ -60,7 +60,7 @@ enigma_copy_sources() {
 # @DESCRIPTION:  This will fill up MULTIBUILD_VARIANTS if user chosen implementation
 _enigma_obtain_impls() {
 	MULTIBUILD_VARIANTS=()
-	for impl in ${_IMPLS} ; do
+	for impl in ${_ENIGMA_IMPLS} ; do
 		use "${impl}" && MULTIBUILD_VARIANTS+=( "${impl}" )
 	done
 }
