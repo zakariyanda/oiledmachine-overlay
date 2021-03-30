@@ -15,7 +15,7 @@ PYTHON_COMPAT=( python3_{7,8} )
 
 # Platform defaults based on CMakeList.txt
 #1234567890123456789012345678901234567890123456789012345678901234567890123456789
-IUSE=" X +abi7-compat -asan +bullet +collada +color-management -cpudetection \
+IUSE+=" X +abi7-compat -asan +bullet +collada +color-management -cpudetection \
 +cuda +cycles -cycles-network +dds -debug doc +elbeem +embree +ffmpeg +fftw \
 flac -gmp +jack +jemalloc +jpeg2k -llvm -man -nanovdb +ndof +nls +nvcc -nvrtc \
 +openal +opencl +openexr +openimagedenoise +openimageio +openmp +opensubdiv \
@@ -34,11 +34,11 @@ REQUIRED_USE+="
 	cuda? ( cycles ^^ ( nvcc nvrtc ) )
 	embree? ( cycles )
 	mp3? ( ffmpeg )
-	nanovdb? ( !openvdb )
+	nanovdb? ( openvdb )
 	nvcc? ( || ( cuda optix ) )
 	nvrtc? ( || ( cuda optix ) )
 	opencl? ( cycles )
-	openvdb? ( !nanovdb abi7-compat )
+	openvdb? ( abi7-compat )
 	optix? ( cuda cycles nvcc )
 	opus? ( ffmpeg )
 	osl? ( cycles llvm )
@@ -86,6 +86,8 @@ REQUIRED_USE+="
 	x264? ( ffmpeg )
 	xvid? ( ffmpeg )"
 
+# versions.cmake last date inspected: Jul 7, 2020
+
 # dependency version requirements see
 # build_files/build_environment/cmake/versions.cmake
 # doc/python_api/requirements.txt
@@ -106,7 +108,7 @@ REQUIRED_USE+="
 #		 <sys-devel/llvm-10 )
 # It should match mesa's linked llvm version to avoid multiple version problem.
 # if using system's mesa.
-RDEPEND="${PYTHON_DEPS}
+RDEPEND+=" ${PYTHON_DEPS}
 	>=dev-lang/python-3.7.7
 	dev-libs/lzo:2
 	$(python_gen_cond_dep '
@@ -180,6 +182,7 @@ RDEPEND="${PYTHON_DEPS}
 		>=dev-libs/boost-1.70:=[nls?,threads(+)]
 		>=dev-cpp/tbb-2019.9
 		>=dev-libs/c-blosc-1.5.0
+		nanovdb? ( >=media-gfx/nanovdb-25.0.0_pre20200924 )
 	)
 	openxr? ( >=media-libs/openxr-1.0.8 )
 	optix? ( >=dev-libs/optix-7 )
@@ -194,12 +197,14 @@ RDEPEND="${PYTHON_DEPS}
 		x11-libs/libXi
 		x11-libs/libXxf86vm
 	)"
-
-DEPEND="${RDEPEND}
+DEPEND+=" ${RDEPEND}
+	>=dev-cpp/eigen-3.3.7:3=
+"
+BDEPEND+="
+	>=dev-util/cmake-3.10
+	virtual/pkgconfig
 	asan? ( || ( sys-devel/clang
                      sys-devel/gcc ) )
-	>=dev-cpp/eigen-3.3.7:3
-	>=dev-util/cmake-3.10
 	cycles? (
 		x86? ( || (
 			sys-devel/clang
@@ -217,7 +222,7 @@ DEPEND="${RDEPEND}
 		dev-texlive/texlive-latexextra
 	)
 	nls? ( sys-devel/gettext )
-	virtual/pkgconfig"
+"
 
 _PATCHES=(
 	"${FILESDIR}/${PN}-2.82a-fix-install-rules.patch"
