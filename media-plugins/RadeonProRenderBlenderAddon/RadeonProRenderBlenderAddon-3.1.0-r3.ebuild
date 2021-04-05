@@ -559,16 +559,16 @@ pkg_postinst() {
 
 	if use systemwide ; then
 		einfo
-		einfo "It is listed under: Edit > Preferences > Add-ons > Testing > Render: Radeon ProRender"
+		einfo "It is listed under: Edit > Preferences > Add-ons > Community > Render: Radeon ProRender"
 	else
 		einfo "You must install this product manually through blender per user."
 		einfo "The addon can be found in /usr/share/${PN}/addon.zip"
 		einfo
 		einfo "The addon can be uninstalled/installed at:"
-		einfo "Edit > Preferences > Add-ons > Testing > Install button at top right > navigate to /usr/share/${PN}/addon.zip"
+		einfo "Edit > Preferences > Add-ons > Community > Install button at top right > navigate to /usr/share/${PN}/addon.zip"
 		einfo
 		einfo "The addon can be found and check enabled on after installation by going to:"
-		einfo "Edit > Preferences > Add-ons > Testing > Render: Radeon ProRender"
+		einfo "Edit > Preferences > Add-ons > Community > Render: Radeon ProRender"
 		ewarn
 		ewarn "You must completely uninstall and reinstall the addon through the same menu for changes or upgrades to take affect."
 		ewarn
@@ -593,4 +593,8 @@ pkg_postinst() {
 	ewarn "the scene, disable CPU rendering.  Edge artifacts may appear when"
 	ewarn "using medium or lower quality settings.  Using the latest drivers"
 	ewarn "may improve initial compilation time."
+
+	einfo
+	einfo "To see the material browswer, the renderer must be set to Radeon ProRender"
+	einfo "It is located at the bottom of the materials property tab."
 }
