@@ -104,7 +104,7 @@ pkg_nofetch() {
 }
 
 pkg_pretend() {
-	ewarn "Kernels 5.0.x <= x <= 5.6.x are only supported."
+	ewarn "Kernels 5.0.x <= x <= 5.9.x are only supported."
 	if use check-pcie ; then
 		if has sandbox $FEATURES ; then
 			die "${PN} require sandbox to be disabled in FEATURES when testing hardware with check-pcie USE flag."
