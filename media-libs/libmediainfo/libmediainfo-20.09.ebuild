@@ -8,25 +8,22 @@ inherit autotools eutils flag-o-matic multilib-minimal
 MY_PN="MediaInfo"
 DESCRIPTION="MediaInfo libraries"
 HOMEPAGE="https://mediaarea.net/mediainfo/ https://github.com/MediaArea/MediaInfoLib"
-SRC_URI="https://mediaarea.net/download/source/${PN}/${PV}/${P/-/_}.tar.xz"
-
 LICENSE="BSD-2"
-SLOT="0/${PV}"
 KEYWORDS="~amd64 ~x86"
-IUSE="curl doc mms static-libs"
-
-RDEPEND="sys-libs/zlib[${MULTILIB_USEDEP}]
+SLOT="0/${PV}"
+IUSE+=" curl doc mms static-libs"
+DEPEND+=" sys-libs/zlib[${MULTILIB_USEDEP}]
 	dev-libs/tinyxml2:=[${MULTILIB_USEDEP}]
 	>=media-libs/libzen-0.4.37:=[static-libs=,${MULTILIB_USEDEP}]
 	curl? ( net-misc/curl[${MULTILIB_USEDEP}] )
 	mms? ( >=media-libs/libmms-0.6.1:=[static-libs=,${MULTILIB_USEDEP}] )"
-DEPEND="${RDEPEND}
+RDEPEND+=" ${DEPEND}"
+BDEPEND+="
 	virtual/pkgconfig[${MULTILIB_USEDEP}]
 	doc? ( app-doc/doxygen )"
-
+SRC_URI="https://mediaarea.net/download/source/${PN}/${PV}/${P/-/_}.tar.xz"
 # tests try to fetch data from online sources
 RESTRICT="test"
-#S="${WORKDIR}/${MY_PN}Lib/Project/GNU/Library"
 S="${WORKDIR}/${MY_PN}Lib"
 
 src_prepare() {
