@@ -67,13 +67,6 @@ npm-secaudit_src_postprepare() {
 
 npm-secaudit_src_postcompile() {
 	npm uninstall gulp -D
-
-	# todo update
-	# playwright is 0.12.1 and only used for testing
-	# Firefox 74.0b10
-	# Chromium 83.0.4090.0
-	# WebKit 13.0.4
-	npm uninstall playwright -D # remove possibly rapidly vulnerable list above
 }
 
 src_install() {
