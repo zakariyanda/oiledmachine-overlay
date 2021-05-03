@@ -1,5 +1,5 @@
 #1234567890123456789012345678901234567890123456789012345678901234567890123456789
-# Copyright 2020 Orson Teodoro
+# Copyright 2020-2021 Orson Teodoro
 # Copyright 1999-2019 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
@@ -33,7 +33,8 @@ PATCH_KGCCP_COMMIT="864b64e0d84e9d81a224e3f6319f7495acd743c1"
 PATCH_TRESOR_V="3.18.5"
 # To update some of these sections you can
 # wget -O - https://github.com/torvalds/linux/compare/Y^..X.patch \
-#   | grep -E -o -e "From [0-9a-z]{40}"
+#   | grep -E -o -e "From [0-9a-z]{40}" | cut -f 2 -d " "
+# where Y is top and X is bottom
 PATCH_ZENSAUCE_COMMITS=\
 "cc1e8edfe1969c80fc006b8c82f682ca744a7c44 \
 4680ef2eb0d9e5e2b7e3db865bb98c1deb7aa2fa \
@@ -58,7 +59,17 @@ cb1500c08bc621a5bc20c1ed5b3186637960d13e \
 3b7d035d9e064e2e28f623a66247c829b335e7a4 \
 e1dc7c94d318d79aa223568f4044dd9bad178e9d \
 fe8a7ad23ed4a990d1a4ea145e103671f1477c96 \
-791993e1c1fd68c5c05295efabebb8b4b3579f3a"
+791993e1c1fd68c5c05295efabebb8b4b3579f3a \
+119c60cd5166e3f4d73021ba87a009455b0bb654 \
+8ad4bb619b1de2f5051fe881953cb2e20b215896 \
+56467b0395e32ec384881fcec32fd8c7aedfd274 \
+a96577f44687ee2d0b71b264355aacf22185329e \
+5c15a08004811573fd3bcca2c97801435d1c6a9b \
+209399930822fda4c08bf73ac11a1b3a30ff65aa \
+7bf0685dd2fe1e2772dfdd16644866b2feaf38a9 \
+702cd870a019f4782593aa562a9f7fe505680895 \
+33b67178d09892767c67cc9a2b702dd7d4a200fa \
+72f34162f1f91a869b132ff133b0a4c5cac0e19f"
 
 # top / oldest, bottom / newest
 # Diced to let user can choose between UKSM, KSWAPD, OOMD
@@ -69,13 +80,14 @@ PATCH_ZENTUNE_COMMITS=\
 cb1500c08bc621a5bc20c1ed5b3186637960d13e \
 3d6ca66a94231013f297ee77351ef1912c66734f \
 444c427decabd7ebade07e4d98d9cb874c6bc7d4 \
-444c427decabd7ebade07e4d98d9cb874c6bc7d4 \
 2d56caddc29a9c335074dc7d3146dbc70aa712b4 \
 3b7d035d9e064e2e28f623a66247c829b335e7a4 \
 e1dc7c94d318d79aa223568f4044dd9bad178e9d \
 fe8a7ad23ed4a990d1a4ea145e103671f1477c96"
+PATCH_BFQ_DEFAULT="cb1500c08bc621a5bc20c1ed5b3186637960d13e"
 PATCH_ZENSAUCE_BL="
 	${PATCH_ALLOW_O3_COMMIT}
+	${PATCH_BFQ_DEFAULT}
 	${PATCH_KGCCP_COMMIT}
 	${PATCH_ZENTUNE_COMMITS}
 "
