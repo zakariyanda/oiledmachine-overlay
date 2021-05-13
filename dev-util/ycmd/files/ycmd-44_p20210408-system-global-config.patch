@@ -114,8 +114,8 @@ diff -Nurp ycmd-6f2f818364bb5c52f60e720741ff583bf77b4cd5.orig/ycmd/completers/cp
 -  'bin' ) )
 -PRE_BUILT_CLANDG_PATH = os.path.join( PRE_BUILT_CLANGD_DIR, 'clangd' )
 +if build_prefs.USE_SYSTEM_CLANGD:
-+  PRE_BUILT_CLANDG_PATH = build_prefs.SYSTEM_CLANGD_PATH
 +  PRE_BUILT_CLANGD_DIR = os.path.dirname( build_prefs.SYSTEM_CLANGD_PATH )
++  PRE_BUILT_CLANDG_PATH = build_prefs.SYSTEM_CLANGD_PATH
 +else:
 +  PRE_BUILT_CLANGD_DIR = os.path.abspath( os.path.join(
 +    os.path.dirname( __file__ ),
