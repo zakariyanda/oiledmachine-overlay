@@ -9,36 +9,32 @@ inherit flag-o-matic squashfuse
 
 DESCRIPTION="FUSE filesystem to mount squashfs archives"
 HOMEPAGE="https://github.com/vasi/squashfuse"
-COMMIT_SQUASHFUSE_PATCHES="ae0258ab484c1259facc8fd85aaa8c7857c3e155"
-SRC_URI="https://github.com/vasi/squashfuse/releases/download/${PV}/${P}.tar.gz
-libsquashfuse-appimage? (
-https://raw.githubusercontent.com/AppImage/libappimage/${COMMIT_SQUASHFUSE_PATCHES}/src/patches/squashfuse_dlopen.c \
-	-> squashfuse_dlopen.c.${COMMIT_SQUASHFUSE_PATCHES}
-https://raw.githubusercontent.com/AppImage/libappimage/${COMMIT_SQUASHFUSE_PATCHES}/src/patches/squashfuse_dlopen.h \
-	-> squashfuse_dlopen.h.${COMMIT_SQUASHFUSE_PATCHES}
-)
-"
-
 LICENSE="BSD-2"
-SLOT="0"
 KEYWORDS="~amd64 ~x86 ~amd64-linux ~x86-linux"
-IUSE="lz4 lzma lzo static-libs +zlib zstd"
-REQUIRED_USE="|| ( lz4 lzma lzo zlib zstd )"
-REQUIRED_USE+=" libsquashfuse-appimage? ( lzma static-libs )"
-
-COMMON_DEPEND="
-	>=sys-fs/fuse-2.8.6:0=
+SLOT="0"
+IUSE+=" lz4 lzma lzo static-libs +zlib zstd"
+REQUIRED_USE+=" || ( lz4 lzma lzo zlib zstd )
+ libsquashfuse-appimage? ( lzma static-libs )"
+DEPEND+=" >=sys-fs/fuse-2.8.6:0=
 	libsquashfuse-appimage? ( >=app-arch/xz-utils-5.0.4:=[static-libs] )
 	lzma? ( >=app-arch/xz-utils-5.0.4:= )
 	zlib? ( >=sys-libs/zlib-1.2.5-r2:= )
 	lzo? ( >=dev-libs/lzo-2.06:= )
 	lz4? ( >=app-arch/lz4-0_p106:= )
-	zstd? ( app-arch/zstd:= )
-"
-DEPEND="${COMMON_DEPEND}
+	zstd? ( app-arch/zstd:= )"
+RDEPEND+=" ${DEPEND}"
+BDEPEND+="
 	sys-devel/automake:1.15
 	virtual/pkgconfig"
-RDEPEND="${COMMON_DEPEND}"
+COMMIT_SQUASHFUSE_PATCHES="ae0258ab484c1259facc8fd85aaa8c7857c3e155"
+SRC_URI="https://github.com/vasi/squashfuse/releases/download/${PV}/${P}.tar.gz
+libsquashfuse-appimage? (
+https://raw.githubusercontent.com/AppImage/libappimage/${COMMIT_SQUASHFUSE_PATCHES}/src/patches/squashfuse_dlopen.c
+	-> squashfuse_dlopen.c.${COMMIT_SQUASHFUSE_PATCHES:0:7}
+https://raw.githubusercontent.com/AppImage/libappimage/${COMMIT_SQUASHFUSE_PATCHES}/src/patches/squashfuse_dlopen.h
+	-> squashfuse_dlopen.h.${COMMIT_SQUASHFUSE_PATCHES:0:7}
+)"
+RESTRICT="mirror"
 
 src_prepare() {
 	default
@@ -49,9 +45,9 @@ src_prepare() {
 			eapply "${FILESDIR}/${PN}.patch"
 			eapply "${FILESDIR}/${PN}_dlopen.patch"
 			eapply "${FILESDIR}/${PN}-0.1.103-r1-pkconfig-appimage.patch"
-			cp -a "${DISTDIR}/${PN}_dlopen.c.${COMMIT_SQUASHFUSE_PATCHES}" \
+			cp -a "${DISTDIR}/${PN}_dlopen.c.${COMMIT_SQUASHFUSE_PATCHES:0:7}" \
 				"${BUILD_DIR}/${PN}_dlopen.c" || die
-			cp -a "${DISTDIR}/${PN}_dlopen.h.${COMMIT_SQUASHFUSE_PATCHES}" \
+			cp -a "${DISTDIR}/${PN}_dlopen.h.${COMMIT_SQUASHFUSE_PATCHES:0:7}" \
 				"${BUILD_DIR}/${PN}_dlopen.h" || die
 			sed -i "s/typedef off_t sqfs_off_t/typedef int64_t sqfs_off_t/g" \
 				common.h || die
