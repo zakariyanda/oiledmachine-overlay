@@ -29,15 +29,22 @@ DOCS=( README.md )
 
 src_prepare() {
 	default
+
 	lua_copy_sources
 }
 
 lua_src_compile() {
+	[[ "${ELUA}" == "lua5.1" ]] && return
 	local myemakeargs=(
 		LUA_INC="$(lua_get_CFLAGS)"
 		LUA_VERSION="$(lua_get_version)"
 		LUA_VERSION_MAJOR_MINOR=$(ver_cut 1-2 $(lua_get_version))
 	)
+	sed -i \
+		-e "s|INCDIR = |INCDIR = $(lua_get_CFLAGS) |g" \
+		-e "s|LIBDIR = |LIBDIR = -L/usr/$(get_libdir) |g" \
+		Makefile \
+		|| die
 	emake ${myemakeargs[@]} all
 }
 
