@@ -60,7 +60,7 @@ BDEPEND+=" >=dev-util/cmake-2.8.11
 		)
 	)
 	ispc? ( >=dev-lang/ispc-1.9.1 )"
-# See .gitlab-ci.yml
+# See .gitlab-ci.yml (track: release-linux-x64-Release)
 DEPEND+=" media-libs/freeglut
 	 virtual/opengl
 	 tbb? ( >=dev-cpp/tbb-2017 )
