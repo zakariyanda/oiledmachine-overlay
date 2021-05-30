@@ -292,22 +292,62 @@ sheepit_client_blender_2_92_0? (
 				pro-drivers? (
 					opengl_mesa? (
 						!lts? (
+							opencl_orca? (
 x11-drivers/amdgpu-pro\
-[X,developer,open-stack,opengl_mesa,opencl,opencl_pal?,opencl_orca?]
+[X,developer,open-stack,opengl_mesa,opencl,opencl_orca]
+							)
+							opencl_pal? (
+x11-drivers/amdgpu-pro\
+[X,developer,open-stack,opengl_mesa,opencl,opencl_pal]
+							)
+							opencl_rocm? (
+x11-drivers/amdgpu-pro\
+[X,developer,open-stack,opengl_mesa,opencl,opencl_rocr]
+							)
 						)
 						lts? (
+							opencl_orca? (
 x11-drivers/amdgpu-pro-lts\
-[X,developer,open-stack,opengl_mesa,opencl,opencl_pal?,opencl_orca?]
+[X,developer,open-stack,opengl_mesa,opencl,opencl_orca]
+							)
+							opencl_pal? (
+x11-drivers/amdgpu-pro-lts\
+[X,developer,open-stack,opengl_mesa,opencl,opencl_pal]
+							)
+							opencl_rocm? (
+x11-drivers/amdgpu-pro-lts\
+[X,developer,open-stack,opengl_mesa,opencl,opencl_rocr]
+							)
 						)
 					)
 					!opengl_mesa? (
 						!lts? (
+							opencl_orca? (
 x11-drivers/amdgpu-pro\
-[opencl,opencl_pal?,opencl_orca?]
+[opencl,opencl_orca]
+							)
+							opencl_pal? (
+x11-drivers/amdgpu-pro\
+[opencl,opencl_pal]
+							)
+							opencl_rocm? (
+x11-drivers/amdgpu-pro\
+[opencl,opencl_rocr]
+							)
 						)
 						lts? (
+							opencl_orca? (
 x11-drivers/amdgpu-pro-lts\
-[opencl,opencl_pal?,opencl_orca?]
+[opencl,opencl_orca]
+							)
+							opencl_pal? (
+x11-drivers/amdgpu-pro-lts\
+[opencl,opencl_pal]
+							)
+							opencl_rocm? (
+x11-drivers/amdgpu-pro-lts\
+[opencl,opencl_rocr]
+							)
 						)
 					)
 				)
