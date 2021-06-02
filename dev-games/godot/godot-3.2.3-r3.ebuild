@@ -37,14 +37,14 @@ CC-BY-3.0 FTL ISC LGPL-2.1 MIT MPL-2.0 OFL-1.1 openssl Unlicense ZLIB"
 #KEYWORDS="~amd64 ~x86" # disabled because ebuilds are still in development
 PND="${PN}-demo-projects"
 
-# tag 3 deterministic / static snapshot / master / 20210303
-EGIT_COMMIT_3_DEMOS_SNAPSHOT="35687c3eadcfb77028bb04935428daa55fdbbf98"
+# tag 3 deterministic / static snapshot / master / 20210421
+EGIT_COMMIT_3_DEMOS_SNAPSHOT="ee1252eafe8eeb26cafc330357a781c943bed816"
 
 # latest release
-EGIT_COMMIT_3_DEMOS_STABLE="5bd2bbfda9422270d5e5838920cfa55b4b1293ea"
+EGIT_COMMIT_3_DEMOS_STABLE="5c154dac255113be2aee1a7f456ee8eaca89e62f"
 
-# Commit dated 20210301
-EGIT_COMMIT_GODOT_CPP_SNAPSHOT="55c0a2ea03369efefa0f795bdc7f81fbd4568a47"
+# Commit dated 20210503 (last 3.2)
+EGIT_COMMIT_GODOT_CPP_SNAPSHOT="1637975a0ba3ac797e4c45d5bcadcd2ec58e66fe"
 
 # Commit dated 20210106
 EGIT_COMMIT_GMB_STABLE="bda87f2d2bd8e0cf742fcba395a226883b169069"
@@ -94,7 +94,7 @@ SLOT="${SLOT_MAJ}/${PV}"
 
 IUSE+=" +3d +advanced-gui clang debug docs examples-snapshot examples-stable \
 examples-live jit +linux lld lto +neon +optimize-speed +opensimplex optimize-size \
-portable server server_dedicated server_headless thinlto"
+portable server server_dedicated server_headless"
 IUSE+=" +bmp +etc1 +exr +hdr +jpeg +minizip +ogg +pvrtc +svg +s3tc +theora \
 +tga +vorbis +webm webm-simd +webp" # encoding/container formats
 
@@ -160,7 +160,6 @@ REQUIRED_USE+=" "$(gen_required_use_template "${GODOT_MONO_LINUX}" godot_platfor
 REQUIRED_USE+=" "$(gen_required_use_template "${GODOT_MONO_OSX}" godot_platforms_mono)
 REQUIRED_USE+=" "$(gen_required_use_template "${GODOT_MONO_WEB}" godot_platforms_mono)
 REQUIRED_USE+=" "$(gen_required_use_template "${GODOT_MONO_WINDOWS}" godot_platforms_mono)
-REQUIRED_USE+=" thinlto? ( lto )"
 
 
 IUSE+=" -closure-compiler +gdnative +gdscript gdscript_lsp \
@@ -219,6 +218,7 @@ REQUIRED_USE+="
 	godot_platforms_osx? ( || ( ${GODOT_OSX} ) )
 	godot_platforms_web? ( || ( ${GODOT_WEB} ) )
 	godot_platforms_windows? ( || ( ${GODOT_WINDOWS} ) )
+	lld? ( clang )
 	lsan_client? ( asan_client )
 	lsan_server? ( asan_server )
 	optimize-size? ( !optimize-speed )
@@ -426,6 +426,7 @@ BDEPEND+=" ${CDEPEND}
 	)
 	doxygen? ( app-doc/doxygen )
 	gdnative? ( linux? ( ${VIRTUALX_DEPEND} ) )
+	lld? ( sys-devel/lld )
 	lsan_client? (
 		${BDEPEND_SANTIZIER}
 	)
@@ -452,7 +453,10 @@ S_GMB="${WORKDIR}/godot-mono-builds-release-${EGIT_COMMIT_GMB_STABLE:0:7}"
 S_MONO="${WORKDIR}/mono-mono-${GMB_MONO_V}"
 RESTRICT="fetch mirror"
 # 20b171c - used for ccache
-PATCHES=( "${FILESDIR}/godot-3.2.3-20b171c.patch" )
+PATCHES=(
+	"${FILESDIR}/godot-3.2.3-20b171c.patch"
+	"${FILESDIR}/godot-3.2.3-add-lld-thinlto-to-platform-server.patch"
+)
 
 # zero means true
 has_mono_android() {
@@ -1845,9 +1849,11 @@ src_compile() {
 	local options_server=(
 		platform=server
 		use_asan=$(usex asan_server)
+		use_lld=$(usex lld)
 		use_llvm=$(usex clang)
 		use_lto=$(usex lto)
 		use_lsan=$(usex lsan_server)
+		use_thinlto=$(usex lto)
 		use_tsan=$(usex tsan_server)
 		use_ubsan=$(usex ubsan_server)
 	)
@@ -1855,7 +1861,7 @@ src_compile() {
 		platform=windows
 		use_llvm=$(usex clang)
 		use_lto=$(usex lto)
-		use_thinlto=$(usex thinlto)
+		use_thinlto=$(usex lto)
 	)
 	local options_x11=(
 		platform=x11
@@ -1867,7 +1873,7 @@ src_compile() {
 		use_llvm=$(usex clang)
 		use_lto=$(usex lto)
 		use_lsan=$(usex lsan_client)
-		use_thinlto=$(usex thinlto)
+		use_thinlto=$(usex lto)
 		use_tsan=$(usex tsan_client)
 		use_ubsan=$(usex ubsan_client)
 	)
@@ -2326,7 +2332,11 @@ src_install() {
 					e["dname"]="godot_editor_server"
 				fi
 				e["platform"]=".x11"
-				e["configuation"]=".opt"
+				if [[ "${EPLATFORM}" == "godot_platforms_linux" ]] ; then
+					e["configuation"]=""
+				else
+					e["configuation"]=".opt"
+				fi
 				if [[ "${EPLATFORM}" == "godot_platforms_linux" \
 				  || "${EPLATFORM}" == "godot_platforms_mono" \
 				  || "${EPLATFORM}" == "server_headless" ]] ; then
