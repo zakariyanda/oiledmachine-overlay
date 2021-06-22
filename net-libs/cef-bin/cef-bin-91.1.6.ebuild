@@ -21,7 +21,7 @@ KEYWORDS="~arm ~arm64 ~amd64 ~x86"
 # for that codebase even in v8.
 
 # 05/28/2021 - 91.1.6+g8a752eb+chromium-91.0.4472.77 / Chromium 91.0.4472.77
-CHROMIUM_V="91.0.4472.77" # same as https://bitbucket.org/chromiumembedded/cef/src/4430/CHROMIUM_BUILD_COMPATIBILITY.txt?at=4472
+CHROMIUM_V="91.0.4472.77" # same as https://bitbucket.org/chromiumembedded/cef/src/8a752eb/CHROMIUM_BUILD_COMPATIBILITY.txt?at=4472
 CEF_COMMIT="g8a752eb" # same as https://bitbucket.org/chromiumembedded/cef/commits/
 TARBALL_SUFFIX="_beta" # can be _beta or ""
 SRC_URI="
