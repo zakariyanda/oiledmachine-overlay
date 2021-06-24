@@ -2,13 +2,15 @@
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=7
+
+inherit linux-info meson toolchain-funcs
+
 DESCRIPTION="oomd is userspace Out-Of-Memory (OOM) killer for linux systems."
 HOMEPAGE="https://github.com/facebookincubator/oomd"
 LICENSE="GPL-2
 	test? ( all-rights-reserved )"
 # src/oomd/util/FixtureTest.cpp contains all-rights-reserved
 KEYWORDS="~amd64 ~arm ~arm64 ~mips ~x86"
-inherit linux-info meson toolchain-funcs
 PLUGINS_CORE=(
 	BaseKillPlugin
 	ContinuePlugin
@@ -36,14 +38,14 @@ PLUGINS_SYSTEMD=(
 )
 # OpenRC is the default init system on Gentoo so diverge from upstream default
 # of systemd.
-IUSE+=" +boost_realtime doc examples +man +openrc plugins savedconfig \
-+setup_check_hard -systemd test ${PLUGINS_CORE[@]/#/plugin_} \
+IUSE+=" +boost_realtime doc examples +man +openrc plugins savedconfig
++setup_check_hard -systemd test ${PLUGINS_CORE[@]/#/plugin_}
 ${PLUGINS_SYSTEMD[@]/#/plugin_}"
 PLUGINS_CORE_RU=("${PLUGINS_CORE[@]/#/plugin_}")
 PLUGINS_CORE_RU=("${PLUGINS_CORE_RU[@]/%/? ( plugins )}")
 PLUGINS_SYSTEMD_RU=("${PLUGINS_SYSTEMD[@]/#/plugin_}")
 PLUGINS_SYSTEMD_RU=("${PLUGINS_SYSTEMD_RU[@]/%/? ( plugins systemd )}")
-REQUIRED_USE="
+REQUIRED_USE+="
 	${PLUGINS_CORE_RU[@]}
 	${PLUGINS_SYSTEMD_RU[@]}
 	boost_realtime? ( openrc )
@@ -103,7 +105,7 @@ REQUIRED_USE="
 	plugin_SystemdRestart? (
 		plugin_BaseSystemdPlugin
 	)"
-RDEPEND="dev-libs/jsoncpp
+RDEPEND+=" dev-libs/jsoncpp
 	openrc? (
 		sys-apps/openrc
 		boost_realtime? (
@@ -114,19 +116,21 @@ RDEPEND="dev-libs/jsoncpp
 		)
 	)
 	systemd? ( sys-apps/systemd )"
-DEPEND="test? ( dev-cpp/gtest )"
+DEPEND+=" test? ( dev-cpp/gtest )"
 GCC_V_MIN="8" # for c++17
 CLANG_V_MIN="6" # for c++17
-BDEPEND="${BDEPEND}
+BDEPEND+="
 	|| ( >=sys-devel/gcc-${GCC_V_MIN}
 	     >=sys-devel/clang-${CLANG_V_MIN} )
-	>=dev-util/meson-0.45"
+	>=dev-util/meson-0.45
+	virtual/pkgconfig"
 SLOT="0/${PV}"
-SRC_URI="https://github.com/facebookincubator/oomd/archive/v${PV}.tar.gz ->
-	${PN}-${PV}.tar.gz"
+SRC_URI="
+https://github.com/facebookincubator/oomd/archive/v${PV}.tar.gz
+	-> ${PN}-${PV}.tar.gz"
 S="${WORKDIR}/${P}"
 RESTRICT="mirror"
-DOCS=( "${S}/CODE_OF_CONDUCT.md" "${S}/CONTRIBUTING.md" "${S}/README.md" \
+DOCS=( "${S}/CODE_OF_CONDUCT.md" "${S}/CONTRIBUTING.md" "${S}/README.md"
 	"${S}/docs" )
 PATCHES=( "${FILESDIR}/oomd-0.4.0-savedconfig.patch" )
 CGROUP_V2_MOUNT_POINT="${CGROUP_V2_MOUNT_POINT:=/sys/fs/cgroup}"
