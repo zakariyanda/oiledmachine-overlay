@@ -29,7 +29,7 @@ PATCH_FUTEX2_COMMIT_B="81255c11c48cc2302883425c87318f9cad37e7e6" # bottom / newe
 PATCH_FUTEX2_COMMIT_T="64cdae0a6364c651f13a9ba90f6a8fadd7e1b9f7" # top / oldest
 PATCH_BBRV2_COMMIT_B="8c1770e2a31b54cb392e933dc0c91887a9176915" # bottom / newest
 PATCH_BBRV2_COMMIT_T="73d1ca58968168a812f24cf0704e8af5f93510e8" # top / oldest
-PATCH_KGCCP_COMMIT="e7b0b23b5d5485eac1cd46c7f642cf3e7d21013a"
+PATCH_KCP_COMMIT="e7b0b23b5d5485eac1cd46c7f642cf3e7d21013a"
 PATCH_TRESOR_V="3.18.5"
 # To update some of these sections you can
 # wget -O - https://github.com/torvalds/linux/compare/Y^..X.patch \
@@ -79,7 +79,7 @@ PATCH_BFQ_DEFAULT="7d443dabec118b2c869461d8740e010bca976931"
 PATCH_ZENSAUCE_BL="
 	${PATCH_ALLOW_O3_COMMIT}
 	${PATCH_BFQ_DEFAULT}
-	${PATCH_KGCCP_COMMIT}
+	${PATCH_KCP_COMMIT}
 	${PATCH_ZENTUNE_COMMITS}
 "
 
@@ -90,15 +90,17 @@ PATCH_ZENSAUCE_BL="
 
 # top is oldest, bottom is newest
 PATCH_ZENTUNE_MUQSS_COMMITS=\
-"e544d7be951a96fbb5c6ee839726c3d7754b7509 \
-097d88ec2dd7623b2791cf1d94f6905701669469 \
-2b541bf1e5e27c51f96326f6c9d6c8abcf682d93 \
-a09dda608cbadc92964cb29cf2fef061200e08c2"
+"dbb46ef0a23c004fb767e33293b3f220ae00671e \
+e0002c7a941a1919924a608358e69f294bf9b69f \
+a80522ac87ce290e80c283fa17988a4a0e57fd04"
 
-IUSE+=" bbrv2 +cfs disable_debug futex-wait-multiple futex2 +genpatches
-+kernel-gcc-patch lto muqss +O3 prjc rt tresor tresor_aesni tresor_i686
-tresor_sysfs tresor_x86_64 tresor_x86_64-256-bit-key-support
-uksm zen-sauce -zen-tune zen-tune-muqss"
+KCP_MA=(cortex-a72 zen3 cooper_lake tiger_lake sapphire_rapids rocket_lake alder_lake)
+KCP_IUSE=" ${KCP_MA[@]/#/kernel_compiler_patch_}"
+
+IUSE+=" ${KCP_IUSE} bbrv2 +cfs disable_debug futex-wait-multiple futex2
++genpatches +kernel_compiler_patch lto muqss +O3 prjc rt tresor tresor_aesni
+tresor_i686 tresor_sysfs tresor_x86_64 tresor_x86_64-256-bit-key-support uksm
+zen-sauce -zen-tune zen-tune-muqss"
 REQUIRED_USE+="
 	^^ ( cfs muqss prjc )
 	tresor? ( ^^ ( tresor_aesni tresor_i686 tresor_x86_64 ) )
@@ -120,7 +122,7 @@ fi
 K_BRANCH_ID="${KV_MAJOR}.${KV_MINOR}"
 
 DESCRIPTION="A customizeable kernel package containing UKSM, zen-kernel \
-patchset, GraySky2's Kernel GCC Patch, MUQSS CPU Scheduler, \
+patchset, GraySky2's kernel_compiler_patch, MUQSS CPU Scheduler, \
 Project C CPU Scheduler, genpatches, CVE fixes, TRESOR"
 
 inherit ot-kernel
@@ -129,12 +131,20 @@ LICENSE+=" bbrv2? ( GPL-2 )" # tcp_bbr2.c is Dual BSD/GPL but other parts are ba
 LICENSE+=" cfs? ( GPL-2 )" # This is just a placeholder to not use a
   # third-party CPU scheduler but the stock CPU scheduler.
 LICENSE+=" prjc? ( GPL-2 Linux-syscall-note )" # some new files in the patch \
-  # do not come with an explicit license but defaults to
+  # does not come with an explicit license but defaults to
   # GPL-2 with Linux-syscall-note.
 LICENSE+=" futex-wait-multiple? ( GPL-2 Linux-syscall-note GPL-2+ )"
 LICENSE+=" futex2? ( GPL-2 Linux-syscall-note GPL-2+ )" # same as original file
 LICENSE+=" genpatches? ( GPL-2 )" # same as sys-kernel/gentoo-sources
-LICENSE+=" kernel-gcc-patch? ( GPL-2 )"
+LICENSE+=" kernel_compiler_patch? ( GPL-2 )"
+gen_kcp_license() {
+	local out=""
+	for a in ${KCP_MA[@]} ; do
+		out+=" kernel_compiler_patch_${a}? ( GPL-2 )"
+	done
+	echo "${out}"
+}
+LICENSE+=" "$(gen_kcp_license)
 LICENSE+=" muqss? ( GPL-2 )"
 LICENSE+=" O3? ( GPL-2 )"
 LICENSE+=" rt? ( GPL-2 )"
@@ -147,7 +157,7 @@ LICENSE+=" uksm? ( all-rights-reserved GPL-2 )" # \
 LICENSE+=" zen-tune? ( GPL-2 )"
 LICENSE+=" zen-tune-muqss? ( GPL-2 )"
 
-CLANG_RDEPEND="
+LTO_CLANG_RDEPEND="
 	(
 		sys-devel/clang:11
 		sys-devel/llvm:11
@@ -164,10 +174,77 @@ CLANG_RDEPEND="
 		>=sys-devel/lld-13
 	)"
 
-RDEPEND+="
-	lto? (
-		|| ( ${CLANG_RDEPEND} )
+KCP_RDEPEND="
+	sys-devel/gcc:12
+	sys-devel/gcc:11
+	sys-devel/gcc:10
+	sys-devel/gcc:9.4.0
+	sys-devel/gcc:9.3.0
+	sys-devel/gcc:8.5.0
+	sys-devel/gcc:8.4.0
+	sys-devel/gcc:7.5.0
+	sys-devel/gcc:6.5.0
+	(
+		sys-devel/clang:12
+		sys-devel/llvm:12
+	)
+	(
+		sys-devel/clang:11
+		sys-devel/llvm:11
+	)
+	(
+		sys-devel/clang:10
+		sys-devel/llvm:10
 	)"
+
+KCP_TC0="
+	|| (
+		>=sys-devel/gcc-10
+		(
+			sys-devel/clang:12
+			sys-devel/llvm:12
+		)
+		(
+			sys-devel/clang:11
+			sys-devel/llvm:11
+		)
+		(
+			sys-devel/clang:10
+			sys-devel/llvm:10
+		)
+	)"
+
+KCP_TC1="
+	|| (
+		>=sys-devel/gcc-10.3
+		(
+			sys-devel/clang:10
+			sys-devel/llvm:10
+		)
+	)"
+
+KCP_TC2="
+	|| (
+		>=sys-devel/gcc-11.1
+		(
+			sys-devel/clang:12
+			sys-devel/llvm:12
+		)
+	)"
+
+KCP_MA_RDEPEND="
+	kernel_compiler_patch_zen3? ( ${KCP_TC1} )
+	kernel_compiler_patch_cooper_lake? ( ${KCP_TC0} )
+	kernel_compiler_patch_tiger_lake? ( ${KCP_TC0} )
+	kernel_compiler_patch_sapphire_rapids? ( ${KCP_TC2} )
+	kernel_compiler_patch_rocket_lake? ( ${KCP_TC2} )
+	kernel_compiler_patch_alder_lake? ( ${KCP_TC2} )"
+
+RDEPEND+=" ${KCP_MA_RDEPEND}
+	   lto? ( || ( ${LTO_CLANG_RDEPEND} ) )
+	   kernel_compiler_patch? (
+		|| ( ${KCP_RDEPEND} )
+	   )"
 
 if [[ -n "${K_LIVE_PATCHABLE}" && "${K_LIVE_PATCHABLE}" == "1" ]] ; then
 	:;
@@ -187,10 +264,13 @@ SRC_URI+=" bbrv2? ( ${BBRV2_SRC_URI} )
 		${GENPATCHES_EXPERIMENTAL_SRC_URI}
 		${GENPATCHES_EXTRAS_SRC_URI}
 	   )
-	   kernel-gcc-patch? (
-		${KGCCP_SRC_4_9_URI}
-		${KGCCP_SRC_8_1_URI}
-		${KGCCP_SRC_9_0_URI}
+	   kernel_compiler_patch? (
+		${KCP_SRC_4_9_URI}
+		${KCP_SRC_8_1_URI}
+		${KCP_SRC_9_0_URI}
+	   )
+	   kernel_compiler_patch_cortex-a72? (
+		${KCP_SRC_CORTEX_A72_URI}
 	   )
 	   muqss? ( ${CK_SRC_URI} )
 	   O3? ( ${O3_ALLOW_SRC_URI} )
@@ -221,7 +301,7 @@ function ot-kernel_pkg_setup_cb() {
 branches instead.  Disable the tresor USE flag for this series to continue."
 		fi
 	fi
-	if use kernel-gcc-patch ; then
+	if use kernel_compiler_patch ; then
 		CC=$(tc-getCC)
 		if ! tc-is-gcc ; then
 			CC=$(get_abi_CHOST ${ABI})-gcc
@@ -231,13 +311,13 @@ branches instead.  Disable the tresor USE flag for this series to continue."
 				:;
 			else
 				ewarn \
-"You need to switch your compiler to gcc-11+ for kernel_gcc_patch to work on\n\
+"You need to switch your compiler to gcc-11+ for kernel_compiler_patch to work on\n\
 new architectures.  For increased compatibility switch and re-emerge with\n\
 >=gcc-11."
 			fi
 		else
 			ewarn \
-"The kernel_gcc_patch was designed for older kernels and may fail to patch.\n\
+"The kernel_compiler_patch was designed for older kernels and may fail to patch.\n\
 Patching anyway.  For increased compatibility switch and re-emerge with\n\
 >=gcc-11."
 		fi
