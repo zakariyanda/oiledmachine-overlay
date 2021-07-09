@@ -274,6 +274,5 @@ multilib_src_test() {
 #Unexpected Pass:    0
 #Skipped:            1
 #Timeout:            1
-
 	meson test || die
 }
