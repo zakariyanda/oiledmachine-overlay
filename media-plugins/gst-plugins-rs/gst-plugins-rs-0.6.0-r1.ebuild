@@ -92,7 +92,6 @@ BDEPEND+=" ${BDEPEND}
 	)
 	dev-util/cargo-c
 	>=dev-util/meson-0.56"
-EGIT_COMMIT="ada328df010e31487afd8c6b56756e40f099b6d6"
 SRC_URI="
 https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/-/archive/${PV}/gst-plugins-rs-${PV}.tar.bz2
 	-> ${P}.tar.bz2
