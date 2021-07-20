@@ -1,6 +1,6 @@
-Subject:       [WIP] Rework permissions per domain, with changes for MediaStream
+Subject:       Rework permissions per domain, with changes for MediaStream
 Patch author:  Orson Teodoro <orsonteodoro@hotmail.com>
-Patch status:  Unfinished patch / Work in Progress (WIP)
+Patch status:  Complete
 Date:          Fri Jul 16 07:28:15 PM PDT 2021 (Unix time: 1626488895)
 
 Currently upstream allows geolocation across many domains, but should
@@ -8,9 +8,11 @@ consent per domain.  This patch will address this problem.
 
 Changes for more extensive use of dmenu for accept or rejection of permissions.
 
+This version of the patch is for a unpatched surf.
+
 diff -urp surf-2.1_p20210521.orig/config.def.h surf-2.1_p20210521/config.def.h
---- surf-2.1_p20210521.orig/config.def.h	2021-07-17 15:11:40.563099498 -0700
-+++ surf-2.1_p20210521/config.def.h	2021-07-17 15:12:00.707910474 -0700
+--- surf-2.1_p20210521.orig/config.def.h	2021-07-19 21:31:51.986795886 -0700
++++ surf-2.1_p20210521/config.def.h	2021-07-19 21:32:25.825116337 -0700
 @@ -15,8 +15,7 @@ static char *cookiefile     = "~/.surf/c
   */
  static Parameter defconfig[ParameterLast] = {
@@ -22,8 +24,8 @@ diff -urp surf-2.1_p20210521.orig/config.def.h surf-2.1_p20210521/config.def.h
  	[CaretBrowsing]       =       { { .i = 0 },     },
  	[CookiePolicies]      =       { { .v = "@Aa" }, },
 diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
---- surf-2.1_p20210521.orig/surf.c	2021-07-17 15:11:40.639102557 -0700
-+++ surf-2.1_p20210521/surf.c	2021-07-17 15:20:53.517359978 -0700
+--- surf-2.1_p20210521.orig/surf.c	2021-07-19 21:31:51.432774267 -0700
++++ surf-2.1_p20210521/surf.c	2021-07-19 21:37:11.644269506 -0700
 @@ -37,7 +37,7 @@
  #define LENGTH(x)               (sizeof(x) / sizeof(x[0]))
  #define CLEANMASK(mask)         (mask & (MODKEY|GDK_SHIFT_MASK))
@@ -136,7 +138,7 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
  		   "enable-site-specific-quirks", curconfig[SiteQuirks].val.i,
  		   "enable-smooth-scrolling", curconfig[SmoothScrolling].val.i,
  		   "enable-webgl", curconfig[WebGL].val.i,
-@@ -1305,6 +1322,144 @@ buttonreleased(GtkWidget *w, GdkEvent *e
+@@ -1305,6 +1322,123 @@ buttonreleased(GtkWidget *w, GdkEvent *e
  	return FALSE;
  }
  
@@ -150,16 +152,13 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
 +	gchar *origin = ar[0];
 +	gchar *uchoice = ar[1];
 +
-+	fprintf(stdout, "surf:  called addgeolocationdomain() callback\n");
 +	WebKitPermissionRequest *r;
 +
 +	gchar *key;
 +	key = g_strdup_printf("%s|%s", origin, nprop);
-+	fprintf(stdout, "surf:  key=%s\n", key); fflush(stdout);
 +	r = g_hash_table_lookup(permissionRequests, key);
 +
 +	if (!r) {
-+		fprintf(stdout, "surf:  r is null in addgeolocationdomain\n");
 +		exit(1);
 +	}
 +
@@ -171,11 +170,7 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
 +		webkit_permission_request_deny(r);
 +	}
 +
-+	fprintf(stdout, "surf:  done setting permissions\n");fflush(stdout);
-+
 +	g_strfreev(ar);
-+
-+	fprintf(stdout, "surf:  ar free\n");fflush(stdout);
 +
 +	gpointer oldkey;
 +	gpointer oldvalue;
@@ -196,16 +191,13 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
 +	gchar *origin = ar[0];
 +	gchar *uchoice = ar[1];
 +
-+	fprintf(stdout, "surf:  called addmediastreamdomain() callback\n");
 +	WebKitPermissionRequest *r;
 +
 +	gchar *key;
 +	key = g_strdup_printf("%s|%s", origin, nprop);
-+	fprintf(stdout, "surf:  key=%s\n", key); fflush(stdout);
 +	r = g_hash_table_lookup(permissionRequests, key);
 +
 +	if (!r) {
-+		fprintf(stdout, "surf:  r is null in addmediastreamdomain\n");
 +		exit(1);
 +	}
 +
@@ -217,11 +209,7 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
 +		webkit_permission_request_deny(r);
 +	}
 +
-+	fprintf(stdout, "surf:  done setting permissions\n");fflush(stdout);
-+
 +	g_strfreev(ar);
-+
-+	fprintf(stdout, "surf:  ar free\n");fflush(stdout);
 +
 +	gpointer oldkey;
 +	gpointer oldvalue;
@@ -242,16 +230,13 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
 +	gchar *origin = ar[0];
 +	gchar *uchoice = ar[1];
 +
-+	fprintf(stdout, "surf:  called addinputquerydomain() callback\n");
 +	WebKitPermissionRequest *r;
 +
 +	gchar *key;
 +	key = g_strdup_printf("%s|%s", origin, nprop);
-+	fprintf(stdout, "surf:  key=%s\n", key); fflush(stdout);
 +	r = g_hash_table_lookup(permissionRequests, key);
 +
 +	if (!r) {
-+		fprintf(stdout, "surf:  r is null in addinputquerydomain\n");
 +		exit(1);
 +	}
 +
@@ -263,11 +248,7 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
 +		webkit_permission_request_deny(r);
 +	}
 +
-+	fprintf(stdout, "surf:  done setting permissions\n");fflush(stdout);
-+
 +	g_strfreev(ar);
-+
-+	fprintf(stdout, "surf:  ar free\n");fflush(stdout);
 +
 +	gpointer oldkey;
 +	gpointer oldvalue;
@@ -281,7 +262,7 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
  GdkFilterReturn
  processx(GdkXEvent *e, GdkEvent *event, gpointer d)
  {
-@@ -1324,6 +1479,21 @@ processx(GdkXEvent *e, GdkEvent *event,
+@@ -1324,6 +1458,21 @@ processx(GdkXEvent *e, GdkEvent *event,
  				loaduri(c, &a);
  
  				return GDK_FILTER_REMOVE;
@@ -303,7 +284,7 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
  			}
  		}
  	}
-@@ -1577,28 +1747,134 @@ mousetargetchanged(WebKitWebView *v, Web
+@@ -1577,28 +1726,119 @@ mousetargetchanged(WebKitWebView *v, Web
  	updatetitle(c);
  }
  
@@ -321,15 +302,11 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
  	ParamName param = ParameterLast;
 +	gchar *message;
 +	gchar *nprop;
- 
++
 +	gchar *origin = getorigin(v);
-+
-+	fprintf(stdout, "surf: permissionrequested() called\n");
+ 
  	if (WEBKIT_IS_GEOLOCATION_PERMISSION_REQUEST(r)) {
-+		fprintf(stdout, "surf: geolocation request\n");
-+
 +		if (g_hash_table_lookup(acceptedGeolocationOrigins, origin)) {
-+			fprintf(stdout, "surf: geolocation request already accepted\n");
 +			g_free(origin);
 +			return TRUE;
 +		}
@@ -345,10 +322,7 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
 -		else if (webkit_user_media_permission_is_for_video_device(
 -		         WEBKIT_USER_MEDIA_PERMISSION_REQUEST(r)))
 -			param = AccessWebcam;
-+		fprintf(stdout, "surf: media permission request\n");
-+
 +		if (g_hash_table_lookup(acceptedMediaStreamOrigins, origin)) {
-+			fprintf(stdout, "surf: media permission request already accepted\n");
 +			g_free(origin);
 +			return TRUE;
 +		}
@@ -359,27 +333,20 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
 +			WEBKIT_USER_MEDIA_PERMISSION_REQUEST(r));
 +
 +		if (microphone && camera) {
-+			fprintf(stdout, "surf: microphone and webcam permissions requested\n");
 +			param = AccessMediaStream;
 +			message = "Allow microphone and camera";
 +		} else if (microphone) {
-+			fprintf(stdout, "surf: microphone permissions requested\n");
 +			param = AccessMediaStream;
 +			message = "Allow microphone";
 +		} else if (camera) {
-+			fprintf(stdout, "surf: webcam permissions requested\n");
 +			param = AccessMediaStream;
 +			message = "Allow webcam";
 +		} else {
-+			fprintf(stdout, "surf: unknown media permissions requested\n");
 +			message = "Allow input device";
 +		}
 +		nprop = "_SURF_MEST";
 +	} else if (WEBKIT_IS_DEVICE_INFO_PERMISSION_REQUEST(r)) {
-+		fprintf(stdout, "surf: device enumeration request\n");
-+
 +		if (g_hash_table_lookup(acceptedInputQueryOrigins, origin)) {
-+			fprintf(stdout, "surf: device enumeration request already accepted\n");
 +			g_free(origin);
 +			return TRUE;
 +		}
@@ -388,7 +355,7 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
 +		nprop = "_SURF_INQU";
 +
  	} else {
-+		fprintf(stdout, "surf: permission request unknown\n");
++		fprintf(stderr, "surf: permission request unknown\n");
 +		g_free(origin);
  		return FALSE;
  	}
@@ -421,7 +388,6 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
 +
 +	gchar *key;
 +	key = g_strdup_printf("%s|%s", origin, nprop);
-+	fprintf(stdout, "surf:  key=%s\n", key); fflush(stdout);
 +	if (!g_hash_table_contains(permissionRequests, key)) {
 +		g_hash_table_insert(permissionRequests, key, g_object_ref(r));
 +	} else {
@@ -448,7 +414,7 @@ diff -urp surf-2.1_p20210521.orig/surf.c surf-2.1_p20210521/surf.c
  
  	return TRUE;
  }
-@@ -2071,6 +2347,14 @@ main(int argc, char *argv[])
+@@ -2071,6 +2311,14 @@ main(int argc, char *argv[])
  		defconfig[Inspector].val.i = 1;
  		defconfig[Inspector].prio = 2;
  		break;
