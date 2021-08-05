@@ -106,7 +106,8 @@ PGO_UPSTREAM_GENERATOR_SITE_LICENSES=(
 #   https://github.com/WebKit/WebKit/tree/main/PerformanceTests/Speedometer \
 #     or internal third party dependencies MIT, Apache-2.0
 LICENSE="BSD
-	chromium-92.0.4515.x
+	 libcxx? ( chromium-92.0.4515.x-libcxx )
+	!libcxx? ( chromium-92.0.4515.x-libstdcxx )
 	APSL-2
 	Apache-2.0
 	Apache-2.0-with-LLVM-exceptions
@@ -114,6 +115,7 @@ LICENSE="BSD
 	BSD-2
 	BSD-4
 	base64
+	CC-BY-3.0
 	CC-BY-4.0
 	CC-BY-ND-2.5
 	FTL
@@ -155,9 +157,12 @@ LICENSE="BSD
 	pgo-ebuild-profile-generator? ( ${PGO_EBUILD_GENERATOR_SITE_LICENSES} )
 	pgo-upstream-profile-generator? ( ${PGO_UPSTREAM_GENERATOR_SITE_LICENSES} )
 	widevine? ( widevine )"
-LICENSE_FINGERPRINT="\
+LICENSE_FINGERPRINT_LIBSTDCXX="\
 65346078d0f6bc0b3659b2774d7943803742f0c0a2152ecf4a4f4babd03bb00f\
 e84cbb0696d3ddb4d70c167866943c959823fb1a5eab8194ea558e16ce3f1e34" # SHA512
+LICENSE_FINGERPRINT_LIBCXX="\
+be21e8628daa9fc06823a99fb9e88ac8d2d1137312986aa38ad2ad4864a4ca7d\
+0e922fdd8f465b844bd29df2df246b6c282f1aab762d84226ac726bae274bc73" # SHA512
 # Third Party Licenses:
 #
 # TODO:  The rows marked custom need to have or be placed a license file or
@@ -183,6 +188,7 @@ e84cbb0696d3ddb4d70c167866943c959823fb1a5eab8194ea558e16ce3f1e34" # SHA512
 # BSD - third_party/vulkan-deps/glslang/src/LICENSE.txt
 # BSD ^^ ( MPL-1.1 GPL-2+ LGPL-2+ ) - \
 #   third_party/openscreen/src/third_party/mozilla/LICENSE.txt
+# BSD CC-BY-3.0 CC-BY-4.0 MIT public-domain - third_party/snappy/src/COPYING
 # BSD ISC MIT openssl - third_party/boringssl/src/LICENSE
 # BSD MPL-1.1 - url/third_party/mozilla/LICENSE.txt
 # BSD-2 - third_party/node/node_modules/eslint-scope/LICENSE
@@ -251,7 +257,7 @@ e84cbb0696d3ddb4d70c167866943c959823fb1a5eab8194ea558e16ce3f1e34" # SHA512
 #   give the wrong impression that the entire software was released in public
 #   domain.
 SLOT="0"
-KEYWORDS="amd64 arm64 ~ppc64 ~x86"
+# KEYWORDS="amd64 arm64 ~ppc64 ~x86"
 IUSE="component-build cups cpu_flags_arm_neon +hangouts headless +js-type-check kerberos +official pic +proprietary-codecs pulseaudio screencast selinux +suid +system-ffmpeg +system-icu vaapi wayland widevine"
 IUSE+=" +partitionalloc tcmalloc libcmalloc"
 # For cfi, cfi-icall defaults status, see \
@@ -263,11 +269,9 @@ IUSE+=" +partitionalloc tcmalloc libcmalloc"
 # For libcxx default, see \
 #   https://github.com/chromium/chromium/blob/92.0.4515.107/build/config/c++/c++.gni#L14
 # For cdm availability see third_party/widevine/cdm/widevine.gni#L28
-# Modding location to remove lto-O0 when lld is being used which is the default,
-#   see https://github.com/chromium/chromium/blob/92.0.4515.107/build/config/compiler/BUILD.gn#L502
 IUSE+=" +cfi cfi-full +cfi-icall +clang libcxx lto-opt +pgo pgo-audio pgo-gpu
 pgo-custom-script -pgo-ebuild-profile-generator -pgo-native
-pgo-upstream-profile-generator -pgo-web"
+pgo-upstream-profile-generator -pgo-web shadowcallstack"
 _ABIS=( abi_x86_32
 	abi_x86_64
 	abi_x86_x32
@@ -281,6 +285,7 @@ _ABIS=( abi_x86_32
 IUSE+=" ${_ABIS[@]}"
 REQUIRED_USE="
 	^^ ( partitionalloc tcmalloc libcmalloc )
+	amd64? ( !shadowcallstack )
 	!clang? ( !cfi )
 	cfi? ( clang )
 	cfi-full? ( cfi )
@@ -301,8 +306,10 @@ REQUIRED_USE="
 			   !pgo )
 	pgo-upstream-profile-generator? ( pgo-ebuild-profile-generator )
 	pgo-web? ( pgo-native )
+	ppc64? ( !shadowcallstack )
 	screencast? ( wayland )
 	widevine? ( !arm64 !ppc64 )
+	x86? ( !shadowcallstack )
 "
 
 COMMON_X_DEPEND="
@@ -406,15 +413,17 @@ BDEPEND="
 			(
 				sys-devel/clang:13[${MULTILIB_USEDEP}]
 				sys-devel/llvm:13[${MULTILIB_USEDEP}]
-				=sys-devel/clang-runtime-13*[${MULTILIB_USEDEP}]
+				=sys-devel/clang-runtime-13*[${MULTILIB_USEDEP},compiler-rt,sanitize]
 				>=sys-devel/lld-13
+				=sys-libs/compiler-rt-sanitizers-13*[cfi?,shadowcallstack?]
 			)
 		)
 		official? (
 			sys-devel/clang:13[${MULTILIB_USEDEP}]
 			sys-devel/llvm:13[${MULTILIB_USEDEP}]
-			=sys-devel/clang-runtime-13*[${MULTILIB_USEDEP}]
+			=sys-devel/clang-runtime-13*[${MULTILIB_USEDEP},compiler-rt,sanitize]
 			>=sys-devel/lld-13
+			=sys-libs/compiler-rt-sanitizers-13*[cfi?,shadowcallstack?]
 		)
 	)
 	js-type-check? ( virtual/jre )
@@ -425,9 +434,6 @@ BDEPEND="
 		x11-misc/xdotool
 	)
 "
-# llvm 13 >=media-libs/mesa-9999[gbm,${MULTILIB_USEDEP}] ; only <= 12 is on CI
-# llvm 12 >=media-libs/mesa-21.1.4[gbm,${MULTILIB_USEDEP}]
-# llvm 11 <media-libs/mesa-21.1[gbm,${MULTILIB_USEDEP}]
 
 # Upstream uses llvm:13
 # For the current llvm for this project, see
@@ -796,7 +802,11 @@ die "${PN} requires llvm:${CR_CLANG_SLOT}"
 	fi
 }
 
+NABIS=0
 pkg_setup() {
+	ewarn "This ebuild is for ebuild develpment only.  Please use 92.0.4515.131 instead"
+	ewarn "for fixes for vulnerabilities."
+	ewarn
 	einfo "The $(ver_cut 1 ${PV}) series is the Stable channel."
 	pre_build_checks
 
@@ -991,6 +1001,10 @@ eerror
 	fi
 	use pgo-ebuild-profile-generator && die "USE flag not ready"
 	use libcxx && ewarn "Using the libcxx USE flag is in testing"
+
+	for a in $(multilib_get_enabled_abis) ; do
+		NABIS=$((${NABIS} + 1))
+	done
 }
 
 USED_EAPPLY=0
@@ -1035,6 +1049,10 @@ src_prepare() {
 	if use clang ; then
 		ceapply "${FILESDIR}/${PN}-92-clang-toolchain-1.patch"
 		ceapply "${FILESDIR}/${PN}-92-clang-toolchain-2.patch"
+	fi
+
+	if use arm64 && use shadowcallstack ; then
+		ceapply "${FILESDIR}/chromium-93-arm64-shadow-call-stack.patch"
 	fi
 
 	default
@@ -1345,7 +1363,8 @@ src_prepare() {
 	# bundled eu-strip is for amd64 only and we don't want to pre-stripped binaries
 	mkdir -p buildtools/third_party/eu-strip/bin || die
 	ln -s "${EPREFIX}"/bin/true buildtools/third_party/eu-strip/bin/eu-strip || die
-	multilib_copy_sources
+	(( ${NABIS} > 1 )) \
+		&& multilib_copy_sources
 }
 
 _configure_pgx() {
@@ -1688,6 +1707,10 @@ _configure_pgx() {
 		myconf_gn+=" use_cfi_icall=true"
 	else
 		myconf_gn+=" use_cfi_icall=false"
+	fi
+
+	if use arm64 && use shadowcallstack ; then
+		myconf_gn+=" use_shadow_call_stack=true"
 	fi
 
 # See also build/config/compiler/pgo/BUILD.gn#L71 for PGO flags.
@@ -2248,9 +2271,20 @@ update_licenses() {
 			"${BUILD_DIR}/out/Release/gen/components/resources/about_credits.html" \
                                         | cut -f 1 -d " ")
 		# Check the license fingerprint between point releases.
+		local fp
+		local suffix
+		if use libcxx ; then
+			fp="${LICENSE_FINGERPRINT_LIBCXX}"
+			license_file_name+="-libcxx"
+			suffix="LIBCXX"
+		else
+			fp="${LICENSE_FINGERPRINT_LIBSTDCXX}"
+			license_file_name+="-libstdcxx"
+			suffix="LIBSTDCXX"
+		fi
 		if [[ ! ( "${LICENSE}" =~ "${license_file_name}" ) \
 			|| ! -f "${MY_OVERLAY_DIR}/licenses/${license_file_name}" \
-			|| "${x_license_fingerprint}" != "${LICENSE_FINGERPRINT}"
+			|| "${x_license_fingerprint}" != "${fp}" \
 		]] ; then
 einfo
 einfo "Please update the LICENSE variable and add the license file to the"
@@ -2259,7 +2293,7 @@ einfo
 einfo "  \`cp -a ${BUILD_DIR}/out/Release/gen/components/resources/about_credits.html \
 ${MY_OVERLAY_DIR}/licenses/${license_file_name}\`"
 einfo
-einfo "Update the LICENSE_FINGERPRINT to ${x_license_fingerprint}"
+einfo "Update the LICENSE_FINGERPRINT_${suffix} to ${x_license_fingerprint}"
 einfo
 			die
 		fi
@@ -2268,18 +2302,23 @@ einfo
 		eninja -C out/Release about_credits
 		# It should be updated when the major.minor.build.x changes
 		# because of new features.
-		local license_file_name=$(echo "${PN}-${PV}" \
-			| sed -r -e "s|(${PN}-[0-9]+\.[0-9]+\.[0-9]+\.)[0-9]+|\1x|g")
 		local x_license_fingerprint=$(sha512sum \
 			"${BUILD_DIR}/out/Release/gen/components/resources/about_credits.html" \
 			| cut -f 1 -d " ")
 		# Check the license fingerprint between point releases.
 		# The 93 fingerprints differ from the 92
 		einfo "Verifying about:credits fingerprints"
-		if [[ "${x_license_fingerprint}" != "${LICENSE_FINGERPRINT}" ]] ; then
+		local fp
+		if use libcxx ; then
+			fp="${LICENSE_FINGERPRINT_LIBCXX}"
+		else
+			fp="${LICENSE_FINGERPRINT_LIBSTDCXX}"
+		fi
+		if [[ "${x_license_fingerprint}" != "${fp}" ]] ; then
 einfo
-einfo "The about:credits fingerprints do not match.  Send an issue report to the"
-einfo "ebuild maintainer."
+einfo "The about:credits fingerprints do not match and may dynamically be"
+einfo "generated based on features or dependencies used.  Send an issue report"
+einfo "to the ebuild maintainer.  Report back the USE flags used and the arch."
 einfo
 			die
 		fi
@@ -2287,6 +2326,11 @@ einfo
 }
 
 multilib_src_compile() {
+	if (( ${NABIS} == 1 )) ; then
+		export BUILD_DIR="${S}"
+		cd "${BUILD_DIR}" || die
+	fi
+
 	# Final link uses lots of file descriptors.
 	ulimit -n 2048
 
@@ -2415,6 +2459,11 @@ _install_licenses() {
 }
 
 multilib_src_install() {
+	if (( ${NABIS} == 1 )) ; then
+		export BUILD_DIR="${S}"
+		cd "${BUILD_DIR}" || die
+	fi
+
 	local CHROMIUM_HOME="/usr/$(get_libdir)/chromium-browser"
 	exeinto "${CHROMIUM_HOME}"
 	doexe out/Release/chrome
