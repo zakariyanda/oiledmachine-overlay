@@ -85,6 +85,7 @@ PATCH_ZENSAUCE_BL="
 	${PATCH_ZENTUNE_COMMITS}
 "
 
+# ZEN interactive MuQSS patches
 # top is oldest, bottom is newest
 PATCH_ZENTUNE_MUQSS_COMMITS=\
 "4d8602abd84dbc4219e337331f7d8bd7a91ce8c6 \
@@ -95,7 +96,7 @@ aa17b2d1d0c2814b2cdd33e2b1cf171b5ac30b86 \
 KCP_MA=(cortex-a72 zen3 cooper_lake tiger_lake sapphire_rapids rocket_lake alder_lake)
 KCP_IUSE=" ${KCP_MA[@]/#/kernel-compiler-patch-}"
 
-IUSE+=" ${KCP_IUSE} bbrv2 +cfs disable_debug futex-wait-multiple futex2
+IUSE+=" ${KCP_IUSE} bbrv2 +cfs clang disable_debug futex-wait-multiple futex2
 +genpatches +kernel-compiler-patch muqss +O3 prjc rt tresor tresor_aesni
 tresor_i686 tresor_sysfs tresor_x86_64 tresor_x86_64-256-bit-key-support uksm
 zen-sauce -zen-tune zen-tune-muqss"
@@ -154,78 +155,65 @@ LICENSE+=" uksm? ( all-rights-reserved GPL-2 )" # \
 LICENSE+=" zen-tune? ( GPL-2 )"
 LICENSE+=" zen-tune-muqss? ( GPL-2 )"
 
+_seq() {
+	local min=${1}
+	local max=${2}
+	local i=${min}
+	while (( ${i} <= ${max} )) ; do
+		echo "${i}"
+		i=$(( ${i} + 1 ))
+	done
+}
+
+gen_clang_gcc_pair() {
+	local min=${1}
+	local max=${2}
+	local v
+	for v in $(_seq ${min} ${max}) ; do
+		echo "
+		(
+			sys-devel/clang:${v}[${MULTILIB_USEDEP}]
+			sys-devel/llvm:${v}[${MULTILIB_USEDEP}]
+		)
+		     "
+	done
+}
+
 KCP_RDEPEND="
-	>=sys-devel/gcc-6.5.0
-	(
-		sys-devel/clang:10
-		sys-devel/llvm:10
+	clang? ( $(gen_clang_gcc_pair 10 14) )
+	|| (
+		(
+			>=sys-devel/gcc-6.5.0
+		)
+		$(gen_clang_gcc_pair 10 14)
 	)
-	(
-		sys-devel/clang:11
-		sys-devel/llvm:11
-	)
-	(
-		sys-devel/clang:12
-		sys-devel/llvm:12
-	)
-	(
-		sys-devel/clang:13
-		sys-devel/llvm:13
-	)"
+"
 
 KCP_TC0="
+	clang? ( $(gen_clang_gcc_pair 10 14) )
 	|| (
-		>=sys-devel/gcc-10
 		(
-			sys-devel/clang:10
-			sys-devel/llvm:10
+			>=sys-devel/gcc-10
 		)
-		(
-			sys-devel/clang:11
-			sys-devel/llvm:11
-		)
-		(
-			sys-devel/clang:12
-			sys-devel/llvm:12
-		)
-		(
-			sys-devel/clang:13
-			sys-devel/llvm:13
-		)
+		$(gen_clang_gcc_pair 10 14)
 	)"
 
 KCP_TC1="
+	clang? ( $(gen_clang_gcc_pair 10 14) )
 	|| (
-		>=sys-devel/gcc-10.3
 		(
-			sys-devel/clang:10
-			sys-devel/llvm:10
+			>=sys-devel/gcc-10.3
 		)
-		(
-			sys-devel/clang:11
-			sys-devel/llvm:11
-		)
-		(
-			sys-devel/clang:12
-			sys-devel/llvm:12
-		)
-		(
-			sys-devel/clang:13
-			sys-devel/llvm:13
-		)
+		$(gen_clang_gcc_pair 10 14)
 	)"
 
 KCP_TC2="
+	clang? ( $(gen_clang_gcc_pair 12 13) )
 	|| (
-		>=sys-devel/gcc-11.1
 		(
-			sys-devel/clang:12
-			sys-devel/llvm:12
+			>=sys-devel/gcc-11.1
 		)
-		(
-			sys-devel/clang:13
-			sys-devel/llvm:13
-		)
+		$(gen_clang_gcc_pair 12 13)
 	)"
 
 KCP_MA_RDEPEND="
@@ -237,9 +225,7 @@ KCP_MA_RDEPEND="
 	kernel-compiler-patch-alder_lake? ( ${KCP_TC2} )"
 
 RDEPEND+=" ${KCP_MA_RDEPEND}
-	   kernel-compiler-patch? (
-		|| ( ${KCP_RDEPEND} )
-	   )"
+	   kernel-compiler-patch? ( ${KCP_RDEPEND} )"
 
 if [[ -n "${K_LIVE_PATCHABLE}" && "${K_LIVE_PATCHABLE}" == "1" ]] ; then
 	:;
