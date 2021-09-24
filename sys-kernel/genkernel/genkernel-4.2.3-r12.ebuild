@@ -129,7 +129,6 @@ IUSE+=" clang-pgo
 	pgo_trainer_xscreensaver_2d
 	pgo_trainer_xscreensaver_3d
 	pgo_trainer_yt
-	plausable-deniable-dmcrypt-plain
 " # Added by the oiledmachine-overlay.
 REQUIRED_USE+=" ${PYTHON_REQUIRED_USE}"
 EXCLUDE_SCS=( alpha amd64 arm hppa ia64 mips ppc ppc64 riscv s390 sparc x86 )
