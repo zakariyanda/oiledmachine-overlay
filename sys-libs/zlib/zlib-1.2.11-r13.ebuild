@@ -1,3 +1,4 @@
+# Copyright 2021 Orson Teodoro <orsonteodoro@hotmail.com>
 # Copyright 1999-2021 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
@@ -147,7 +148,7 @@ gen_cfi_bdepend() {
 			=sys-devel/clang-runtime-${v}*[${MULTILIB_USEDEP},compiler-rt,sanitize]
 			>=sys-devel/lld-${v}
 			=sys-libs/compiler-rt-${v}*
-			=sys-libs/compiler-rt-sanitizers-${v}*[cfi]
+			=sys-libs/compiler-rt-sanitizers-${v}*:=[cfi]
 		)
 		     "
 	done
@@ -164,7 +165,7 @@ gen_shadowcallstack_bdepend() {
 			=sys-devel/clang-runtime-${v}*[${MULTILIB_USEDEP},compiler-rt,sanitize]
 			>=sys-devel/lld-${v}
 			=sys-libs/compiler-rt-${v}*
-			=sys-libs/compiler-rt-sanitizers-${v}*[shadowcallstack?]
+			=sys-libs/compiler-rt-sanitizers-${v}*:=[shadowcallstack?]
 		)
 		     "
 	done
@@ -335,6 +336,17 @@ check_img_converter() {
 pkg_setup() {
 	if [[ "${IUSE}" =~ "pgo-trainer-zlib-images-" ]] ; then
 		check_img_converter
+	fi
+
+	if [[ -z "${ZLIB_PRECAUTIONS_TAKEN}" ]] ; then
+		eerror "Please read the metadata.xml in the zlib folder before preceeding."
+		eerror "Once read, you need to add ZLIB_PRECAUTIONS_TAKEN=1 in /etc/make.conf"
+		die
+	fi
+	if [[ -n "${ZLIB_PRECAUTIONS_TAKEN}" && "${ZLIB_PRECAUTIONS_TAKEN}" != "1" ]] ; then
+		eerror "Please read the metadata.xml in the zlib folder before preceeding."
+		eerror "Once read, you need to add ZLIB_PRECAUTIONS_TAKEN=1 in /etc/make.conf"
+		die
 	fi
 }
 
