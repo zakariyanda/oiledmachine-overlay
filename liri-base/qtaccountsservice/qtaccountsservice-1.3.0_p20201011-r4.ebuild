@@ -26,7 +26,7 @@ BDEPEND+=" >=dev-util/cmake-3.10.0
 EGIT_COMMIT="cc8bbdcb42feaa456bfef1aff1f1e67c2d67a786"
 SRC_URI="
 https://github.com/lirios/qtaccountsservice/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${P}.tar.gz"
+	-> ${CATEGORY}-${P}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
