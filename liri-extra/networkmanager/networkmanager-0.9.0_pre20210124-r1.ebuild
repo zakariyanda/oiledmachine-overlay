@@ -32,7 +32,7 @@ BDEPEND+=" >=dev-util/cmake-3.10.0
 EGIT_COMMIT="79a77a6a010f999de28ae313a9abbf141a9adf7d"
 SRC_URI="
 https://github.com/lirios/networkmanager/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
