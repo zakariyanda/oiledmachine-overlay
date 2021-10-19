@@ -7,7 +7,7 @@ inherit cmake-utils eutils xdg
 
 DESCRIPTION="Liri Player is a cross-platform, Material Design video player"
 HOMEPAGE="https://github.com/lirios/player"
-LICENSE="GPL-3+"
+LICENSE="GPL-3+ CC0-1.0"
 
 # Live/snapshot do not get KEYWORDS.
 
@@ -28,7 +28,7 @@ BDEPEND+=" >=dev-util/cmake-3.10.0
 EGIT_COMMIT="f2a29fde15b8acba67dec4725e36d4673deb7885"
 SRC_URI="
 https://github.com/lirios/player/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
