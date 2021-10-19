@@ -26,7 +26,7 @@ BDEPEND+=" >=kde-frameworks/extra-cmake-modules-1.7.0
 EGIT_COMMIT="7215f4102072f4a242c05c0d197840df57f54b8b"
 SRC_URI="
 https://github.com/lirios/qtgsettings/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
