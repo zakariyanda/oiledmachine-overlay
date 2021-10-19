@@ -11,14 +11,14 @@ LICENSE="BSD"
 
 # Live/snapshots do not get KEYWORDS.
 
-SLOT="0/${PV}"
+SLOT="0/$(ver_cut 1-3 ${PV})"
 DEPEND+=" >=kde-frameworks/extra-cmake-modules-5.48.0"
 RDEPEND+=" ${DEPEND}"
 BDEPEND+=" >=dev-util/cmake-3.10.0"
 EGIT_COMMIT="8122f2b96c8da38ea41b653cf69958e75fe2129d"
 SRC_URI="
 https://github.com/lirios/cmake-shared/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 PATCHES=( "${FILESDIR}/${PN}-1.1.0_p20200511-pkgconfig-lib-basename.patch" )
