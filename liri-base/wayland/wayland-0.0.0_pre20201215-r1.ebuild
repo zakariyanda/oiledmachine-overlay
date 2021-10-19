@@ -28,7 +28,7 @@ BDEPEND+=" >=dev-util/cmake-3.10.0
 EGIT_COMMIT="140f3831d2a089b8605a5f5805c6639582e06369"
 SRC_URI="
 https://github.com/lirios/wayland/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
