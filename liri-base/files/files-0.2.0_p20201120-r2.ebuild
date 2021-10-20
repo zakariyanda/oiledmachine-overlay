@@ -30,7 +30,7 @@ BDEPEND+=" >=dev-qt/linguist-tools-${QT_MIN_PV}:5=
 EGIT_COMMIT="ada3e16317433a042e41087965f012cb68d5aa0b"
 SRC_URI="
 https://github.com/lirios/files/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
