@@ -19,7 +19,7 @@ BDEPEND+=" >=dev-util/cmake-3.10.0
 EGIT_COMMIT="2a6c99965075a9a56e32df06ae9333b6da5ca017"
 SRC_URI="
 https://github.com/lirios/wallpapers/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
