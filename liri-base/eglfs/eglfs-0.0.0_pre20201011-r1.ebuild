@@ -31,7 +31,7 @@ BDEPEND+=" >=dev-util/cmake-3.10.0
 EGIT_COMMIT="d55225b4edcfebabef3b2f2ff0f338ab31bad68a"
 SRC_URI="
 https://github.com/lirios/eglfs/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
