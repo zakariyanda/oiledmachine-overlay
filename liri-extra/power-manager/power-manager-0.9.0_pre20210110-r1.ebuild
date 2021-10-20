@@ -35,7 +35,7 @@ BDEPEND+=" >=dev-util/cmake-3.10.0
 EGIT_COMMIT="95ee87ca583e26823f7f12ed36cfe4498ea09951"
 SRC_URI="
 https://github.com/lirios/power-manager/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
