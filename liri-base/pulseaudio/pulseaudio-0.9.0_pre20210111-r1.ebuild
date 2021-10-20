@@ -24,7 +24,7 @@ BDEPEND+=" >=dev-util/cmake-3.10.0
 EGIT_COMMIT="eabe5d3e8ec38606c3abe5b4fda677e8fc29e280"
 SRC_URI="
 https://github.com/lirios/pulseaudio/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
