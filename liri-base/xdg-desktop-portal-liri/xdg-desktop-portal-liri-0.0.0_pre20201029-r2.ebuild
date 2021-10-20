@@ -40,7 +40,7 @@ BDEPEND+=" >=dev-util/cmake-3.10.0
 EGIT_COMMIT="22ebac8f7f760071d7e1c4f39cf0707d5ab48929"
 SRC_URI="
 https://github.com/lirios/xdg-desktop-portal-liri/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
