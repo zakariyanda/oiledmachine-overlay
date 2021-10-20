@@ -31,7 +31,7 @@ BDEPEND+=" >=dev-util/cmake-3.10.0
 EGIT_COMMIT="0b137881751d618d618895c8d9a0600b738056c0"
 SRC_URI="
 https://github.com/lirios/screenshot/archive/${EGIT_COMMIT}.tar.gz
-	-> ${CATEGORY}-${PN}-${PV}.tar.gz"
+	-> ${CATEGORY}-${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz"
 S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
 RESTRICT="mirror"
 
