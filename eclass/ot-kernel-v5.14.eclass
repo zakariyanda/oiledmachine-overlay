@@ -184,22 +184,21 @@ ZEN_MUQSS_EXCLUDED_COMMITS=(
 
 # Have to pull and apply one-by-one because of already applied commits
 CFI_X86_COMMITS=(
-e4a7957ae2ae2b22476bdf71199afa5a2bc9142b
-1f848174ef6d4fbc580105a82a84ab620b914f93
-1bc37159cde1584960e084349c4ca8682d2c73d2
-ed25076c4c69a4713a845ed94c76e66cc392a581
-640709f99a33f9d69e916581faed36e895219454
-a4d746a3e8ae8218e77edef716979ef84a8a632f
-0f99cdb7d089ce4148d0c3fcb7efd69cd9a8471f
-f1f57f9b88b951d2746c0e8cb521f530690b8526
-c3399a0a37a474635ae779d41bd1f55e9ac70cc1
-82e2c6d52b822d601c6f9be7c004c894c5268e5d
-782ee7f04a7780d11b9e64b6e6fc9b963f2b1892
-08ac163623b2cadb66f974df6c5a2af402c36609
-1041fe21a424a065e7c862f63ceb4ee5abb34ebb
-5d5535be3a316f800843d1da3a96257eccbfb315
-d710665e6be5b9b820f85787951288c2885ad964
-5140d56af9b8ee5584a90014c86ce6b174a7653f
+1d7789c770ab3efc373250423e01e03889de1b39
+7fb10a9f0f9a8d8edf03f74af5ab02d570e997c2
+857e4865f1cede7d5c3f2a0992e01e3a66f21289
+b04cc291daa34371e4ec7c1f3333730c255f23ee
+a730ee8477502d71cfaec0feed69cff70e02951d
+5e1147e7a4a29eb51707142b688ceca9125c96c1
+ab111b4a1d0df58200ec43ec48a04693a8604be0
+4259f7b1eda915b477e4aa3d54c86574f256343c
+fb191486eb8126b7f6aed0c5daad7c519f204e65
+7f62bb10e676dc80c0392afff66b489b871556e5
+68dad239efa204790b8f381af2d09d96a6148f59
+ff6a17bfb0455ed92e8aead7422e6dcc0aeff2db
+2aba9b859e6c6c4acaba3c31b5594ae59ca272fe
+a7e53b07af8df54620788b3b290660f8b1cbd2fa
+343e2895647f40a338010aeb13da7d142271446d
 )
 
 CFI_EXCLUDE_COMMITS=(
@@ -417,7 +416,7 @@ RDEPEND+=" clang-pgo? (
 RDEPEND+=" lto? ( || ( $(gen_lto_rdepend 11 14) ) )"
 RDEPEND+=" shadowcallstack? ( arm64? ( || ( $(gen_shadowcallstack_rdepend 10 14) ) ) )"
 
-gen_clang_gcc_pair() {
+gen_clang_llvm_pair() {
 	local min=${1}
 	local max=${2}
 	local v
@@ -432,40 +431,40 @@ gen_clang_gcc_pair() {
 }
 
 KCP_RDEPEND="
-	clang? ( || ( $(gen_clang_gcc_pair 10 14) ) )
+	clang? ( || ( $(gen_clang_llvm_pair 10 14) ) )
 	|| (
 		(
 			>=sys-devel/gcc-6.5.0
 		)
-		$(gen_clang_gcc_pair 10 14)
+		$(gen_clang_llvm_pair 10 14)
 	)
 "
 
 KCP_TC0="
-	clang? ( || ( $(gen_clang_gcc_pair 10 14) ) )
+	clang? ( || ( $(gen_clang_llvm_pair 10 14) ) )
 	|| (
 		(
-			>=sys-devel/gcc-10
+			>=sys-devel/gcc-10.1
 		)
-		$(gen_clang_gcc_pair 10 14)
+		$(gen_clang_llvm_pair 10 14)
 	)"
 
 KCP_TC1="
-	clang? ( || ( $(gen_clang_gcc_pair 10 14) ) )
+	clang? ( || ( $(gen_clang_llvm_pair 10 14) ) )
 	|| (
 		(
 			>=sys-devel/gcc-10.3
 		)
-		$(gen_clang_gcc_pair 10 14)
+		$(gen_clang_llvm_pair 10 14)
 	)"
 
 KCP_TC2="
-	clang? ( || ( $(gen_clang_gcc_pair 12 14) ) )
+	clang? ( || ( $(gen_clang_llvm_pair 12 14) ) )
 	|| (
 		(
 			>=sys-devel/gcc-11.1
 		)
-		$(gen_clang_gcc_pair 12 14)
+		$(gen_clang_llvm_pair 12 14)
 	)"
 
 KCP_MA_RDEPEND="
@@ -496,7 +495,7 @@ gen_kcp_ma_uri() {
 		[[ "${a}" =~ cortex-a72 ]] && continue
 		out+="
 	   kernel-compiler-patch-${a}? (
-		${KCP_SRC_9_0_URI}
+		${KCP_SRC_9_1_URI}
 	   )"
 	done
 	echo "${out}"
@@ -521,7 +520,7 @@ SRC_URI+=" bbrv2? ( ${BBRV2_SRC_URI} )
 	   kernel-compiler-patch? (
 		${KCP_SRC_4_9_URI}
 		${KCP_SRC_8_1_URI}
-		${KCP_SRC_9_0_URI}
+		${KCP_SRC_9_1_URI}
 	   )
 	   kernel-compiler-patch-cortex-a72? (
 		${KCP_SRC_CORTEX_A72_URI}
@@ -707,7 +706,7 @@ einfo "Already applied ${path} upstream"
 	elif [[ "${path}" =~ "${CLANG_PGO_FN}" ]] ; then
 		_dpatch "${PATCH_OPS}" "${path}"
 		_dpatch "${PATCH_OPS}" \
-			"${FILESDIR}/clang-pgo-support-profraw-v6-and-v7.patch"
+			"${FILESDIR}/clang-pgo-support-profraw-v6-to-v8.patch"
 	elif [[ "${path}" =~ "cfi-x86-5.14-5140d56.patch" ]] ; then
 		_dpatch "${PATCH_OPS}" "${FILESDIR}/cfi-x86-5140d56-moved-for-5.13.patch"
 
@@ -771,6 +770,11 @@ einfo "Already applied ${path} upstream"
 	elif [[ "${path}" =~ "futex2-5.14-1e7fd79.patch" ]] ; then
 		_dpatch "${PATCH_OPS}" "${path}"
 		_dpatch "${PATCH_OPS}" "${FILESDIR}/futex2-1e7fd79-fix-build-time-failure-for-5.14.patch"
+	elif [[ "${path}" =~ "cfi-x86-5.14-1d7789c.patch" ]] ; then
+		_tpatch "${PATCH_OPS}" "${path}" 1 0 ""
+		_dpatch "${PATCH_OPS}" "${FILESDIR}/cfi-x86-1d7789c-fix-for-5.14.patch"
+	elif [[ "${path}" =~ "cfi-x86-5.14-343e289.patch" ]] ; then
+		_dpatch "${PATCH_OPS}" "${FILESDIR}/cfi-x86-343e289-fix-for-5.15.patch"
 	else
 		_dpatch "${PATCH_OPS}" "${path}"
 	fi
