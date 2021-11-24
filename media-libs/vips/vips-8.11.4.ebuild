@@ -49,7 +49,7 @@ RDEPEND+="
 		graphicsmagick? ( >=media-gfx/graphicsmagick-1.3.35 )
 		!graphicsmagick? ( >=media-gfx/imagemagick-6.9.10.23 )
 	)
-	imagequant? ( media-gfx/libimagequant )
+	imagequant? ( >=media-gfx/libimagequant-2.12.2 )
 	jpeg? ( || (   virtual/jpeg:0=[${MULTILIB_USEDEP}]
 			>=media-libs/libjpeg-turbo-${LIBJPEG_TURBO_V}[${MULTILIB_USEDEP}] ) )
 	jpeg2k? (
@@ -69,34 +69,46 @@ RDEPEND+="
 	tiff? ( >=media-libs/tiff-4.1.0:0=[${MULTILIB_USEDEP}] )
 	webp? ( >=media-libs/libwebp-0.6.1[${MULTILIB_USEDEP}] )
 	zlib? ( >=sys-libs/zlib-1.2.11[${MULTILIB_USEDEP}] )"
+
+LLVM_SLOTS=(14 13 12)
+
+gen_llvm_bdepend()
+{
+	local o=""
+	for s in ${LLVM_SLOTS[@]} ; do
+		o+="
+			(
+				sys-devel/clang:${s}[${MULTILIB_USEDEP}]
+				sys-devel/llvm:${s}[${MULTILIB_USEDEP}]
+				>=sys-devel/lld-${s}
+				>=sys-libs/libomp-${s}[${MULTILIB_USEDEP}]
+			)
+		"
+	done
+	echo "${o}"
+}
+
+gen_llvm_test_bdepend()
+{
+	local o=""
+	for s in ${LLVM_SLOTS[@]} ; do
+		o+="
+			(
+	sys-devel/clang:${s}[${MULTILIB_USEDEP}]
+	=sys-devel/clang-runtime-${s}*[${MULTILIB_USEDEP},compiler-rt,sanitize]
+	sys-devel/llvm:${s}[${MULTILIB_USEDEP}]
+	>=sys-devel/lld-${s}
+	=sys-libs/compiler-rt-sanitizers-${s}*[libfuzzer,asan,ubsan]
+	>=sys-libs/libomp-${s}[${MULTILIB_USEDEP}]
+			)
+		"
+	done
+	echo "${o}"
+}
+
 BDEPEND+="
 	|| (	>=sys-devel/gcc-10
-		|| (
-			(
-				sys-devel/clang:13[${MULTILIB_USEDEP}]
-				sys-devel/llvm:13[${MULTILIB_USEDEP}]
-				>=sys-devel/lld-13
-				>=sys-libs/libomp-13[${MULTILIB_USEDEP}]
-			)
-			(
-				sys-devel/clang:12[${MULTILIB_USEDEP}]
-				sys-devel/llvm:12[${MULTILIB_USEDEP}]
-				>=sys-devel/lld-12
-				>=sys-libs/libomp-12[${MULTILIB_USEDEP}]
-			)
-			(
-				sys-devel/clang:11[${MULTILIB_USEDEP}]
-				sys-devel/llvm:11[${MULTILIB_USEDEP}]
-				>=sys-devel/lld-11
-				>=sys-libs/libomp-11[${MULTILIB_USEDEP}]
-			)
-			(
-				sys-devel/clang:10[${MULTILIB_USEDEP}]
-				sys-devel/llvm:10[${MULTILIB_USEDEP}]
-				>=sys-devel/lld-10
-				>=sys-libs/libomp-10[${MULTILIB_USEDEP}]
-			)
-		)
+		|| ( $(gen_llvm_bdepend) )
 	)
 	>=dev-util/gtk-doc-am-1.32
 	doxygen? (
@@ -114,40 +126,7 @@ BDEPEND+="
 		$(python_gen_any_dep 'dev-python/pyvips[${PYTHON_USEDEP}]')
 		$(python_gen_any_dep '>=dev-python/setuptools-45.2.0[${PYTHON_USEDEP}]')
 		$(python_gen_any_dep '>=dev-python/wheel-0.34.2[${PYTHON_USEDEP}]')
-		|| (
-			(
-	sys-devel/clang:13[${MULTILIB_USEDEP}]
-	=sys-devel/clang-runtime-13*[${MULTILIB_USEDEP},compiler-rt,sanitize]
-	sys-devel/llvm:13[${MULTILIB_USEDEP}]
-	>=sys-devel/lld-13
-	=sys-libs/compiler-rt-sanitizers-13*[libfuzzer,asan,ubsan]
-	>=sys-libs/libomp-13[${MULTILIB_USEDEP}]
-			)
-			(
-	sys-devel/clang:12[${MULTILIB_USEDEP}]
-	=sys-devel/clang-runtime-12*[${MULTILIB_USEDEP},compiler-rt,sanitize]
-	sys-devel/llvm:12[${MULTILIB_USEDEP}]
-	>=sys-devel/lld-12
-	=sys-libs/compiler-rt-sanitizers-12*[libfuzzer,asan,ubsan]
-	>=sys-libs/libomp-12[${MULTILIB_USEDEP}]
-			)
-			(
-	sys-devel/clang:11[${MULTILIB_USEDEP}]
-	=sys-devel/clang-runtime-11*[${MULTILIB_USEDEP},compiler-rt,sanitize]
-	sys-devel/llvm:11[${MULTILIB_USEDEP}]
-	>=sys-devel/lld-11
-	=sys-libs/compiler-rt-sanitizers-11*[libfuzzer,asan,ubsan]
-	>=sys-libs/libomp-11[${MULTILIB_USEDEP}]
-			)
-			(
-	sys-devel/clang:10[${MULTILIB_USEDEP}]
-	=sys-devel/clang-runtime-10*[${MULTILIB_USEDEP},compiler-rt,sanitize]
-	sys-devel/llvm:10[${MULTILIB_USEDEP}]
-	>=sys-devel/lld-10
-	=sys-libs/compiler-rt-sanitizers-10*[libfuzzer,asan,ubsan]
-	>=sys-libs/libomp-10[${MULTILIB_USEDEP}]
-			)
-		)
+		|| ( $(gen_llvm_test_bdepend) )
 	)"
 PDEPEND+=" python? ( dev-python/pyvips )"
 RESTRICT="mirror"
@@ -174,7 +153,7 @@ dependencies but not directly to prevent tests from passing successfully."
 	elif [[ "${CXX}" =~ 'clang++' ]] ; then
 		if ver_test $(clang-version) -lt 10 ; then
 			ewarn \
-"Upstream tests with clang++ >= 10 only.  Switch to version >= 10 if it breaks."
+"Upstream tests with clang++ >= 12 only.  Switch to version >= 12 if it breaks."
 		fi
 	fi
 
@@ -317,40 +296,31 @@ src_configure_abi() {
 		_apply_env
 	elif [[ "${EMTR}" == "test" ]] ; then
 		_clear_env
-		if has_version "sys-devel/clang:13" \
-			&& has_version "=sys-devel/clang-runtime-13*" \
-			&& has_version "=sys-libs/compiler-rt-sanitizers-13*" \
-			; then
-			einfo "Using clang:13"
-			LLVM_MAX_SLOT=13
-			llvm_pkg_setup
-		elif has_version "sys-devel/clang:12" \
-			&& has_version "=sys-devel/clang-runtime-12*" \
-			&& has_version "=sys-libs/compiler-rt-sanitizers-12*" \
-			; then
-			einfo "Using clang:12"
-			LLVM_MAX_SLOT=12
-			llvm_pkg_setup
-		elif has_version "sys-devel/clang:11" \
-			&& has_version "=sys-devel/clang-runtime-11*" \
-			&& has_version "=sys-libs/compiler-rt-sanitizers-11*" \
-			; then
-			einfo "Using clang:11"
-			LLVM_MAX_SLOT=11
-			llvm_pkg_setup
-		elif has_version "sys-devel/clang:10" \
-			&& has_version "=sys-devel/clang-runtime-10*" \
-			&& has_version "=sys-libs/compiler-rt-sanitizers-10*" \
-			; then
-			einfo "Using clang:10"
-			LLVM_MAX_SLOT=10
-			llvm_pkg_setup
-		else
-			die \
-"Fix the clang toolchain.  It requires \
-sys-devel/clang:\${SLOT}, \
-=sys-devel/clang-runtime-\${SLOT}*, \
-=sys-libs/compiler-rt-sanitizers-\${SLOT}"
+
+		LLVM_MAX_SLOT=
+		for s in ${LLVM_SLOTS[@]} ; do
+			if has_version "sys-devel/clang:${s}" \
+				&& has_version "=sys-devel/clang-runtime-${s}*" \
+				&& has_version "=sys-libs/compiler-rt-sanitizers-${s}*" \
+				; then
+				einfo "Using clang:${s}"
+				LLVM_MAX_SLOT=${s}
+				llvm_pkg_setup
+				break
+			fi
+		done
+
+		if [[ -z "${LLVM_MAX_SLOT}" ]] ; then
+eerror
+eerror "Fix the clang toolchain.  It requires:"
+eerror
+eerror "  sys-devel/clang:\${SLOT}"
+eerror "  =sys-devel/clang-runtime-\${SLOT}*"
+eerror "  =sys-libs/compiler-rt-sanitizers-*\${SLOT}"
+eerror
+eerror "where \${SLOT} >= 12."
+eerror
+			die
 		fi
 
 		local chost=$(get_abi_CHOST ${DEFAULT_ABI})
