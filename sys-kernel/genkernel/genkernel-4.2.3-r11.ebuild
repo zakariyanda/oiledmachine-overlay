@@ -106,9 +106,10 @@ COMMON_URI="
 		mirror://sourceforge/mhash/mhash-${VERSION_MHASH}.tar.gz
 		mirror://sourceforge/steghide/steghide-${VERSION_STEGHIDE}.tar.bz2
 		mirror://sourceforge/libjpeg-turbo/libjpeg-turbo-${VERSION_LIBJPEG_TURBO}.tar.gz
-		mirror://gentoo/libjpeg${VERSION_LIBJPEG/./_}.debian.tar.gz
 	)
 "
+#		mirror://gentoo/libjpeg${VERSION_LIBJPEG/./_}.debian.tar.gz # put back in steghide conditional
+# missing VERSION_LIBMCRYPT uri
 
 if [[ ${PV} == 9999* ]] ; then
 	EGIT_REPO_URI="https://anongit.gentoo.org/git/proj/${PN}.git"
