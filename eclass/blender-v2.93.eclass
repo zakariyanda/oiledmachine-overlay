@@ -19,7 +19,6 @@ PYTHON_COMPAT=( python3_{9,10} ) # For the max exclusive Python supported (and
 # others), see \
 # https://github.com/blender/blender/blob/v2.93.0/build_files/build_environment/install_deps.sh#L382
 
-
 # Platform defaults based on CMakeList.txt
 #1234567890123456789012345678901234567890123456789012345678901234567890123456789
 IUSE+=" X +abi8-compat +alembic -asan +boost +bullet +collada
@@ -27,10 +26,21 @@ IUSE+=" X +abi8-compat +alembic -asan +boost +bullet +collada
 +elbeem +embree +ffmpeg +fftw flac +gmp +jack +jemalloc +jpeg2k -llvm -man
 +nanovdb +ndof +nls +nvcc -nvrtc +openal +opencl +openexr +openimagedenoise
 +openimageio +openmp +opensubdiv +openvdb +openxr -optix +osl +pdf +potrace
-release +sdl +sndfile +tbb test +tiff +usd -valgrind"
-IUSE+=" llvm-11 +llvm-12" # same as Mesa and LLVM latest stable keyword \
-# See max exclusive llvm at \
-# https://github.com/blender/blender/blob/v2.93.1/build_files/build_environment/install_deps.sh#L488
++pulseaudio release +sdl +sndfile +tbb test +tiff +usd -valgrind"
+LLVM_MAX_UPSTREAM="11" # (inclusive)
+LLVM_SLOTS=(13 12 11)
+gen_llvm_iuse()
+{
+	local o=""
+	local s
+	for s in ${LLVM_SLOTS[@]} ; do
+		o+=" llvm-${s}"
+	done
+	echo "${o}"
+}
+IUSE+=" "$(gen_llvm_iuse) # same as Mesa and LLVM latest stable keyword \
+# For max and min package versions see link below. \
+# https://github.com/blender/blender/blob/v2.93.6/build_files/build_environment/install_deps.sh#L488
 FFMPEG_IUSE+=" jpeg2k +mp3 opus +theora vorbis vpx webm x264 xvid"
 IUSE+=" ${FFMPEG_IUSE}"
 
@@ -41,7 +51,7 @@ LICENSE+=" CC-BY-4.0" # The splash screen is CC-BY stated in https://www.blender
 
 # The release USE flag depends on platform defaults.
 REQUIRED_USE+="
-	^^ ( llvm-11 llvm-12 )
+	^^ ( llvm-11 llvm-12 llvm-13 )
 	!boost? ( !alembic !cycles !cycles-network !nls !openvdb
 		!color-management )
 	!tbb? ( !cycles !elbeem !openimagedenoise !openvdb )
@@ -139,6 +149,31 @@ REQUIRED_USE+="
 #		 <sys-devel/llvm-10 )
 # It should match mesa's linked llvm version to avoid multiple version problem.
 # if using system's mesa.
+
+gen_llvm_depends()
+{
+	local o
+	local s
+	for s in ${LLVM_SLOTS[@]} ; do
+		o+="
+			llvm-${s}? ( >=sys-devel/llvm-${s}:${s}= )
+		"
+	done
+	echo "${o}"
+}
+
+gen_osl_depends()
+{
+	local o
+	local s
+	for s in ${LLVM_SLOTS[@]} ; do
+		o+="
+			llvm-${s}? ( >=media-libs/osl-${OSL_V}:=[llvm-${s},static-libs] )
+		"
+	done
+	echo "${o}"
+}
+
 BOOST_DEPEND=">=dev-libs/boost-1.73:=[nls?,threads(+)]"
 OSL_V="1.11.10.0"
 TBB_DEPEND=">=dev-cpp/tbb-2020.2"
@@ -176,6 +211,10 @@ RDEPEND+="  ${PYTHON_DEPS}
 		>=media-libs/mesa-20.1.1
 		>=sys-libs/libomp-12
 	)
+	llvm-13? (
+		>=media-libs/mesa-22.2.2
+		>=sys-libs/libomp-13
+	)
 	media-libs/libglvnd
 	alembic? ( >=media-gfx/alembic-1.7.16[boost(+),hdf(+)] )
 	boost? ( ${BOOST_DEPEND} )
@@ -204,10 +243,7 @@ RDEPEND+="  ${PYTHON_DEPS}
 	jack? ( virtual/jack )
 	jemalloc? ( >=dev-libs/jemalloc-5.2.1:= )
 	jpeg2k? ( >=media-libs/openjpeg-2.3.1:2 )
-	llvm? (
-		llvm-11? ( >=sys-devel/llvm-11:11= )
-		llvm-12? ( >=sys-devel/llvm-12:12= )
-	)
+	llvm? ( $(gen_llvm_depends) )
 	ndof? (
 		app-misc/spacenavd
 		>=dev-libs/libspnav-0.2.3
@@ -239,12 +275,10 @@ RDEPEND+="  ${PYTHON_DEPS}
 	)
 	openxr? ( >=media-libs/openxr-1.0.14 )
 	optix? ( >=dev-libs/optix-7 )
-	osl? (
-		llvm-11? ( >=media-libs/osl-${OSL_V}:=[llvm-11,static-libs] )
-		llvm-12? ( >=media-libs/osl-${OSL_V}:=[llvm-12,static-libs] )
-	)
+	osl? ( $(gen_osl_depends) )
 	pdf? ( >=media-libs/libharu-2.3.0 )
 	potrace? ( >=media-gfx/potrace-1.16 )
+	pulseaudio? ( media-sound/pulseaudio )
 	sdl? ( >=media-libs/libsdl2-2.0.12[sound] )
 	sndfile? ( >=media-libs/libsndfile-1.0.28 )
 	tbb? ( ${TBB_DEPEND} )
@@ -296,13 +330,10 @@ check_multiple_llvm_versions_in_native_libs() {
 	# Checks to avoid loading multiple versions of LLVM.
 
 	local llvm_slot
-	if use llvm-11 ; then
-		llvm_slot=11
-	fi
-
-	if use llvm-12 ; then
-		llvm_slot=12
-	fi
+	local s
+	for s in ${LLVM_SLOTS[@]} ; do
+		use "llvm-${s}" && llvm_slot=${s}
+	done
 
 	if ls ldd "${EROOT}"/usr/$(get_libdir)/dri/*.so 2>/dev/null 1>/dev/null ; then
 		local llvm_ret=$(ldd "${EROOT}"/usr/$(get_libdir)/dri/*.so \
@@ -337,16 +368,27 @@ ebuilds for compatibility details."
 _blender_pkg_setup() {
 	# Needs OpenCL 1.2 (GCN 2)
 	check_multiple_llvm_versions_in_native_libs
-	ewarn
-	ewarn "This version is not a Long Term Support (LTS) version."
-	ewarn "Use 2.83.x series instead."
-	ewarn
+	einfo
+	einfo "This version a Long Term Support (LTS) version till 2023."
+	einfo
 
-	if use llvm-12 ; then
-		ewarn \
-"Upstream supports max < LLVM-12 only. LLVM-12 is compatibility is still in\n\
-testing in this overlay and made available to resolve a possible multiple\n\
-LLVM libraries loaded bug."
+	local found=0
+	for s in ${LLVM_SLOTS[@]} ; do
+		if (( "${s}" > ${LLVM_MAX_UPSTREAM} )) ; then
+			use "llvm-${s}" && found=1
+		fi
+	done
+
+	if (( ${found} != 0 )) ; then
+ewarn
+ewarn "Upstream supports <= LLVM-${LLVM_MAX_UPSTREAM}.x only."
+ewarn "sys-devel/llvm:${found} compatibility is still in testing in this"
+ewarn "overlay and made available to resolve the multiple LLVM libraries"
+ewarn "loaded bug which includes (proprietary) GPU driver parts linked with a"
+ewarn "different version of LLVM.  To avoid this bug, use the same LLVM"
+ewarn "version from the driver to this package in the dependency chain"
+ewarn "including all dependencies of this package."
+ewarn
 	fi
 }
 
@@ -426,6 +468,7 @@ ebuild/upstream developers only."
 		-DWITH_CXX_GUARDEDALLOC=$(usex debug)
 		-DWITH_CXX11_ABI=ON
 		-DWITH_DOC_MANPAGE=$(usex man)
+		-DWITH_IK_SOLVER=ON
 		-DWITH_GMP=$(usex gmp)
 		-DWITH_IMAGE_DDS=$(usex dds)
 		-DWITH_IMAGE_OPENEXR=$(usex openexr)
@@ -448,6 +491,7 @@ ebuild/upstream developers only."
 		-DWITH_OPENVDB_BLOSC=$(usex openvdb)
 		-DWITH_POTRACE=$(usex potrace)
 		-DWITH_PUGIXML=$(usex openimageio ON $(usex osl ON OFF))
+		-DWITH_PULSEAUDIO=$(usex pulseaudio)
 		-DWITH_PYTHON_INSTALL=OFF
 		-DWITH_PYTHON_INSTALL_NUMPY=OFF
 		-DWITH_USD=$(usex usd)
@@ -456,7 +500,7 @@ ebuild/upstream developers only."
 	)
 
 	if [[ "${EBLENDER}" == "build_creator" ]] ; then
-		if use jack || use openal ; then
+		if use jack || use openal || use pulseaudio ; then
 			mycmakeargs+=(
 				-DWITH_AUDASPACE=ON
 			)
