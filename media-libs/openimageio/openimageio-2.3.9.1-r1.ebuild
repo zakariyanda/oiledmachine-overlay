@@ -103,7 +103,7 @@ RDEPEND+="
 	)
 	truetype? ( media-libs/freetype:2= )"
 DEPEND+=" ${RDEPEND}"
-LLVM_SLOTS=(12 11 10)
+LLVM_SLOTS=(13 12 11 10)
 gen_bdepend_clang() {
 	local o=""
 	local s
