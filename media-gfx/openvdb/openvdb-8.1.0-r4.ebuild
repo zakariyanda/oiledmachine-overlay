@@ -13,13 +13,18 @@ HOMEPAGE="https://www.openvdb.org"
 LICENSE="MPL-2.0"
 KEYWORDS="~amd64 ~arm ~arm64 ~ppc64 ~x86"
 SLOT="0"
-IUSE+=" -abi6-compat -abi7-compat +abi8-compat +blosc cpu_flags_x86_avx
-cpu_flags_x86_sse4_2 doc egl -imath-half +jemalloc -log4cplus -numpy
--python +static-libs tbb test -vdb_lod +vdb_print -vdb_render -vdb_view"
+OPENVDB_ABIS=( 6 7 8 )
+OPENVDB_ABIS_=( ${OPENVDB_ABIS[@]/#/abi} )
+OPENVDB_ABIS_=( ${OPENVDB_ABIS_[@]/%/-compat} )
+X86_CPU_FLAGS=( avx sse4_2 )
+IUSE+=" ${X86_CPU_FLAGS[@]/#/cpu_flags_x86_}"
+IUSE+=" ${OPENVDB_ABIS_[@]} +abi$(ver_cut 1 ${PV})-compat"
+IUSE+=" +blosc doc egl -imath-half +jemalloc -log4cplus -numpy -python
++static-libs tbb test -vdb_lod +vdb_print -vdb_render -vdb_view"
 VDB_UTILS="vdb_lod vdb_print vdb_render vdb_view"
 # For abi versions, see https://github.com/AcademySoftwareFoundation/openvdb/blob/v8.1.0/CMakeLists.txt#L205
 REQUIRED_USE+="
-	^^ ( abi6-compat abi7-compat abi8-compat )
+	^^ ( ${OPENVDB_ABIS_[@]} )
 	jemalloc? ( || ( test ${VDB_UTILS} ) )
 	numpy? ( python )
 	python? ( ${PYTHON_REQUIRED_USE} )
@@ -124,15 +129,11 @@ src_configure() {
 	local myprefix="${EPREFIX}/usr/"
 
 	local version
-	if use abi6-compat; then
-		version=6
-	elif use abi7-compat; then
-		version=7
-	elif use abi8-compat; then
-		version=8
-	else
-		die "Openvdb abi version is not compatible"
-	fi
+	for s in ${OPENVDB_ABIS[@]} ; do
+		if use "abi${s}-compat" ; then
+			version=${s}
+		fi
+	done
 
 	local mycmakeargs=(
 		-DCHOST="${CHOST}"
