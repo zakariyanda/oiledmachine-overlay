@@ -63,6 +63,7 @@ LLVM_COMPONENTS=( clang clang-tools-extra cmake )
 LLVM_MANPAGES=build
 LLVM_TEST_COMPONENTS=(
 	llvm/lib/Testing/Support
+	llvm/lib/Transforms/Hello
 	llvm/utils/{lit,llvm-lit,unittest}
 	llvm/utils/{UpdateTestChecks,update_cc_test_checks.py}
 )
@@ -122,7 +123,7 @@ pkg_setup() {
 	fi
 
 	ewarn
-	ewarn "If you encounter the follwing during the build:"
+	ewarn "If you encounter the following during the build:"
 	ewarn
 	ewarn "FAILED: lib/Tooling/ASTNodeAPI.json"
 	ewarn
