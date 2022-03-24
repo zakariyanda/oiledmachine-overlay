@@ -247,8 +247,8 @@ fi
 K_BRANCH_ID="${KV_MAJOR}.${KV_MINOR}"
 
 DESCRIPTION="A customizeable kernel package containing UKSM, zen-kernel
-patchset, GraySky2's kernel_compiler_patch, MUQSS CPU Scheduler,
-Project C CPU Scheduler, genpatches, CVE fixes, TRESOR"
+patchset, GraySky2's kernel_compiler_patch, Project C CPU Scheduler, genpatches,
+CVE fixes"
 
 inherit ot-kernel
 
@@ -504,7 +504,8 @@ ot-kernel_pkg_setup_cb() {
 			:
 		else
 ewarn
-ewarn "TRESOR for ${K_MAJOR_MINOR} is in testing."
+# Need to fix linking problem
+ewarn "TRESOR for ${K_MAJOR_MINOR} is in development."
 ewarn
 ewarn "Please migrate your data outside the XTS(tresor) partition(s) into a different"
 ewarn "partition.  Keep the commit frozen, or checkout kept rewinded to commit"
