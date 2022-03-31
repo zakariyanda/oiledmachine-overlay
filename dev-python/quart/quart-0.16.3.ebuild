@@ -15,6 +15,7 @@ KEYWORDS="~amd64 ~arm ~arm64 ~mips ~mips64 ~ppc ~ppc64 ~x86"
 SLOT="0/${PV}"
 IUSE+=" doc test"
 REQUIRED_USE+=" ${PYTHON_REQUIRED_USE}"
+# Deps last updated Oct 15, 2021
 DEPEND+=" ${PYTHON_DEPS}
 	dev-python/aiofiles[${PYTHON_USEDEP}]
 	dev-python/blinker[${PYTHON_USEDEP}]
