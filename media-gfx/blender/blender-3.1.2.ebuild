@@ -9,4 +9,4 @@ inherit blender-v3.1
 # See eclass below for implementation:
 # https://github.com/orsonteodoro/oiledmachine-overlay/blob/master/eclass/blender.eclass
 # https://github.com/orsonteodoro/oiledmachine-overlay/blob/master/eclass/blender-multibuild.eclass
-# https://github.com/orsonteodoro/oiledmachine-overlay/blob/master/eclass/blender-v3.0.eclass
+# https://github.com/orsonteodoro/oiledmachine-overlay/blob/master/eclass/blender-v3.1.eclass

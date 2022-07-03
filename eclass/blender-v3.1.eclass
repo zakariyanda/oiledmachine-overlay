@@ -31,7 +31,7 @@ IUSE+=" X +abi8-compat +alembic -asan +boost +bullet +collada -cycles-hip
 +ndof +nls +nvcc -nvrtc +openal +opencl +openexr +openimagedenoise +openimageio
 +openmp +opensubdiv +openvdb +openxr -optix +osl +pdf +potrace +pulseaudio
 release +sdl +sndfile +tbb test +tiff +usd -valgrind r1"
-LLVM_MAX_UPSTREAM="12" # (inclusive)
+LLVM_MAX_UPSTREAM="13" # (inclusive)
 LLVM_SLOTS=(13 12 11)
 gen_llvm_iuse()
 {
@@ -45,7 +45,7 @@ gen_llvm_iuse()
 IUSE+=" "$(gen_llvm_iuse) # same as Mesa and LLVM latest stable keyword \
 # For max and min package versions see link below. \
 # https://github.com/blender/blender/blob/v3.1.1/build_files/build_environment/install_deps.sh#L488
-FFMPEG_IUSE+=" jpeg2k +mp3 opus +theora vorbis vpx webm x264 xvid"
+FFMPEG_IUSE+=" +jpeg2k +mp3 +opus +theora +vorbis +vpx webm +x264 +xvid"
 IUSE+=" ${FFMPEG_IUSE}"
 
 CLANG_MIN="8.0"
@@ -146,19 +146,13 @@ REQUIRED_USE+="
 # Track OPENVDB_LIBRARY_MAJOR_VERSION_NUMBER for changes.
 # Track build_files/build_environment/dependencies.dot for ffmpeg dependencies
 #
-# Mentioned in versions.cmake but missing in (R)DEPENDS freeglut, alembic,
-# glfw, clew, cuew, webp, xml2, tinyxml, yaml, lcms, flexbison,
-# bzip2 libffi, lzma, openssl, sqlite, usd, mesa, nasm, ispc,
+# Mentioned in versions.cmake but missing in (R)DEPENDS freeglut,
+# glfw, clew, cuew, xml2, tinyxml, yaml, flexbison,
+# bzip2, libffi, lzma, openssl, sqlite, nasm, ispc for oidn,
 # faad (added in 0.6 ffmpeg but removed in 0.7+)
 #
-# Already processed as ffmpeg dependency: lame, ogg, vorbis, theora,
-# vpx, opus, x264, vidcore
-#
-# The actual llvm version requested by Blender upstream
-#	llvm? ( >=sys-devel/llvm-9.0.1:=
-#		 <sys-devel/llvm-10 )
-# It should match mesa's linked llvm version to avoid multiple version problem.
-# if using system's mesa.
+# The LLVM linked to Blender should match mesa's linked llvm version to avoid
+# multiple version problem if using system's mesa.
 
 gen_llvm_depends()
 {
@@ -192,13 +186,13 @@ gen_openvdb_depends() {
 		if (( ${s} == 8 )) ; then
 			o+="
 				abi${s}-compat? (
-					>=media-gfx/openvdb-8.0.1[${PYTHON_SINGLE_USEDEP},abi${s}-compat]
+					>=media-gfx/openvdb-8.0.1[${PYTHON_SINGLE_USEDEP},abi${s}-compat,blosc]
 				)
 			"
 		else
 			o+="
 				abi${s}-compat? (
-					>=media-gfx/openvdb-${s}[${PYTHON_SINGLE_USEDEP},abi${s}-compat]
+					>=media-gfx/openvdb-${s}[${PYTHON_SINGLE_USEDEP},abi${s}-compat,blosc]
 				)
 			"
 		fi
@@ -233,9 +227,34 @@ gen_openexr_pairs() {
 
 ONETBB_SLOT="0"
 LEGACY_TBB_SLOT="2"
+
+BOOST_V="1.73"
+LIBOGG_V="1.3.4"
+LIBSNDFILE_V="1.0.28"
 OSL_V="1.11.14.1"
-PUGIXML_DEPEND=">=dev-libs/pugixml-1.10"
-RDEPEND+="  ${PYTHON_DEPS}
+PUGIXML_V="1.10"
+THEORA_V="1.1.1"
+# the ffplay contradicts in
+# build_files/build_environment/cmake/ffmpeg.cmake : --enable-ffplay
+# build_files/build_environment/install_deps.sh : --disable-ffplay
+CODECS="
+	mp3? ( >=media-sound/lame-3.100 )
+	opus? ( >=media-libs/opus-1.3.1 )
+	theora? (
+		>=media-libs/libogg-${LIBOGG_V}
+		>=media-libs/libtheora-${THEORA_V}
+		vorbis? ( >=media-libs/libtheora-${THEORA_V}[encode] )
+	)
+	vorbis? (
+		>=media-libs/libogg-${LIBOGG_V}
+		>=media-libs/libvorbis-1.3.6
+	)
+	vpx? ( >=media-libs/libvpx-1.8.2 )
+	xvid? ( >=media-libs/xvid-1.3.7 )
+"
+RDEPEND+="
+	${CODECS}
+	${PYTHON_DEPS}
 	>=dev-lang/python-3.10.2
 	>=dev-libs/wayland-protocols-1.21
 	dev-libs/lzo:2
@@ -277,8 +296,8 @@ RDEPEND+="  ${PYTHON_DEPS}
 	media-libs/libglvnd
 	alembic? ( >=media-gfx/alembic-1.7.16[boost(+),hdf(+)] )
 	boost? (
-		!usd? ( >=dev-libs/boost-1.73:=[nls?,threads(+)] )
-		usd? ( >=dev-libs/boost-1.73:=[nls?,threads(+),python] )
+		>=dev-libs/boost-${BOOST_V}:=[nls?,threads(+)]
+		usd? ( >=dev-libs/boost-${BOOST_V}:=[nls?,threads(+),python] )
 	)
 	collada? (
 		dev-libs/libpcre:=[static-libs]
@@ -293,7 +312,7 @@ RDEPEND+="  ${PYTHON_DEPS}
 		>=dev-util/nvidia-cuda-toolkit-10.1:=
 	)
 	cycles? (
-		osl? ( ${PUGIXML_DEPEND} )
+		osl? ( >=dev-libs/pugixml-${PUGIXML_V} )
 	)
 	cycles-hip? (
 		|| (
@@ -304,7 +323,8 @@ RDEPEND+="  ${PYTHON_DEPS}
 	embree? ( >=media-libs/embree-3.10.0:=\
 [cpu_flags_x86_sse4_2?,cpu_flags_x86_avx?,cpu_flags_x86_avx2?,raymask,static-libs] )
 	ffmpeg? ( >=media-video/ffmpeg-4.4:=\
-[encode,jpeg2k?,mp3?,opus?,theora?,vorbis?,vpx?,x264,xvid?,zlib] )
+[encode,jpeg2k?,mp3?,opus?,sdl,theora?,vorbis?,vpx?,x264,xvid?,zlib]
+	)
 	fftw? ( >=sci-libs/fftw-3.3.8:3.0= )
 	flac? ( >=media-libs/flac-1.3.3 )
 	gmp? ( >=dev-libs/gmp-6.2.1 )
@@ -329,16 +349,16 @@ RDEPEND+="  ${PYTHON_DEPS}
 	)
 	openimageio? (
 		$(gen_oiio_depends)
-		${PUGIXML_DEPEND}
+		>=dev-libs/pugixml-${PUGIXML_V}
 	)
 	openexr? (
 		|| ( $(gen_openexr_pairs) )
 		!>=media-libs/openexr-3
 	)
-	opensubdiv? ( >=media-libs/opensubdiv-3.4.3:=[cuda=,opencl=] )
+	opensubdiv? ( >=media-libs/opensubdiv-3.4.3:=[cuda=,opencl=,tbb?] )
 	openvdb? (
 		$(gen_openvdb_depends)
-		>=dev-libs/c-blosc-1.5.0
+		>=dev-libs/c-blosc-1.5.0[zlib]
 		nanovdb? ( >=media-gfx/nanovdb-29.3.0_pre20201218:0= )
 	)
 	openxr? ( >=media-libs/openxr-1.0.17 )
@@ -348,7 +368,10 @@ RDEPEND+="  ${PYTHON_DEPS}
 	potrace? ( >=media-gfx/potrace-1.16 )
 	pulseaudio? ( media-sound/pulseaudio )
 	sdl? ( >=media-libs/libsdl2-2.0.12[sound] )
-	sndfile? ( >=media-libs/libsndfile-1.0.28 )
+	sndfile? (
+		>=media-libs/libsndfile-${LIBSNDFILE_V}
+		flac? ( >=media-libs/libsndfile-${LIBSNDFILE_V}[-minimal] )
+	)
 	tbb? (
 		>=dev-cpp/tbb-2021:${ONETBB_SLOT}
 		usd? (
@@ -363,7 +386,9 @@ RDEPEND+="  ${PYTHON_DEPS}
 		x11-libs/libX11
 		x11-libs/libXi
 		x11-libs/libXxf86vm
-	)"
+	)
+	x264? ( >=media-libs/x264-0.0.20200409 )
+"
 DEPEND+=" ${RDEPEND}
 	>=dev-cpp/eigen-3.3.7:3=
 "
