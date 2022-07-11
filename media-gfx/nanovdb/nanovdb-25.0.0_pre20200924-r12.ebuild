@@ -5,7 +5,7 @@ EAPI=7
 
 inherit cmake eutils flag-o-matic
 
-DESCRIPTION="A lightweight GPU friendly version of VDB initially targeting \
+DESCRIPTION="A lightweight GPU friendly version of VDB initially targeting
 rendering applications."
 HOMEPAGE=\
 "https://github.com/AcademySoftwareFoundation/openvdb/tree/feature/nanovdb/nanovdb"
@@ -28,13 +28,15 @@ REQUIRED_USE+="
 	openexr? ( openvdb )
 	openvdb? ( tbb zlib )
 	test? ( openvdb tbb )
-	test-renderer? ( test )"
+	test-renderer? ( test )
+"
 # For dependencies, see
 # https://github.com/AcademySoftwareFoundation/openvdb/blob/e62f7a0bf1e27397223c61ddeaaf57edf111b77f/doc/dependencies.txt
 # openvdb should be 7.1.1 but downgraded to minor.  No 7.1.1 release either.
 ONETBB_SLOT="0"
 LEGACY_TBB_SLOT="2"
-DEPEND_GTEST=" >=dev-cpp/gtest-1.10"
+GTEST_V="1.10.0"
+DEPEND_GTEST=" >=dev-cpp/gtest-${GTEST_V}"
 # media-gfx/openvdb-7.1[abi7-compat] # Placed here because the constraint has be relaxed.
 
 OPENEXR_V2="2.5.7 2.5.8"
@@ -65,7 +67,7 @@ DEPEND+="
 	)
 	openvdb? (
 		|| ( $(gen_openexr_pairs) )
-		>=dev-libs/boost-1.61
+		>=dev-libs/boost-1.68
 		>=media-gfx/openvdb-7.1
 	)
 	optix? (
@@ -93,7 +95,8 @@ DEPEND+="
 			)
 		)
 	)
-	zlib? ( >=sys-libs/zlib-1.2.7 )"
+	zlib? ( >=sys-libs/zlib-1.2.7 )
+"
 RDEPEND+=" ${DEPEND}"
 BDEPEND+="
 	|| (
@@ -108,28 +111,30 @@ BDEPEND+="
 		test-renderer? (
 			media-gfx/imagemagick[png]
 		)
-	)"
+	)
+"
 GH_ORG_URI="https://github.com/AcademySoftwareFoundation"
 EGIT_COMMIT="e62f7a0bf1e27397223c61ddeaaf57edf111b77f"
-EGIT_COMMIT_IMGUI="124c2608f1bf708b3abf039c93d16d704f76a815" # 20201012
 EGIT_COMMIT_NFD="67345b80ebb429ecc2aeda94c478b3bcc5f7888e" # 20190930
 GLFW_V="3.3"
-GTEST_V="1.10.0"
+IMGUI_V="1.78"
+
 GLFW_DFN="glfw-${GLFW_V}.tar.gz"
+GTEST_DFN="gtest-${GTEST_V}.tar.gz"
+IMGUI_DFN="imgui-${IMGUI_V}.tar.gz"
 NFD_DFN="nativefiledialog-${EGIT_COMMIT_NFD:0:7}.tar.gz"
-IMGUI_DFN="imgui-${EGIT_COMMIT_IMGUI:0:7}.tar.gz"
-GTEST_DFN="release-${GTEST_V}.tar.gz"
 SRC_URI="
 ${GH_ORG_URI}/openvdb/archive/${EGIT_COMMIT}.tar.gz
 	-> ${PN}-${PV}-${EGIT_COMMIT:0:7}.tar.gz
 https://github.com/glfw/glfw/archive/refs/tags/${GLFW_V}.tar.gz
 	-> ${GLFW_DFN}
-https://github.com/ocornut/imgui/archive/${EGIT_COMMIT_IMGUI}.tar.gz
+https://github.com/ocornut/imgui/archive/refs/tags/v${IMGUI_V}.tar.gz
 	-> ${IMGUI_DFN}
 https://github.com/mlabbe/nativefiledialog/archive/${EGIT_COMMIT_NFD}.tar.gz
 	-> ${NFD_DFN}
 https://github.com/google/googletest/archive/refs/tags/release-${GTEST_V}.tar.gz
-	-> ${GTEST_DFN}"
+	-> ${GTEST_DFN}
+"
 S="${WORKDIR}/openvdb-${EGIT_COMMIT}/${PN}"
 S_IMGUI="${WORKDIR}/imgui-${EGIT_COMMIT_IMGUI}"
 S_GLFW="${WORKDIR}/glfw-${GLFW_V}"
@@ -272,12 +277,14 @@ src_configure()
 		)
 	fi
 
-	if use tbb && has_version ">=dev-cpp/tbb-2021:${ONETBB_SLOT}" ; then
+	if ! use tbb ; then
+		:;
+	elif has_version ">=dev-cpp/tbb-2021:${ONETBB_SLOT}" ; then
 		mycmakeargs+=(
 			-DTBB_INCLUDEDIR=/usr/include
 			-DTBB_LIBRARYDIR=/usr/$(get_libdir)
 		)
-	elif use tbb && has_version "<dev-cpp/tbb-2021:${LEGACY_TBB_SLOT}" ; then
+	elif has_version "<dev-cpp/tbb-2021:${LEGACY_TBB_SLOT}" ; then
 		mycmakeargs+=(
 			-DTBB_INCLUDEDIR=/usr/include/tbb/${LEGACY_TBB_SLOT}
 			-DTBB_LIBRARYDIR=/usr/$(get_libdir)/tbb/${LEGACY_TBB_SLOT}
@@ -372,9 +379,11 @@ src_install()
 	cd "${S}/.." || die
 	docinto licenses
 	dodoc LICENSE
-	if use tbb && has_version ">=dev-cpp/tbb-2021:${ONETBB_SLOT}" ; then
+	if ! use tbb ; then
 		:;
-	elif use tbb && has_version "<dev-cpp/tbb-2021:${LEGACY_TBB_SLOT}" ; then
+	elif has_version ">=dev-cpp/tbb-2021:${ONETBB_SLOT}" ; then
+		:;
+	elif has_version "<dev-cpp/tbb-2021:${LEGACY_TBB_SLOT}" ; then
 		for f in $(find "${ED}") ; do
 			test -L "${f}" && continue
 			if ldd "${f}" 2>/dev/null | grep -q -F -e "libtbb" ; then
