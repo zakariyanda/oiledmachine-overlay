@@ -10,7 +10,7 @@ inherit distutils-r1 xdg
 DESCRIPTION="Audio tag editor"
 HOMEPAGE="http://docs.puddletag.net/"
 LICENSE="GPL-2 GPL-3"
-KEYWORDS="~amd64 ~arm ~arm64 ~ppc ~ppc64 ~x86"
+# KEYWORDS="~amd64 ~arm ~arm64 ~ppc ~ppc64 ~x86" # Missing >=PyQT-5.15.7 in distro repo
 DOCS=( changelog NEWS THANKS TODO )
 RESTRICT="mirror"
 SLOT="0"
