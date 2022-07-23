@@ -33,12 +33,12 @@ aba553d213834071ba6722e33d2ae67e94c874b5ef4d26be3697c839a6c5f98e\
 b435adef06cecfb14e9066356d76c0266dbcfe676d74d86e2b63f8932aab80b6\
 "
 
-ABI_FINGERPRINT="eb4b9f49adbb454e86c10d9d1526ea6cdce3dd2f4b5f951f776024e0d460fbb1"
-DEPENDS_FINGERPRINT="75d6a02780083805ac667a20bb187720b9f54391f28d0ae14d4368979234eabd"
+ABI_FINGERPRINT="4742c621d202c5d84b6a87efa7a371eaadc142fdb904b976f3fcbbc2517bb0b5"
+DEPENDS_FINGERPRINT="1dabf3604c40ec089f29053f82649fa297bf24df43c6ece1ea8026390d055442"
 SLOT="0/${ABI_FINGERPRINT}"
 IUSE+=" android box2d bullet clang doc externalfuncs freetype gles gles2
-gles3 gme gnome gtk2 gtest kde macos minimal network +openal +opengl opengl1
-+opengl3 png radialgm sdl2 test wine wine32 wine64 +X"
+gles3 gme gnome gtk2 gtest kde macos network +openal +opengl opengl1
++opengl3 png sdl2 test wine wine32 wine64 +X"
 REQUIRED_USE+="
 	gles? ( sdl2 )
 	gles2? ( gles opengl )
@@ -96,7 +96,7 @@ ZLIB_PV="1.2.12"
 CDEPEND="
 	>=dev-libs/protobuf-3.21.1[${MULTILIB_USEDEP}]
 	>=sys-devel/gcc-${GCC_PV}
-	radialgm? ( >=net-libs/grpc-1.47.0[${MULTILIB_USEDEP}] )
+	>=net-libs/grpc-1.47.0[${MULTILIB_USEDEP}]
 "
 DEPEND+="
 	${CDEPEND}
@@ -109,6 +109,7 @@ DEPEND+="
 	>=dev-libs/pugixml-1.12.1[${MULTILIB_USEDEP}]
 	>=dev-libs/rapidjson-1.1.0
 	>=media-libs/harfbuzz-4.4.1[${MULTILIB_USEDEP}]
+	>=net-dns/c-ares-1.18.1[${MULTILIB_USEDEP}]
 	>=sys-libs/zlib-${ZLIB_PV}[${MULTILIB_USEDEP}]
 	virtual/jpeg[${MULTILIB_USEDEP}]
 	virtual/libc
@@ -157,7 +158,6 @@ DEPEND+="
 		>=media-libs/libpng-${LIBPNG_PV}[${MULTILIB_USEDEP}]
 		>=sys-libs/zlib-${ZLIB_PV}[${MULTILIB_USEDEP}]
 	)
-	radialgm? ( >=net-dns/c-ares-1.18.1[${MULTILIB_USEDEP}] )
 	sdl2? (
 		>=media-libs/libsdl2-${LIBSDL2_PV}[${MULTILIB_USEDEP},gles2?]
 		>=media-libs/sdl2-mixer-${SDL2_MIXER_PV}[${MULTILIB_USEDEP}]
@@ -770,7 +770,7 @@ _calculate_abi_fingerprint() {
 	H+=( $(sha256sum "${S}/CommandLine/emake/OptionsParser.cpp" | cut -f 1 -d " ") )
 
 	# Sometimes the minor versions of dependencies bump the project minor version.
-	H+=( ${DEPENDS_FINGERPRINT} )
+	#H+=( ${DEPENDS_FINGERPRINT} )
 
 	# No SOVER, no semver
 	local abi_fingerprint=$(echo "${H[@]}" \
@@ -830,7 +830,6 @@ src_configure() {
 
 src_compile() {
 	cd "${BUILD_DIR}" || die
-	use radialgm && export CLI_ENABLE_SERVER=TRUE
 	local targets=(
 		"ENIGMA"
 		"emake"
@@ -842,16 +841,15 @@ src_compile() {
 	use test && targets+=( "emake-tests" "test-runner" )
 	targets+=( ".FORCE" )
 	emake ${targets[@]}
-	use radialgm && unset CLI_ENABLE_SERVER
 }
 
 src_install() {
 	cd "${BUILD_DIR}" || die
 	insinto "/usr/$(get_libdir)/enigma"
 	exeinto "/usr/$(get_libdir)/enigma"
-	if use radialgm ; then
-		doexe emake
-	fi
+	doexe emake
+	echo "${ABI_FINGERPRINT}" > "${T}/abi_fingerprint"
+	doins "${T}/abi_fingerprint"
 	BINS=(
 		"libcompileEGMf.so"
 		"libEGM.so"
@@ -873,10 +871,8 @@ src_install() {
 		"settings.ey"
 	)
 	doins -r "${REGULARS[@]}"
-	if use radialgm ; then
-		insinto "/usr/$(get_libdir)/${PN}/CommandLine"
-		doins -r "CommandLine/libEGM"
-	fi
+	insinto "/usr/$(get_libdir)/${PN}/CommandLine"
+	doins -r "CommandLine/libEGM"
 	exeinto "/usr/bin"
 	local x
 	for x in "${PN}" "${PN}-cli" ; do
