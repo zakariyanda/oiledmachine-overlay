@@ -18,7 +18,7 @@ LICENSE="
 "
 # The extra licenses are due to the prebuilt libraries in extlibs
 # See https://github.com/SFML/SFML/blob/2.6.x/license.md#external-libraries-used-by-sfml
-# Missing copyright notices for BSD
+# See headers for copyright notices for BSD.
 
 #KEYWORDS="~arm ~arm64 ~amd64 ~x86" # Live ebuilds don't get KEYWORDed
 SLOT="0/$(ver_cut 1-2 ${PV})"
@@ -130,7 +130,7 @@ S="${WORKDIR}/${P}"
 EXPECTED_DEPENDS="\
 2783f960b3948a52d57574bdeb375374d42901de394cee43806c2c4d0e9fb7d4\
 89f812b643c56244ad3ac85258f0f115f69dcdeebaa3a7818fff7ada58a6aa0f"
-RESTRICT="fetch" # Missing BSD copyright notices
+RESTRICT="" # See headers for copyright notices
 PATCHES=(
 	"${FILESDIR}/libsfml-2.6x_p9999-drm-null.patch"
 )
@@ -211,7 +211,7 @@ src_configure() {
 	if use elibc_bionic || ( use elibc_Darwin && use ios ) ; then
 		mycmakeargs+=( -DSFML_OPENGL_ES=TRUE )
 	else
-		mycmakeargs+=( -DSFML_OPENGL_ES=FLASE )
+		mycmakeargs+=( -DSFML_OPENGL_ES=FALSE )
 	fi
 	if use drm ; then
 		mycmakeargs+=( -DSFML_USE_DRM=TRUE )
