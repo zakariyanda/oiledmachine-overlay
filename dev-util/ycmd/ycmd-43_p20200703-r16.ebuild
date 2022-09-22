@@ -348,9 +348,9 @@ REQUIRED_USE+="
 # https://github.com/ycm-core/ycmd/blob/ef48cfe1b63bcc07b88e537fb5b6d17b513e319c/cpp/BoostParts/boost/version.hpp
 # The hash is based on ${EGIT_COMMIT}.
 
-# gopls is 0.6.4
+# gopls is 0.4.2
 # See build.py for dependency versions.
-# See https://github.com/golang/tools/releases?after=gopls%2Fv0.6.5
+# See https://github.com/golang/tools/releases?after=gopls%2Fv0.4.2
 
 # For the rust version see src/bootstrap/channel.rs in https://github.com/rust-lang
 # and build.py in archive for nightly date.  Use committer-date:YYYY-MM-DD to search
@@ -358,6 +358,10 @@ REQUIRED_USE+="
 # For omnisharp-roslyn min requirements, see
 # .netcore version https://github.com/OmniSharp/omnisharp-roslyn/blob/v1.35.3/.pipelines/init.yml
 # .netfx version https://github.com/OmniSharp/omnisharp-roslyn/blob/v1.35.3/azure-pipelines.yml
+
+# Last update for
+# https://github.com/ycm-core/ycmd/blob/ef48cfe1b63bcc07b88e537fb5b6d17b513e319c/build.py
+# Jul 2, 2020
 
 EGIT_COMMIT="ef48cfe1b63bcc07b88e537fb5b6d17b513e319c" # Last commit before the CORE_VERSION is 44.
 #EGIT_REPO_URI="https://github.com/ycm-core/ycmd.git"
@@ -1525,14 +1529,19 @@ src_test() {
 _shrink_install() {
 	local arg_docs=( -false )
 	if use doc ; then
-		arg_docs=( -ipath "*/*doc*/*" )
+		arg_docs=(
+			-ipath "*/*doc*/*"
+		)
 	fi
 	local arg_developer=( -false )
 	if use developer ; then
-		arg_developer=( -iname "*CODE_OF_CONDUCT*"
-		-o -iname "*TODO*" )
+		arg_developer=(
+			   -iname "*CODE_OF_CONDUCT*"
+			-o -iname "*TODO*"
+		)
 	fi
-	local arg_legal=( -iname "*AUTHORS*"
+	local arg_legal=(
+		    -iname "*AUTHORS*"
 		-o -iname "*CHANGELOG*"
 		-o -iname "*CONTRIBUT*"
 		-o -iname "*COPYING*"
@@ -1541,13 +1550,15 @@ _shrink_install() {
 		-o -iname "*licen*"
 		-o -iname "*NOTICE*"
 		-o -iname "*PATENTS*"
-		-o -iname "*README*" )
+		-o -iname "*README*"
+	)
 einfo
 einfo "Cleaning third_party"
 einfo
 	find {third_party/bottle,third_party/jedi_deps,\
 third_party/requests_deps,third_party/waitress,ycmd} \
-		! \( -name "*.py" \
+		! \( \
+			   -name "*.py" \
 			-o -name "*.pyc" \
 			-o -name "*.pyi" \
 			-o -name "*.so" \
@@ -1556,7 +1567,8 @@ third_party/requests_deps,third_party/waitress,ycmd} \
 			-o -path "*/*.egg-info/*" \
 			-o ${arg_docs[@]} \
 			-o ${arg_developer[@]} \
-			-o ${arg_legal[@]} \) \
+			-o ${arg_legal[@]} \
+		\) \
 		-exec rm -f "{}" + 2>/dev/null
 	rm -rf third_party/jedi_deps/jedi/scripts || die
 	rm -rf third_party/bottle/plugins || die
@@ -1565,7 +1577,8 @@ einfo
 einfo "Cleaning omnisharp-roslyn"
 einfo
 		find third_party/omnisharp-roslyn \
-			! \(	-name "*.dll" \
+			! \( \
+				   -name "*.dll" \
 				-o -name "*.so" \
 				-o -name "*.config" \
 				-o -name "*.pdb" \
@@ -1575,7 +1588,8 @@ einfo
 				-o -name "machine.config" \
 				-o ${arg_docs[@]} \
 				-o ${arg_developer[@]} \
-				-o ${arg_legal[@]} \) \
+				-o ${arg_legal[@]} \
+			\) \
 			-exec rm -f "{}" + 2>/dev/null
 		if ! use system-mono ; then
 			rm -rf third_party/omnisharp-roslyn/{bin,lib,etc} || die
@@ -1588,11 +1602,13 @@ einfo
 einfo "Cleaning regex"
 einfo
 		find third_party/cregex \
-			! \( -name "*.so" \
+			! \( \
+				   -name "*.so" \
 				-o -path "*/*.egg-info/*" \
 				-o -name "*.pyc" \
 				-o -name "*.py" \
-				-o ${arg_legal[@]} \) \
+				-o ${arg_legal[@]} \
+			\) \
 			-exec rm -f "{}" + 2>/dev/null
 			# Only 3 supported upstream
 			rm -rf third_party/cregex/regex_2 || die
@@ -1619,15 +1635,20 @@ einfo
 einfo
 einfo "Cleaning out go folders"
 einfo
-		find third_party/go ! \( -executable \
-			-o ${arg_legal[@]} \) \
+		find third_party/go \
+			! \( \
+				-executable \
+				-o ${arg_legal[@]} \
+			\) \
 			-exec rm "{}" +
 	fi
 
 einfo
 einfo "Cleaning out VCS, CI, testing"
 einfo
-	find . \( -name ".git*" \
+	find . \
+		\( \
+			   -name ".git*" \
 			-o -name "azure" \
 			-o -name "azure-pipelines.yml" \
 			-o -name "_travis" \
@@ -1641,7 +1662,10 @@ einfo
 einfo
 einfo "Cleaning out installer files"
 einfo
-	find . \( -name "setup.py" \) \
+	find . \
+		\( \
+			-name "setup.py" \
+		\) \
 		-exec rm -rf "{}" +
 
 einfo
@@ -1698,8 +1722,11 @@ einfo
 einfo
 einfo "Cleaning out test files"
 einfo
-	find . \( -name "conftest.py" \
-			-o -name "test.py" \) \
+	find . \
+		\( \
+			   -name "conftest.py" \
+			-o -name "test.py" \
+		\) \
 		-delete
 	if use javascript && ! use system-tern ; then
 		rm -rf "third_party/tern_runtime/node_modules/tern/bin/test" \
