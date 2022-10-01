@@ -23,7 +23,7 @@ HOMEPAGE="https://llvm.org/"
 
 LICENSE="Apache-2.0-with-LLVM-exceptions UoI-NCSA BSD public-domain rc"
 SLOT="$(ver_cut 1)"
-KEYWORDS="amd64 arm arm64 ~ppc ~ppc64 ~riscv ~sparc ~x86 ~amd64-linux ~ppc-macos ~x64-macos"
+KEYWORDS="amd64 arm arm64 ~ppc ppc64 ~riscv ~sparc x86 ~amd64-linux ~ppc-macos ~x64-macos"
 IUSE="+binutils-plugin debug doc exegesis libedit +libffi ncurses test xar xml z3"
 IUSE+=" +bootstrap -dump r3"
 RESTRICT="!test? ( test )"
@@ -75,7 +75,7 @@ PATCHES=(
 )
 
 LLVM_COMPONENTS=( llvm )
-LLVM_MANPAGES=pregenerated
+LLVM_MANPAGES=1
 LLVM_PATCHSET=${PV/_/-}
 LLVM_USE_TARGETS=provide
 llvm.org_set_globals
@@ -143,8 +143,8 @@ ewarn
 python_check_deps() {
 	use doc || return 0
 
-	has_version -b "dev-python/recommonmark[${PYTHON_USEDEP}]" &&
-	has_version -b "dev-python/sphinx[${PYTHON_USEDEP}]"
+	python_has_version "dev-python/recommonmark[${PYTHON_USEDEP}]" &&
+	python_has_version "dev-python/sphinx[${PYTHON_USEDEP}]"
 }
 
 check_live_ebuild() {
@@ -213,7 +213,7 @@ check_distribution_components() {
 
 				all_targets+=( "${l}" )
 			fi
-		done < <(ninja -t targets all)
+		done < <(${NINJA} -t targets all)
 
 		while read -r l; do
 			my_targets+=( "${l}" )
@@ -406,15 +406,6 @@ get_distribution_components() {
 	fi
 
 	printf "%s${sep}" "${out[@]}"
-}
-
-bool_trans() {
-	local arg="${1}"
-	if [[ "${arg}" == "1" ]] ; then
-		echo "true"
-	else
-		echo "false"
-	fi
 }
 
 src_configure() { :; }
