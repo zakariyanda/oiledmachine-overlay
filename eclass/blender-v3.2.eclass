@@ -640,7 +640,8 @@ eerror
 
 _blender_pkg_setup() {
 ewarn
-ewarn "This ebuild series is a WIP (WIP) and undergoing development."
+ewarn "This ebuild series is a Work In Progress (WIP) and undergoing"
+ewarn "development."
 ewarn
 	# TODO: ldd oiio for webp and warn user if missing
 	# Needs OpenCL 1.2 (GCN 2)
