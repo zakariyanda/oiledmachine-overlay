@@ -43,11 +43,11 @@ video_cards_radeonsi
 # vlc is enabled by default upstream
 IUSE+="
 ${IUSE_VAAPI}
-+alsa aja amf +browser +browser-panels browser-qt-loop -decklink -fdk ftl
-imagemagick +ipv6 jack +lua +new-mpegts-output nvafx nvenc nvvfx oss +pipewire
-+pulseaudio +python +rtmps +speexdsp -test +freetype +hevc mac-syphon qsv11
-+rnnoise -service-updates -sndio +speexdsp +v4l2 vaapi vlc +virtualcam +vst
-+wayland win-dshow +websocket +whatsnew
++alsa aja amf +browser +browser-panels browser-qt-loop -decklink -fdk +freetype
+ftl +ipv6 jack +lua +new-mpegts-output nvafx nvenc nvvfx oss +pipewire
++pulseaudio +python +rtmps +speexdsp -test +hevc mac-syphon qsv11 +rnnoise
+-service-updates -sndio +speexdsp +v4l2 vaapi vlc +virtualcam +vst +wayland
+win-dshow +websocket +whatsnew
 
 kernel_FreeBSD
 kernel_OpenBSD
@@ -79,15 +79,46 @@ REQUIRED_USE+="
 	)
 	!kernel_Darwin? (
 		!mac-syphon
+		!kernel_linux? (
+			!kernel_FreeBSD? (
+				!jack
+			)
+		)
 	)
 	!kernel_linux? (
+		!kernel_FreeBSD? (
+			!kernel_OpenBSD? (
+				!sndio
+				!wayland
+			)
+			!alsa
+			!pulseaudio
+			!v4l2
+		)
 		!vaapi
+	)
+	!kernel_FreeBSD? (
+		!oss
+	)
+	kernel_FreeBSD? (
+		!vst
+	)
+	kernel_OpenBSD? (
+		!vst
 	)
 	!kernel_Winnt? (
 		!nvafx
 		!nvvfx
 		!qsv11
 		!win-dshow
+		!kernel_Darwin? (
+			!kernel_linux? (
+				!decklink
+				!kernel_FreeBSD? (
+					!vlc
+				)
+			)
+		)
 	)
 "
 
@@ -332,7 +363,10 @@ DEPEND_PLUGINS_QSV11="
 "
 
 DEPEND_PLUGINS_VST="
-	vst? ( >=dev-qt/qtwidgets-${QT_PV}:5= )
+	vst? (
+		${DEPEND_LIBOBS}
+		>=dev-qt/qtwidgets-${QT_PV}:5=
+	)
 "
 
 DEPEND_PLUGINS_WEBSOCKET="
@@ -412,7 +446,6 @@ DEPEND_LIBOBS="
 	${DEPEND_ZLIB}
 	>=sys-apps/dbus-1.12.2
 	pulseaudio? ( >=media-sound/pulseaudio-11.1 )
-	imagemagick? ( >=media-gfx/imagemagick-6.9.7.4:= )
 "
 
 # See UI/CMakeLists.txt
@@ -708,10 +741,6 @@ einfo
 einfo "CC=${CC}"
 einfo "CXX=${CXX}"
 einfo
-#	if use browser ; then
-#		strip-flags
-#		filter-flags -march=* -O*
-#	fi
 
 	local libdir=$(get_libdir)
 	local mycmakeargs=(
@@ -724,13 +753,15 @@ einfo
 		-DENABLE_DECKLINK=$(usex decklink)
 		-DENABLE_FREETYPE=$(usex freetype)
 		-DENABLE_HEVC=$(usex hevc)
+		-DENABLE_IPV6=$(usex ipv6)
 		-DENABLE_JACK=$(usex jack)
 		-DENABLE_LIBFDK=$(usex fdk)
 		-DENABLE_NEW_MPEGTS_OUTPUT=$(usex new-mpegts-output)
-		-DENABLE_OSS=$(usex kernel_FreeBSD ON $(usex oss ON OFF))
+		-DENABLE_OSS=$(usex oss)
 		-DENABLE_PIPEWIRE=$(usex pipewire)
 		-DENABLE_PLUGINS=ON
 		-DENABLE_PULSEAUDIO=$(usex pulseaudio)
+		-DENABLE_RNNOISE=$(usex rnnoise)
 		-DENABLE_RTMPS=$(usex rtmps)
 		-DENABLE_SNDIO=$(usex sndio)
 		-DENABLE_SERVICE_UPDATES=$(usex service-updates)
@@ -742,7 +773,6 @@ einfo
 		-DENABLE_WAYLAND=$(usex wayland)
 		-DENABLE_WEBSOCKET=$(usex websocket)
 		-DENABLE_WHATSNEW=$(usex whatsnew)
-		-DLIBOBS_PREFER_IMAGEMAGICK=$(usex imagemagick)
 		-DOBS_MULTIARCH_SUFFIX=${libdir#lib}
 		-DUNIX_STRUCTURE=1
 	)
@@ -815,6 +845,13 @@ src_install() {
 	# install them here
 	insinto /usr/include/obs/UI/obs-frontend-api
 	doins UI/obs-frontend-api/obs-frontend-api.h
+
+	if use browser ; then
+		exeinto "/usr/lib64/obs-plugins"
+		local cef_suffix=""
+		has_version 'net-libs/cef-bin' && cef_suffix="-bin"
+		doexe "${EROOT}/opt/cef${cef_suffix}/libcef_dll_wrapper/libcef_dll_wrapper.so"
+	fi
 }
 
 pkg_postinst() {
@@ -936,6 +973,16 @@ ewarn
 ewarn "for information of securely wiping with the shred command or minimizing"
 ewarn "recovery of possibly sensitive data."
 ewarn
+
+einfo
+einfo "The ~/.config/obs-studio/plugin_config/rtmp-services folder may need to"
+einfo "be removed in order for services to be listed."
+einfo
+
+einfo
+einfo "The ~/.config/obs-studio folder may need to be completely removed in"
+einfo "order to unbreak access to the Settings menu."
+einfo
 }
 
 pkg_postrm() {
