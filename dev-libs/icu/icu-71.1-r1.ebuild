@@ -6,16 +6,13 @@ EAPI=8
 # Please bump with dev-libs/icu-layoutex
 
 PYTHON_COMPAT=( python3_{8..11} )
-VERIFY_SIG_OPENPGP_KEY_PATH="${BROOT}"/usr/share/openpgp-keys/icu.asc
-inherit autotools flag-o-matic multilib-minimal python-any-r1 toolchain-funcs verify-sig
-inherit llvm
+VERIFY_SIG_OPENPGP_KEY_PATH="${BROOT}/usr/share/openpgp-keys/icu.asc"
+inherit \
+autotools flag-o-matic llvm multilib-minimal python-any-r1 toolchain-funcs \
+verify-sig
 
 DESCRIPTION="International Components for Unicode"
 HOMEPAGE="https://icu.unicode.org/"
-SRC_URI="https://github.com/unicode-org/icu/releases/download/release-${PV//./-}/icu4c-${PV//./_}-src.tgz"
-SRC_URI+=" verify-sig? ( https://github.com/unicode-org/icu/releases/download/release-${PV//./-}/icu4c-${PV//./_}-src.tgz.asc )"
-S="${WORKDIR}/${PN}/source"
-
 LICENSE="
 	icu-71.1
 	BSD
@@ -27,24 +24,35 @@ LICENSE="
 # GPL-2+ - icu/source/aclocal.m4
 # GPL-3+ - icu/source/config.guess
 SLOT="0/${PV}"
-KEYWORDS="~alpha ~amd64 ~arm ~arm64 ~hppa ~ia64 ~loong ~m68k ~mips ~ppc ~ppc64 ~riscv ~s390 ~sparc ~x86 ~amd64-linux ~x86-linux ~ppc-macos ~x64-macos ~sparc-solaris ~sparc64-solaris ~x64-solaris ~x86-solaris ~x86-winnt"
+KEYWORDS="
+~alpha amd64 arm arm64 hppa ~ia64 ~loong ~m68k ~mips ppc ppc64 ~riscv ~s390
+sparc x86 ~amd64-linux ~x86-linux ~ppc-macos ~x64-macos ~sparc-solaris
+~sparc64-solaris ~x64-solaris ~x86-solaris ~x86-winnt
+"
 IUSE="debug doc examples static-libs test"
 RESTRICT="!test? ( test )"
-
-BDEPEND+=" ${PYTHON_DEPS}
+BDEPEND+="
+	${PYTHON_DEPS}
 	sys-devel/autoconf-archive
 	>=dev-util/pkgconf-1.3.7[${MULTILIB_USEDEP},pkg-config(+)]
-	doc? ( app-doc/doxygen[dot] )
-	verify-sig? ( sec-keys/openpgp-keys-icu )
+	doc? (
+		app-doc/doxygen[dot]
+	)
+	verify-sig? (
+		sec-keys/openpgp-keys-icu
+	)
 "
-
+SRC_URI="
+https://github.com/unicode-org/icu/releases/download/release-${PV//./-}/icu4c-${PV//./_}-src.tgz
+verify-sig? (
+https://github.com/unicode-org/icu/releases/download/release-${PV//./-}/icu4c-${PV//./_}-src.tgz.asc
+)
+"
 S="${WORKDIR}/${PN}/source"
 S_orig="${WORKDIR}/${PN}/source"
-
 MULTILIB_CHOST_TOOLS=(
 	/usr/bin/icu-config
 )
-
 PATCHES=(
 	"${FILESDIR}/${PN}-65.1-remove-bashisms.patch"
 	"${FILESDIR}/${PN}-64.2-darwin.patch"
