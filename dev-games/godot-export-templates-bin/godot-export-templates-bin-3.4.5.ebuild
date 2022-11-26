@@ -10,7 +10,14 @@ ANDROID_MIN_API="19"
 ANDROID_SDK_V="30"
 IOS_MIN="10.0"
 MONO_PV="6.12.0.158" # no release reference in godot-mono-builds repo
-EMSCRIPTEN_PV="2.0.25"
+EMSCRIPTEN_PV="1.39.9" # emsdk_pv == emscripten-core_pv
+
+# To get the internal dependency versions of the EMSCRIPTEN_PV build:
+# https://storage.googleapis.com/webassembly/emscripten-releases-builds/linux/122396dfad60e1b2a83ccefa74a1425a2e05b5cb/wasm-binaries.tbz2
+# 122396d ; found in https://github.com/emscripten-core/emsdk/blob/1.39.9/emscripten-releases-tags.txt
+
+# Emscripten core info is at:
+# https://github.com/emscripten-core/emscripten/blob/1.39.9/ChangeLog.md
 
 DESCRIPTION="Godot export templates"
 # Many licenses because of assets (e.g. artwork, fonts) and third party libraries
@@ -294,6 +301,7 @@ src_unpack() {
 }
 
 src_configure() {
+	local needs_update=0
 	# Verify metadata:
 	if use mono ; then
 		local mono_pv=$(unzip -p \
@@ -309,7 +317,7 @@ eerror "Actual Mono:  ${mono_pv}"
 eerror
 eerror "Bump the MONO_PV in the ebuild."
 eerror
-			die
+			needs_update=1
 		fi
 	fi
 
@@ -337,7 +345,7 @@ eerror "Actual Android Min API:  ${android_min_api}"
 eerror
 eerror "Bump the ANDROID_MIN_API in the ebuild."
 eerror
-		die
+		needs_update=1
 	fi
 
 	unzip -x $(realpath "${DISTDIR}/${src_tarball}") \
@@ -355,7 +363,7 @@ eerror "Actual Android SDK ver:  ${android_sdk_v}"
 eerror
 eerror "Bump the ANDROID_SDK_V in the ebuild."
 eerror
-		die
+		needs_update=1
 	fi
 
 	unzip -x \
@@ -375,9 +383,10 @@ eerror "Actual iOS Min API:  ${ios_min}"
 eerror
 eerror "Bump the IOS_MIN in the ebuild."
 eerror
-		die
+		needs_update=1
 	fi
 
+if false ; then
 	if use standard ; then
 		unzip -x $(realpath "${DISTDIR}/${src_tarball}") \
 			"templates/webassembly_threads_debug.zip" \
@@ -396,14 +405,19 @@ eerror "Actual Emscripten version:  ${emscripten_pv}"
 eerror
 eerror "Bump the EMSCRIPTEN_PV in the ebuild."
 eerror
-		die
+		needs_update=1
 	fi
+fi
 
 	einfo "android_min_api=${android_min_api}"
 	einfo "android_sdk_v=${android_sdk_v}"
 	einfo "emscripten_pv=${emscripten_pv}"
 	einfo "ios_min=${ios_min}"
 	einfo "mono_pv=${mono_pv}"
+
+	if (( ${needs_update} == 1 )) ; then
+		die
+	fi
 
 	rm -rf "${T}/sandbox" || die
 }
