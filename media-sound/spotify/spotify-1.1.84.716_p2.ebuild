@@ -3,12 +3,6 @@
 
 EAPI=8
 
-inherit desktop gnome2-utils toolchain-funcs unpacker xdg
-
-DESCRIPTION="A social music platform"
-HOMEPAGE="https://www.spotify.com"
-LICENSE="Spotify BSD"
-
 # Third Party Licenses:
 # CEF uses the BSD license
 # CEF depends on Blink and internal third party libraries/codecs.
@@ -29,29 +23,42 @@ LICENSE="Spotify BSD"
 # http://repository.spotify.com/dists/testing/non-free/binary-amd64/Packages
 #
 
-MY_PV=$(ver_cut 1-4 ${PV})
-MY_REV=$(ver_cut 6 ${PV})
-BUILD_ID_AMD64="gc5f8b819"
-if [[ -z "${MY_REV}" ]] ; then
-	_BUILD_ID_AMD64="${BUILD_ID_AMD64}"
-else
-	_BUILD_ID_AMD64="${BUILD_ID_AMD64}-${MY_REV}"
-fi
-FN="${PN}-client_${MY_PV}.${_BUILD_ID_AMD64}_amd64.deb"
-SRC_URI="${FN}"
-SLOT="0"
+inherit desktop gnome2-utils toolchain-funcs unpacker xdg
+
+DESCRIPTION="A social music platform"
+HOMEPAGE="https://www.spotify.com"
+LICENSE="Spotify BSD"
 KEYWORDS="~amd64"
+SLOT="0"
 
 # Dropped pax-kernel USE flag because of the license plus the CEF version used
 # is already EOL.  Use the web version instead for the secure version.
 
 # Dropped systray USE flag because of license.
 
-IUSE="emoji ffmpeg libnotify pulseaudio vaapi wayland zenity +X"
-REQUIRED_USE="
+IUSE+="
+emoji ffmpeg libnotify pulseaudio vaapi wayland zenity +X
+"
+if [[ ${PV} =~ 9999 ]] ; then
+	IUSE+="
+		-extra-dep-checks +stable beta
+	"
+	# verify-gpg-key implied enabled
+else
+	IUSE+="
+		verify-gpg-key
+	"
+fi
+
+REQUIRED_USE+="
 	|| ( wayland X )
 "
-RESTRICT="fetch mirror strip"
+if [[ ${PV} =~ 9999 ]] ; then
+	REQUIRED_USE+="
+		^^ ( stable beta )
+	"
+fi
+RESTRICT="mirror strip"
 
 # Support based on (20.04) LTS mainly but older LTSs may be supported.
 
@@ -251,6 +258,10 @@ RDEPEND+="
 
 BDEPEND+="
 	app-arch/gzip
+	app-crypt/gnupg
+	app-crypt/rhash
+	net-misc/wget
+	sys-apps/coreutils
 	wayland? (
 		|| (
 			sys-devel/gcc
@@ -272,26 +283,101 @@ QA_PREBUILT="
 	opt/${PN}/${PN}-client/swiftshader/libGLESv2.so
 "
 
-pkg_nofetch() {
-	local distdir="${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}"
-einfo
-einfo "Please download ${FN} from:"
-einfo
-einfo "  https://www.spotify.com/us/download/linux/"
-einfo
-einfo "or"
-einfo
-einfo "  https://repository-origin.spotify.com/pool/non-free/s/spotify-client/"
-einfo
-einfo "and move it to your distfiles directory located at"
-einfo
-einfo "  ${distdir}"
-einfo
-}
+# From first line of https://www.spotify.com/us/download/linux/
+PUBLIC_KEY_URI="https://download.spotify.com/debian/pubkey_5E3C45D7B312C643.gpg"
+
+SRC_URI+="
+	${PUBLIC_KEY_URI}
+"
+
+if [[ ${PV} != 9999 ]] ; then
+	MY_PV=$(ver_cut 1-4 ${PV})
+	MY_REV=$(ver_cut 6 ${PV})
+	BUILD_ID_AMD64="gc5f8b819"
+	if [[ -z "${MY_REV}" ]] ; then
+		_BUILD_ID_AMD64="${BUILD_ID_AMD64}"
+	else
+		_BUILD_ID_AMD64="${BUILD_ID_AMD64}-${MY_REV}"
+	fi
+	CONFIGURATION="stable"
+	FN_CLIENT="${PN}-client_${MY_PV}.${_BUILD_ID_AMD64}_amd64.deb"
+	FN_INRELEASE="${PN}-${PV}-${CONFIGURATION}-InRelease"
+	FN_PACKAGES="${PN}-${PV}-${CONFIGURATION}-Packages"
+	SRC_URI+="
+		https://repository-origin.spotify.com/dists/stable/InRelease -> ${FN_INRELEASE}
+		https://repository-origin.spotify.com/dists/stable/non-free/binary-amd64/Packages -> ${FN_PACKAGES}
+		https://repository-origin.spotify.com/pool/non-free/s/spotify-client/${FN_CLIENT}
+	"
+fi
+
+# Details of the repo public key itself
+KEY_ID="F9A211976ED662F00E59361E5E3C45D7B312C643"
+EXPECTED_UID="Spotify Public Repository Signing Key <tux@spotify.com>"
+
+# It is possible to fingerprint the public keys using ebuild, but it is only
+# done in the non-live ebuild versions.
+
+PUBKEY_SHA512="\
+0be7a18c4d956356567799e11385542e35e3cf9b89ef2c9972e6cd1ef6929072\
+932dff08ee81c8001fbd389de52a79ea0463440f425325fd0434283b300fb835\
+"
+
+PUBKEY_BLAKE2B="\
+bc26a84adb7f39a0594e68d0271cd00c2032115b8a4e6ad264b9b85eb7338a4a\
+7db19e04a06b5fcd62aa0f72e664f3402205e70b0260437969c8caed9833115e\
+"
+
+EXPECTED_DEPENDS_FINGERPRINT="\
+326cfb97b1990013731281c4ca187f858c7ae3b266af14cddc3c77b05790fcba\
+02235a9e25e94978916e90192ec859eab67e2ec1cbd6785136af831058a09598\
+" # Packages fingerprint for client
+EXPECTED_CR_DEPENDS_FINGERPRINT="\
+27ee98a40fe37c9897bb941d98535b999543c44eae9c2460513379387621ce6e\
+89ce438d5e3c3df6230912b1eebf3c45c70bd9def0deb9fb047ed13256019a7c\
+" # Packages fingerprint of internal dependency (Cr/Blink) of CEF
+
+PKG_ARCH="amd64" # It can be amd64, i386, all.
+
+# Before URI redirect.  Not SSL protected.  MITM attack possible.
+# From second line of https://www.spotify.com/us/download/linux/
+#REPO_DOMAIN="http://repository.spotify.com" # Never use this domain install downloaded debs.
+
+# After URI redirect of the above domain.  SSL protected.
+REPO_DOMAIN="https://repository-origin.spotify.com/"
+
+unset hash_cmd
+declare -A hash_cmd=(
+	["md5"]="md5sum"
+	["sha1"]="sha1sum"
+	["sha256"]="sha256sum"
+	["sha512"]="sha512sum"
+	["blake2b"]="rhash --blake2b"
+)
+
+unset atabs
+declare -A atabs=(
+	["md5"]="\t\t"
+	["sha1"]="\t\t"
+	["sha256"]="\t"
+	["sha512"]="\t"
+	["blake2b"]="\t\t"
+)
 
 pkg_setup() {
+	local configuration_desc
+	if [[ ${PV} =~ 9999 ]] ; then
+		use stable && CONFIGURATION="stable"
+		use beta && CONFIGURATION="testing"
+		export FN_INRELEASE="${PN}-${PV}-${CONFIGURATION}-InRelease"
+		export FN_PACKAGES="${PN}-${PV}-${CONFIGURATION}-Packages"
+	fi
+	if [[ "${CONFIGURATION}" == "testing" ]] ; then
+		configuration_desc="beta"
+	else
+		configuration_desc="${CONFIGURATION}"
+	fi
 einfo
-einfo "This is the stable version."
+einfo "This is the latest ${configuration_desc} release."
 einfo
 	if ! has_version "sys-devel/gcc:10" ; then
 ewarn
@@ -303,6 +389,553 @@ ewarn
 ewarn
 ewarn "Some podcasts will be broken if the ffmpeg USE flag is disabled."
 ewarn
+	fi
+
+	local require_network=0
+	local require_network_reason=""
+	if has "extra-dep-checks" "${IUSE}" \
+		&& use extra-dep-checks ; then
+		require_network=1
+eerror
+eerror "Network access required to verify Cr/Blink dependencies."
+eerror
+	fi
+	if has "verify-gpg-key" "${IUSE}" \
+		&& use verify-gpg-key \
+		&& has "network-sandbox" "${FEATURES}" ; then
+		require_network=1
+eerror
+eerror "Network access required to verify the public repository gpg key."
+eerror
+	fi
+	if [[ "${PV}" =~ 9999 ]] \
+		&& has "network-sandbox" "${FEATURES}" ; then
+		require_network=1
+eerror
+eerror "Network access required to download from live source and verify the"
+eerror "public repository key."
+eerror
+	fi
+	if [[ "${require_network}" == "1" ]] ; then
+eerror
+eerror "Network access required to download from live source and verify the"
+eerror "public repository key."
+eerror
+eerror "Create the following /etc/portage/env/no-network-sandbox.conf file:"
+eerror "FEATURES=\"\${FEATURES} -network-sandbox\""
+eerror
+eerror "Add to /etc/portage/package.env:"
+eerror "${CATEGORY}/${PN} no-network-sandbox.conf"
+eerror
+		die
+	fi
+	export EDISTDIR="${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}"
+}
+
+verify_pubkey() {
+	# The keyring is sandboxed so redownload.
+	KEY_FN=$(basename ${PUBLIC_KEY_URI})
+	if ! [[ ${PV} =~ 9999 ]] ; then
+		cat "${EDISTDIR}/${KEY_FN}" > "${WORKDIR}/${KEY_FN}" || die
+	elif [[ -z "${EVCS_OFFLINE}" || "${EVCS_OFFLINE}" == "0" ]] ; then
+		wget "${PUBLIC_KEY_URI}" || die
+	else
+		cat "${EDISTDIR}/${KEY_FN}" > "${WORKDIR}/${KEY_FN}" || die
+	fi
+	local actual_sha512=$(\
+		${hash_cmd["sha512"]} ${KEY_FN} | cut -f 1 -d " "
+	)
+	local actual_blake2b=$(\
+		${hash_cmd["blake2b"]} ${KEY_FN} | cut -f 1 -d " "
+	)
+
+einfo
+einfo "${KEY_FN} fingerprints:"
+einfo
+einfo "Expected SHA512:\t${actual_sha512}"
+einfo "Actual SHA512:\t${PUBKEY_SHA512}"
+einfo
+einfo "Expected BLAKE2B:\t${actual_blake2b}"
+einfo "Actual BLAKE2B:\t${PUBKEY_BLAKE2B}"
+einfo
+	if [[ "${actual_sha512}" == "${PUBKEY_SHA512}" \
+		&& "${actual_blake2b}" == "${PUBKEY_BLAKE2B}" ]] ; then
+		:;
+	else
+eerror
+eerror "The fingerprint of the public key changed."
+eerror
+eerror "QA:"
+eerror
+eerror "  Manually inspect public keys for trust"
+eerror "  Update PUBKEY_SHA512 and PUBKEY_BLAKE2B"
+eerror
+		die
+	fi
+
+	# Verify validity of key properies.
+
+	gpg --import ${KEY_FN} || die # \
+	# Added the public key to the (sandboxed) keychain.
+
+	if ! gpg --list-keys \
+		| grep -q -e "${KEY_ID}" ; then
+eerror
+eerror "KEY_ID needs to be updated or is untrusted."
+eerror
+		gpg \
+			--show-keys \
+			--with-fingerprint \
+			$(basename "${PUBLIC_KEY_URI}") || die
+		die
+	fi
+	local ACTUAL_UID=$(\
+		  gpg --list-keys --with-key-data "${KEY_ID}" \
+		| grep -E "^uid:" \
+		| cut -f 10 -d ":")
+	if [[ "${ACTUAL_UID}" != "${EXPECTED_UID}" ]] ; then
+eerror
+eerror "UID mismatch.  If key is trusted, EXPECTED_UID needs an update."
+eerror
+eerror
+eerror "Expected UID:\t${EXPECTED_UID}"
+eerror "Actual UID:\t${ACTUAL_UID}"
+eerror
+		die
+	fi
+	local EXPIRE_DATE=$(\
+		  gpg --fingerprint "${KEY_ID}" \
+		| grep -E -o -e "expires: [0-9]{4}-[0-9]{2}-[0-9]{2}" \
+		| cut -f 2 -d " ")
+	local expire_time=$(date -d "${EXPIRE_DATE}" "+%s")
+	local now_time=$(date "+%s")
+	if (( ${now_time} > ${expire_time} )) ; then
+eerror
+eerror "The key is outdated.  Is ${PN} End Of Life (EOL)?"
+eerror
+eerror "Key expiration date:\t${EXPIRE_DATE}"
+eerror "Date now\t$(date +%Y-%m-%d)"
+eerror
+		die
+	fi
+
+	local external_key_check=0
+	if [[ "${PV}" =~ 9999 \
+		&& ( -z "${EVCS_OFFLINE}" || "${EVCS_OFFLINE}" == "0" ) ]] ; then
+		external_key_check=1
+	fi
+
+	if has "verify-gpg-key" "${IUSE}" \
+		&& use verify-gpg-key ; then
+		external_key_check=1
+	fi
+
+	(( ${external_key_check} == 0 )) && return 0
+
+	export _GNUPGHOME=$(mktemp -d)
+	local pub_keyserver=${GPG_PUBLIC_KEYSERVER:-keys.gnupg.net}
+	local O
+	O=$(gpg \
+		--batch \
+		--homedir ${_GNUPGHOME} \
+		--keyserver ${pub_keyserver} \
+		--recv-keys "${KEY_ID}")
+	if [[ "${O}" =~ "keyserver search failed" ]] ; then
+eerror
+eerror "The public key server needs to be changed.  Set GPG_PUBLIC_KEYSERVER."
+eerror
+		die
+	fi
+	O=$(gpg \
+		--batch \
+		--homedir ${_GNUPGHOME} \
+		--list-keys "${KEY_ID}")
+	if ! [[ "${O}" =~ "${KEY_ID}" && "${O}" =~ "${EXPECTED_UID}" ]] ; then
+eerror
+eerror "The public key's ID was not found."
+eerror
+		die
+	fi
+	if [[ "${O}" =~ "revoked" ]] ; then
+eerror
+eerror "The public key ${KEY_ID} is untrusted and has been revoked upstream."
+eerror
+		die
+	fi
+
+	return 0
+}
+
+_verify_package_list() {
+	local alg="${1}"
+	unset offset
+	declare -A offset=(
+		["md5"]="1"
+		["sha1"]="2"
+		["sha256"]="3"
+	)
+	local expected_hash=$(\
+		  cat "InRelease" \
+		| grep -e "${PKG_LIST}$" \
+		| sed -n ${offset[${alg}]}p \
+		| cut -f 2 -d " ")
+	local actual_hash=$(\
+		  ${hash_cmd[${alg}]} "Packages" \
+		| cut -f 1 -d " ")
+	unset offset
+einfo
+einfo "Expected ${alg}:\t${expected_hash}"
+einfo "Actual ${alg}:${atabs[${alg}]}${actual_hash}"
+einfo
+	if [[ "${expected_hash}" == "${actual_hash}" ]] ; then
+		return 0
+	fi
+	return 1
+}
+
+verify_package_list() {
+	local PKG_LIST=$(\
+		  cat "InRelease" \
+		| grep -e "non-free/binary-${PKG_ARCH}.*$" \
+		| sed -n 1p \
+		| cut -f 4 -d " ") #
+	if ! [[ ${PV} =~ 9999 ]] ; then
+		cat "${EDISTDIR}/${FN_PACKAGES}" > "${WORKDIR}/Packages" || die
+	elif [[ -z "${EVCS_OFFLINE}" || "${EVCS_OFFLINE}" == "0" ]] ; then
+		wget "${REPO_DOMAIN}/dists/${CONFIGURATION}/${PKG_LIST}" || die
+	else
+		cat "${EDISTDIR}/${FN_PACKAGES}" > "${WORKDIR}/Packages" || die
+	fi
+	[[ -e "Packages" ]] || die
+einfo
+einfo "Packages fingerprints:"
+einfo
+	if \
+		   _verify_package_list "md5" \
+		&& _verify_package_list "sha1" \
+		&& _verify_package_list "sha256" \
+	; then
+		return 0
+	fi
+	die
+}
+
+_verify_client_program() {
+	local alg="${1}"
+	local expected_hash=$(\
+		  cat "Packages" \
+		| grep -E -e "${alg^^}(sum)?:" \
+		| head -n 1 \
+		| cut -f 2 -d " ")
+	local actual_hash=$(\
+		${hash_cmd[${alg}]} "${archive_fn}" \
+		| cut -f 1 -d " ")
+einfo
+einfo "Expected ${alg}:\t${expected_hash}"
+einfo "Actual ${alg}:${atabs[${alg}]}${actual_hash}"
+einfo
+	if [[ "${expected_hash}" == "${actual_hash}" ]] ; then
+		return 0
+	fi
+	return 1
+}
+
+_get_uri_frag_from_packages() {
+	local URI_FRAG=$(\
+		  cat "Packages" \
+		| grep "Filename:" \
+		| head -n 1 \
+		| cut -f 2 -d " ")
+	[[ -z "${URI_FRAG}" ]] && die
+	echo "${URI_FRAG}"
+}
+
+_get_archive_fn() {
+	local URI_FRAG=$(_get_uri_frag_from_packages)
+	local archive_fn=$(basename "${URI_FRAG}")
+	echo "${archive_fn}"
+}
+
+check_client_depends() {
+	local depends=$(\
+		  grep  "Depends:" "${package_fn}" \
+		| head -n 1)
+	local recommends=$(\
+		  grep  "Recommends:" "${package_fn}" \
+		| head -n 1)
+	local suggests=$(\
+		  grep  "Suggests:" "${package_fn}" \
+		| head -n 1)
+	local actual_depends_fingerprint=$(\
+		  echo -n "${depends}${recommends}${suggests}" \
+		| sha512sum \
+		| cut -f 1 -d " ")
+	if [[ "${actual_depends_fingerprint}" \
+		!= "${EXPECTED_DEPENDS_FINGERPRINT}" ]] ; then
+eerror
+eerror "Upstream has updated the dependencies."
+eerror
+eerror "Actual depends fingerprint:\t${actual_depends_fingerprint}"
+eerror "Expected depends fingerprint:\t${EXPECTED_DEPENDS_FINGERPRINT}"
+eerror
+eerror "QA task list:"
+eerror
+eerror "  Update *DEPENDs."
+eerror "  Update the EXPECTED_DEPENDS_FINGERPRINT."
+eerror
+eerror "Depends:"
+eerror "${depends}"
+eerror
+eerror "Recommends:"
+eerror "${recommends}"
+eerror
+eerror "Suggests:"
+eerror "${suggests}"
+eerror
+		die
+	fi
+}
+
+verify_client_program() {
+	[[ -e "Packages" ]] || die
+	csplit \
+		--prefix=package \
+		--suffix-format=%02d.info \
+		--suppress-matched \
+		"Packages" \
+		/^$/ {*} 1>/dev/null || die
+	local package_fn=$(\
+		grep -l -r \
+			-e "Package: ${PN}-client$" \
+			-e $(find . -maxdepth 1 -name "package*.info"))
+	if [[ -z "${package_fn}" ]] ; then
+eerror
+eerror "${PN}-client is missing from Packages."
+eerror
+		die
+	fi
+
+	check_client_depends
+
+	local archive_fn=$(_get_archive_fn)
+	if ! [[ ${PV} =~ 9999 ]] ; then
+		ln -s "${EDISTDIR}/${archive_fn}" "${WORKDIR}/${archive_fn}" || die
+	elif [[ -z "${EVCS_OFFLINE}" || "${EVCS_OFFLINE}" == "0" ]] ; then
+		local URI_FRAG=$(_get_uri_frag_from_packages)
+		wget "${REPO_DOMAIN}/${URI_FRAG}" || die
+	else
+		ln -s "${EDISTDIR}/${archive_fn}" "${WORKDIR}/${archive_fn}" || die
+	fi
+	[[ -e "${archive_fn}" ]] || die
+einfo
+einfo "${archive_fn} fingerprints:"
+einfo
+	if \
+		   _verify_client_program "md5" \
+		&& _verify_client_program "sha1" \
+		&& _verify_client_program "sha256" \
+		&& _verify_client_program "sha512" \
+	; then
+		return 0
+	fi
+	die
+}
+
+verify_inrelease() {
+	# The only and real reason why we use the public key is to verify
+	# the signed InRelease file, and it's a Debianism for external mirrors.
+
+	# URI fragments (stable nonfree) are from the second line of
+	# https://www.spotify.com/us/download/linux/
+	# and from implications typical for external debian mirrors.
+	if ! [[ ${PV} =~ 9999 ]] ; then
+		cat "${EDISTDIR}/${FN_INRELEASE}" > "${WORKDIR}/InRelease" || die
+	elif [[ -z "${EVCS_OFFLINE}" || "${EVCS_OFFLINE}" == "0" ]] ; then
+		wget "${REPO_DOMAIN}/dists/${CONFIGURATION}/InRelease" || die
+	else
+		cat "${EDISTDIR}/${FN_INRELEASE}" > "${WORKDIR}/InRelease" || die
+	fi
+	[[ -e "InRelease" ]] || die
+	if gpg --verify "InRelease" ; then
+		# The public key has no value beyond this point.
+einfo
+einfo "InRelease gpg verify passed."
+einfo
+		return 0
+	fi
+eerror
+eerror "Download failed or is compromised for InRelease."
+eerror
+	die
+}
+
+unpack_online() {
+einfo
+einfo "To use cached downloads, set EVCS_OFFLINE=1"
+einfo
+	addwrite "${EDISTDIR}"
+	local archive_fn=$(_get_archive_fn)
+	[[ -e "${archive_fn}" ]] || die
+	cp -af "${archive_fn}" "${EDISTDIR}/${archive_fn}" \
+		|| die # For EVCS_OFFLINE=1
+	local ACTUAL_BLAKE2B=$(\
+		rhash --blake2b "${archive_fn}" \
+		| cut -f 1 -d " ")
+	cp -af Packages "${EDISTDIR}/${FN_PACKAGES}" || die
+	cp -af InRelease "${EDISTDIR}/${FN_INRELEASE}" || die
+	echo -n "${ACTUAL_BLAKE2B}" > "${EDISTDIR}/${archive_fn}.blake2b" || die
+	echo -n "${archive_fn}" > "${EDISTDIR}/${PN}-${CONFIGURATION}-archive" || die
+	unpack_deb "${WORKDIR}/${archive_fn}"
+	return 0
+}
+
+_verify_client_blake2b() {
+	[[ -e "${EDISTDIR}/${archive_fn}.blake2b" ]] || die
+	local ACTUAL_BLAKE2B=$(\
+		rhash --blake2b "${EDISTDIR}/${archive_fn}" \
+		| cut -f 1 -d " ")
+	local EXPECTED_BLAKE2B=$(\
+		cat "${EDISTDIR}/${archive_fn}.blake2b")
+	local SIZE_BLAKE2B=$(\
+		stat -c "%s" "${EDISTDIR}/${archive_fn}.blake2b"
+	)
+einfo
+einfo "Expected BLAKE2B:\t${EXPECTED_BLAKE2B}"
+einfo "Actual BLAKE2B:\t${ACTUAL_BLAKE2B}"
+einfo
+	if [[ \
+		   "${EXPECTED_BLAKE2B}" == "${ACTUAL_BLAKE2B}" \
+		&& "${SIZE_BLAKE2B}" == "128" \
+	]] ; then
+		return 0
+	fi
+	return 1
+}
+
+get_archivefn_from_file() {
+	[[ -e "${EDISTDIR}/${PN}-${CONFIGURATION}-archive" ]] || die
+	local archive_fn=$(cat "${EDISTDIR}/${PN}-${CONFIGURATION}-archive")
+	echo "${archive_fn}"
+}
+
+unpack_offline() {
+	addread "${EDISTDIR}"
+	local archive_fn=$(get_archivefn_from_file)
+einfo
+einfo "${archive_fn} fingerprints:"
+einfo
+	# The SHA512 check in verify_client_program plus blake2b would have the
+	# same integrity guarantees as Manifest.
+	if _verify_client_blake2b ; then
+		unpack_deb "${EDISTDIR}/${archive_fn}"
+		return 0
+	fi
+	die
+}
+
+src_unpack() {
+	verify_pubkey
+	verify_inrelease
+	verify_package_list
+	verify_client_program
+	if [[ "${EVCS_OFFLINE}" == "1" ]] ; then
+		unpack_offline
+	else
+		unpack_online
+	fi
+}
+
+check_cr() {
+	if [[ "${PV}" =~ 9999 ]] ; then
+		# Verify Cr/Blink DEPENDs
+		# This is the minimal required but there are additional ones appended to lib_list.
+		local CEF_VERSION=$(\
+			  strings $(find "${WORKDIR}" -name "libcef.so") \
+			| grep -E -e "\+chromium-")
+		local CR_VERSION=$(\
+			  strings $(find "${WORKDIR}" -name "libcef.so") \
+			| grep -E -e "\+chromium-" \
+			| cut -f 2 -d "-")
+		# See also https://github.com/chromium/chromium/commits/${CR_VERSION}/build/install-build-deps.sh
+		wget "https://raw.githubusercontent.com/chromium/chromium/${CR_VERSION}/build/install-build-deps.sh" || die
+		local CR_DEPENDS=$(\
+			sed -n '/# List of required run-time libraries/,/^"$/p' \
+				install-build-deps.sh)
+		local ACTUAL_CR_DEPENDS_FINGERPRINT=$(\
+			sed -n '/# List of required run-time libraries/,/^"$/p' \
+				install-build-deps.sh \
+			| sha512sum \
+			| cut -f 1 -d " ")
+einfo
+einfo "CEF version:\t${CEF_VERSION}"
+einfo "CR version:\t${CR_VERSION}"
+einfo
+		if [[ "${EXPECTED_CR_DEPENDS_FINGERPRINT}" != "${ACTUAL_CR_DEPENDS_FINGERPRINT}" ]] ; then
+eerror
+eerror "Blink requirements changed for CEF"
+eerror
+eerror "Expected depends fingerprint:\t${EXPECTED_CR_DEPENDS_FINGERPRINT}"
+eerror "Actual depends fingerprint:\t${ACTUAL_CR_DEPENDS_FINGERPRINT}"
+eerror
+eerror "QA:"
+eerror
+eerror "  Update EXPECTED_CR_DEPENDS_FINGERPRINT"
+eerror "  Update *DEPENDs"
+eerror
+eerror "Cr/Blink DEPENDS:"
+eerror
+eerror "  ${CR_DEPENDS}"
+eerror
+			die
+		fi
+	fi
+}
+
+_missing_libs() {
+	for f in $(find \
+			"${WORKDIR}/usr/share/spotify" \
+			-type f \( \
+				-executable -o -name "*.so*" \
+			\)\
+		) ; do
+		# The man page says ldd is insecure.
+		local lib_list=(
+			$(objdump -p "${f}" \
+				| grep "NEEDED.*" \
+				| cut -c 24-)
+		)
+		for lib in ${lib_list[@]} ; do
+			if ! ldconfig -p | grep -q "${lib} " ; then
+				local n=$(find \
+					"${WORKDIR}/usr/share/spotify" \
+					-maxdepth 1 \
+					-name "${lib}" | wc -l)
+				(( ${n} == 0 )) && echo "${lib}"
+			fi
+		done
+	done
+}
+
+check_libs() {
+	local missing_libs=$(_missing_libs)
+	if [[ -n "${missing_libs}" ]] ; then
+ewarn
+ewarn "The following system libraries are missing:"
+ewarn
+ewarn "${missing_libs}"
+ewarn
+ewarn "QA:"
+ewarn
+ewarn "  Update *DEPENDs."
+ewarn
+	fi
+}
+
+src_configure() {
+	if has "extra-dep-checks" "${IUSE}" \
+		use extra-dep-checks ; then
+		check_cr
+		check_libs
 	fi
 }
 
@@ -348,6 +981,9 @@ src_install() {
 	gen_wrapper
 	fperms +x /usr/bin/${PN}
 
+	dosym "/usr/$(get_libdir)/libcurl.so.4" \
+		"/opt/${PN}/${PN}-client/libcurl-gnutls.so.4"
+
 	local FONT_SIZES=(
 		16
 		22
@@ -392,15 +1028,6 @@ ewarn "Some tracks will be blank with emoji USE flag disabled."
 ewarn
 	fi
 
-	# Prevent install collsion if any.
-	ln -sf "libcurl.so.4" "/usr/$(get_libdir)/libcurl-gnutls.so.4" || die
-
-# For DEPENDs compatibility requirements check for install-build-deps.sh.
-#	CEF_VERSION=$(strings "${EROOT}/opt/${PN}/${PN}-client/libcef.so" \
-#		| grep -E "\+chromium-")
-#einfo
-#einfo "CEF version:  ${CEF_VERSION}"
-#einfo
 	if use wayland ; then
 ewarn
 ewarn "Fullscreening a video podcast in a Wayland desktop environment may"
