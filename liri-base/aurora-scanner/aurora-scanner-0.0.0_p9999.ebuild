@@ -20,6 +20,7 @@ r5
 "
 QT_MIN_PV=5.15
 DEPEND+="
+	!liri-base/wayland
 	>=dev-qt/qtcore-${QT_MIN_PV}:5=
 	>=dev-qt/qtxml-${QT_MIN_PV}:5=
 "
