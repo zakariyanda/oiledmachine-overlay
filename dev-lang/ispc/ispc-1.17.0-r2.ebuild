@@ -1,7 +1,7 @@
 # Copyright 1999-2022 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=7
+EAPI=8
 
 PYTHON_COMPAT=( python3_{8..10} )
 LLVM_MAX_SLOT=14
@@ -22,7 +22,6 @@ fi
 LICENSE="BSD BSD-2 UoI-NCSA"
 SLOT="0"
 IUSE="examples"
-
 IUSE+=" ${LLVM_SLOTS[@]/#/llvm-}"
 REQUIRED_USE+=" ^^ ( ${LLVM_SLOTS[@]/#/llvm-} ) "
 
@@ -50,7 +49,7 @@ BDEPEND="
 "
 
 PATCHES=(
-	"${FILESDIR}/${PN}-9999-llvm.patch"
+	"${FILESDIR}/${PN}-1.18.0-llvm.patch"
 )
 
 CMAKE_BUILD_TYPE="RelWithDebInfo"
