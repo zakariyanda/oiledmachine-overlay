@@ -24,7 +24,7 @@ esac
 CXXABI_V=17 # Linux builds should be gnu11, but in Win builds it is c++17
 PYTHON_COMPAT=( python3_{9,10} ) # For the max exclusive Python supported (and
 # others), see \
-# https://github.com/blender/blender/blob/v2.93.0/build_files/build_environment/install_deps.sh#L382
+# https://github.com/blender/blender/blob/v2.93.11/build_files/build_environment/install_deps.sh#L382
 
 # Platform defaults based on CMakeList.txt
 OPENVDB_ABIS_MAJOR_VERS=8
@@ -32,7 +32,7 @@ OPENVDB_ABIS=( ${OPENVDB_ABIS_MAJOR_VERS/#/abi} )
 OPENVDB_ABIS=( ${OPENVDB_ABIS[@]/%/-compat} )
 IUSE+=" ${OPENVDB_ABIS[@]}"
 IUSE+="
-X +abi8-compat +alembic -asan +boost +bullet +collada +color-management
++X +abi8-compat +alembic -asan +boost +bullet +collada +color-management
 -cpudetection +cuda +cycles +dds -debug doc +draco +elbeem
 +embree +ffmpeg +fftw flac +gmp +jack +jemalloc +jpeg2k -llvm -man +nanovdb
 +ndof +nls +nvcc -nvrtc +openal +opencl +openexr +openimagedenoise +openimageio
@@ -199,11 +199,11 @@ REQUIRED_USE+="
 # no need to look past those dates.
 
 # Last change was May 26, 2021 for:
-# https://github.com/blender/blender/commits/v2.93.0/build_files/cmake/config/blender_release.cmake
+# https://github.com/blender/blender/commits/v2.93.11/build_files/cmake/config/blender_release.cmake
 # used for REQUIRED_USE section.
 
 # Last change was Mar 16, 2021 for:
-# https://github.com/blender/blender/commits/v2.93.0/build_files/build_environment/cmake/versions.cmake
+# https://github.com/blender/blender/commits/v2.93.11/build_files/build_environment/cmake/versions.cmake
 # used for *DEPENDs.
 
 # dependency version requirements see
@@ -258,7 +258,7 @@ gen_osl_depends()
 	local s
 	for s in ${LLVM_SLOTS[@]} ; do
 		echo "
-			llvm-${s}? ( >=media-libs/osl-${OSL_V}:=[llvm-${s},static-libs] )
+			llvm-${s}? ( >=media-libs/osl-${OSL_PV}:=[llvm-${s},static-libs] )
 		"
 	done
 }
@@ -277,11 +277,11 @@ gen_openexr_pairs() {
 }
 
 
-BOOST_V="1.73"
-LIBOGG_V="1.3.4"
-LIBSNDFILE_V="1.0.28"
-OSL_V="1.11.10.0"
-PUGIXML_V="1.10"
+BOOST_PV="1.73"
+LIBOGG_PV="1.3.4"
+LIBSNDFILE_PV="1.0.28"
+OSL_PV="1.11.10.0"
+PUGIXML_PV="1.10"
 THEORA_V="1.1.1"
 # the ffplay contradicts in
 # build_files/build_environment/cmake/ffmpeg.cmake : --enable-ffplay
@@ -290,12 +290,12 @@ CODECS="
 	mp3? ( >=media-sound/lame-3.100 )
 	opus? ( >=media-libs/opus-1.3.1 )
 	theora? (
-		>=media-libs/libogg-${LIBOGG_V}
+		>=media-libs/libogg-${LIBOGG_PV}
 		>=media-libs/libtheora-${THEORA_V}
 		vorbis? ( >=media-libs/libtheora-${THEORA_V}[encode] )
 	)
 	vorbis? (
-		>=media-libs/libogg-${LIBOGG_V}
+		>=media-libs/libogg-${LIBOGG_PV}
 		>=media-libs/libvorbis-1.3.6
 	)
 	vpx? ( >=media-libs/libvpx-1.8.2 )
@@ -347,9 +347,9 @@ RDEPEND+="
 		>=media-gfx/alembic-1.7.16[boost(+),hdf(+)]
 	)
 	boost? (
-		>=dev-libs/boost-${BOOST_V}:=[nls?,threads(+)]
+		>=dev-libs/boost-${BOOST_PV}:=[nls?,threads(+)]
 		usd? (
-			>=dev-libs/boost-${BOOST_V}:=[nls?,threads(+),python]
+			>=dev-libs/boost-${BOOST_PV}:=[nls?,threads(+),python]
 		)
 	)
 	collada? (
@@ -366,7 +366,7 @@ RDEPEND+="
 	)
 	cycles? (
 		osl? (
-			>=dev-libs/pugixml-${PUGIXML_V}
+			>=dev-libs/pugixml-${PUGIXML_PV}
 		)
 	)
 	embree? (
@@ -432,7 +432,7 @@ cpu_flags_x86_avx?,cpu_flags_x86_avx2?,filter-function(+),raymask,static-libs]
 	)
 	openimageio? (
 		$(gen_oiio_depends)
-		>=dev-libs/pugixml-${PUGIXML_V}
+		>=dev-libs/pugixml-${PUGIXML_PV}
 	)
 	openexr? (
 		|| (
@@ -472,9 +472,9 @@ cpu_flags_x86_avx?,cpu_flags_x86_avx2?,filter-function(+),raymask,static-libs]
 		>=media-libs/libsdl2-2.0.12[sound]
 	)
 	sndfile? (
-		>=media-libs/libsndfile-${LIBSNDFILE_V}
+		>=media-libs/libsndfile-${LIBSNDFILE_PV}
 		flac? (
-			>=media-libs/libsndfile-${LIBSNDFILE_V}[-minimal]
+			>=media-libs/libsndfile-${LIBSNDFILE_PV}[-minimal]
 		)
 	)
 	tbb? (
@@ -630,7 +630,7 @@ _blender_pkg_setup() {
 	# Needs OpenCL 1.2 (GCN 2)
 	check_multiple_llvm_versions_in_native_libs
 einfo
-einfo "This version a Long Term Support (LTS) version till 2023."
+einfo "This version a Long Term Support (LTS) version till Jun 2023."
 einfo
 
 	local found=0
@@ -753,8 +753,9 @@ _src_configure() {
 		-DWITH_CXX11_ABI=ON
 		-DWITH_DOC_MANPAGE=$(usex man)
 		-DWITH_DRACO=$(usex draco)
-		-DWITH_IK_SOLVER=ON
+		-DWITH_GHOST_WAYLAND_DYNLOAD=OFF
 		-DWITH_GMP=$(usex gmp)
+		-DWITH_IK_SOLVER=ON
 		-DWITH_IMAGE_DDS=$(usex dds)
 		-DWITH_IMAGE_OPENEXR=$(usex openexr)
 		-DWITH_IMAGE_OPENJPEG=$(usex jpeg2k)
@@ -811,7 +812,7 @@ _src_configure() {
 	fi
 
 # For details see,
-# https://github.com/blender/blender/tree/v2.93.0/build_files/cmake/config
+# https://github.com/blender/blender/tree/v2.93.11/build_files/cmake/config
 	if [[ "${impl}" == "build_creator" \
 		|| "${impl}" == "build_headless" ]] ; then
 		mycmakeargs+=(
