@@ -3,10 +3,8 @@
 
 EAPI=8
 
-LANGS="
-af bg ca cs cy da de de-1901 el en eo es et fo fr ga gl he hr hu ia id is it kk
-km ku lt lv mi mk ms nb nl nn pl pt pt-BR ro ru sk sl sq sv sw tn uk zu
-"
+LANGS="af bg ca cs cy da de de-1901 el en eo es et fo fr ga gl he hr hu ia id is
+it kk km ku lt lv mi mk ms nb nl nn pl pt pt-BR ro ru sk sl sq sv sw tn uk zu"
 inherit autotools flag-o-matic
 inherit multilib-minimal
 
