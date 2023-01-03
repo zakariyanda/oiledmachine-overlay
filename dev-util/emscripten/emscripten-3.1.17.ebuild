@@ -140,7 +140,7 @@ REQUIRED_USE+="
 # For the required Binaryen, see also https://github.com/emscripten-core/emscripten/blob/3.1.17/tools/building.py#L41 EXPECTED_BINARYEN_VERSION
 # For the required closure-compiler, see https://github.com/emscripten-core/emscripten/blob/3.1.17/package.json
 # For the required closure-compiler-nodejs node version, see https://github.com/google/closure-compiler/blob/v20220502/.github/workflows/ci.yaml#L43
-# For the required Java, See https://github.com/google/closure-compiler-npm/blob/v20220502.0.0/packages/google-closure-compiler/package.json
+# For the required Java, See https://github.com/google/closure-compiler/blob/v20220502/.github/workflows/ci.yaml#L43
 # For the required LLVM, see https://github.com/emscripten-core/emscripten/blob/3.1.17/tools/shared.py#L50
 # For the required Node.js, see https://github.com/emscripten-core/emscripten/blob/3.1.17/tools/shared.py#L43
 JDK_DEPEND="
