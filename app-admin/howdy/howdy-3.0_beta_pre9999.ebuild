@@ -18,12 +18,11 @@ HOMEPAGE="https://github.com/boltgolt/howdy"
 LICENSE="MIT BSD CC0-1.0"
 # CC0-1.0 - dlib-models
 # BSD - howdy/src/recorders/v4l2.py
-#KEYWORDS="~amd64" # Still needs testing.  Not confirmed working.
+KEYWORDS="~amd64"
 SLOT="0"
-IUSE+=" cuda ffmpeg gtk pyv4l2 +native-pam pam-python"
+IUSE+=" cuda ffmpeg gtk pyv4l2"
 REQUIRED_USE+="
 	${PYTHON_REQUIRED_USE}
-	|| ( native-pam pam-python )
 "
 DEPEND+="
 	${PYTHON_DEPS}
@@ -44,9 +43,6 @@ DEPEND+="
 		dev-python/elevate[${PYTHON_USEDEP}]
 		x11-libs/gtk+:3[introspection]
 	)
-	pam-python? (
-		$(python_gen_any_dep 'sys-auth/pam-python[${PYTHON_SINGLE_USEDEP}]')
-	)
 	pyv4l2? (
 		dev-python/pyv4l2[${PYTHON_USEDEP}]
 		media-libs/libv4l
@@ -56,9 +52,7 @@ RDEPEND+="
 	${DEPEND}
 "
 BDEPEND+="
-	native-pam? (
-		dev-util/meson
-	)
+	dev-util/meson
 	|| (
 		>=sys-devel/gcc-5
 		>=sys-devel/clang-3.4
@@ -73,12 +67,11 @@ if [[ ${PV} =~ 9999 ]] ; then
 	IUSE+=" fallback-commit"
 	S="${WORKDIR}/${PN}-${PV}"
 else
-	EGIT_COMMIT="943f1e14e2c05159c22fb5176db377c0c1610bba"
 	SRC_URI+="
-https://github.com/boltgolt/howdy/archive/${EGIT_COMMIT}.tar.gz
+https://github.com/boltgolt/howdy/archive/refs/tags/v${PV}.tar.gz
 	-> ${P}.tar.gz
 	"
-	S="${WORKDIR}/${PN}-${EGIT_COMMIT}"
+	S="${WORKDIR}/${PN}-${PV}"
 fi
 SRC_URI+="
 https://github.com/davisking/dlib-models/raw/master/dlib_face_recognition_resnet_model_v1.dat.bz2
@@ -92,9 +85,6 @@ RESTRICT="mirror"
 
 pkg_setup()
 {
-ewarn
-ewarn "This ebuild has not been confirmed working."
-ewarn
 	if use ffmpeg && use pyv4l2 ; then
 ewarn
 ewarn "Only one capture source is allowed.  Disable either ffmpeg, pyv4l2, or"
@@ -129,16 +119,11 @@ src_unpack() {
 src_prepare() {
 	default
 	local F=(
-		howdy/src/pam/main.cc
-		howdy/src/pam/README.md
-		howdy/src/pam/meson.build
-		howdy/src/pam-config/howdy
-		howdy-gtk/src/tab_video.py
-		howdy-gtk/src/window.py
-		README.md
+		$(grep -l -r -e "lib/security" "${S}")
 	)
 
 	for f in ${F[@]} ; do
+		[[ "${f}" =~ ("debian"|"archlinux") ]] && continue
 einfo "Editing ${f}"
 		sed -i -e "s|/lib/security|/$(get_libdir)/security|g" \
 			"${f}" || die
@@ -167,54 +152,62 @@ src_configure() {
 		local emesonargs=(
 			-Dinih:with_INIReader=true
 		)
-		use native-pam && meson_src_configure
+		meson_src_configure
 	popd
 }
 
 src_compile() {
-	use native-pam && meson_src_compile
+	meson_src_compile
+}
+
+install_howdy() {
+	insinto /$(get_libdir)/security/${PN}
+	doins -r src/*
+	insinto /$(get_libdir)/security/${PN}/dlib-data
+	doins "${WORKDIR}/dlib_face_recognition_resnet_model_v1.dat"
+	doins "${WORKDIR}/mmod_human_face_detector.dat"
+	doins "${WORKDIR}/shape_predictor_5_face_landmarks.dat"
+	pushd "${ED}" || die
+		local x
+		for x in $(find "$(get_libdir)/security/${PN}" -type d) ; do
+			x="/${x}"
+einfo "DIR: fperms 0744 ${x}"
+			fperms -R 0744 "/${x}"
+		done
+		for x in $(find "$(get_libdir)/security/${PN}" -type f) ; do
+			x="/${x}"
+einfo "FILE: fperms 0644 ${x}"
+			fperms -R 0644 "/${x}"
+		done
+		x="/$(get_libdir)/security/${PN}"
+einfo "DIR: fperms 0755 ${x}"
+		fperms 0755 "${x}"
+	popd
+	exeinto /usr/bin
+	dosym ../../$(get_libdir)/security/${PN}/cli.py /usr/bin/${PN}
+	fperms 0755 /$(get_libdir)/security/${PN}/cli.py
+	insinto /usr/share/bash-completion/completions
+	doins src/autocomplete/howdy
+	exeinto /$(get_libdir)/security
+	doexe "${BUILD_DIR}/pam_howdy.so"
+	dodir /usr/share/howdy
+	rm -rf "${ED}/$(get_libdir)/security/howdy/pam-config"
+}
+
+install_howdy_gtk() {
+	insinto /$(get_libdir)/${PN}-gtk
+	doins -r src/*
 }
 
 src_install() {
 	docinto licenses
 	dodoc LICENSE
 	pushd ${PN} || die
-		insinto /$(get_libdir)/security/${PN}
-		doins -r src/*
-		insinto /$(get_libdir)/security/${PN}/dlib-data
-		doins "${WORKDIR}/dlib_face_recognition_resnet_model_v1.dat"
-		doins "${WORKDIR}/mmod_human_face_detector.dat"
-		doins "${WORKDIR}/shape_predictor_5_face_landmarks.dat"
-		pushd "${ED}" || die
-			local x
-			for x in $(find "$(get_libdir)/security/${PN}" -type d) ; do
-				x="/${x}"
-einfo "DIR: fperms 0744 ${x}"
-				fperms -R 0744 "/${x}"
-			done
-			for x in $(find "$(get_libdir)/security/${PN}" -type f) ; do
-				x="/${x}"
-einfo "FILE: fperms 0644 ${x}"
-				fperms -R 0644 "/${x}"
-			done
-			x="/$(get_libdir)/security/${PN}"
-einfo "DIR: fperms 0755 ${x}"
-			fperms 0755 "${x}"
-		popd
-		exeinto /usr/bin
-		dosym ../../$(get_libdir)/security/${PN}/cli.py /usr/bin/${PN}
-		fperms 0755 /$(get_libdir)/security/${PN}/cli.py
-		insinto /usr/share/bash-completion/completions
-		doins src/autocomplete/howdy
-		exeinto /$(get_libdir)/security
-		use native-pam && doexe "${BUILD_DIR}/pam_howdy.so"
-		dodir /usr/share/howdy
-		rm -rf "${ED}/$(get_libdir)/security/howdy/pam-config"
+		install_howdy
 	popd || die
 	if use gtk ; then
 		pushd ${PN}-gtk || die
-			insinto /$(get_libdir)/${PN}-gtk
-			doins -r src/*
+			install_howdy_gtk
 		popd || die
 	fi
 }
@@ -237,22 +230,12 @@ einfo "  https://github.com/boltgolt/howdy/wiki/Only-using-howdy-for-specific-au
 einfo
 einfo "It may be possible to apply these changes beyond sudo."
 einfo
-	if use native-pam ; then
 einfo
-einfo "For native-pam, you must add the following to /etc/pam.d/ file(s) that would benefit"
+einfo "You must add/change the following to /etc/pam.d/ file(s) that would benefit"
 einfo "by using howdy and before system-auth line."
 einfo
 einfo "auth            sufficient      /$(get_libdir)/security/pam_howdy.so"
 einfo
-	fi
-	if use pam-python ; then
-einfo
-einfo "For pam-python, you must add the following to /etc/pam.d/ file(s) that would benefit"
-einfo "by using howdy and before system-auth line."
-einfo
-einfo "auth            sufficient      pam_python.so /$(get_libdir)/security/howdy/pam.py"
-einfo
-	fi
 	if ! use ffmpeg ; then
 ewarn
 ewarn "If problems are encountered, use the ffmpeg USE flag."
