@@ -19,7 +19,7 @@ IUSE+="
 fuse2 fuse3
 vanilla appimage
 lz4 lzma lzo static-libs +zlib zstd
-r5
+r6
 "
 REQUIRED_USE+="
 	^^ ( fuse3 fuse2 )
@@ -71,11 +71,11 @@ https://raw.githubusercontent.com/AppImage/libappimage/${COMMIT_SQUASHFUSE_PATCH
 	-> squashfuse_dlopen.h.${COMMIT_SQUASHFUSE_PATCHES:0:7}
 	)
 "
-RESTRICT="mirror"
+RESTRICT="mirror strip"
 
 get_variants() {
-	use vanilla && echo "vanilla"
 	use appimage && echo "appimage"
+	use vanilla && echo "vanilla"
 }
 
 src_prepare() {
@@ -92,8 +92,8 @@ src_prepare() {
 		export BUILD_DIR="${S}_${variant}"
 		cd "${BUILD_DIR}" || die
 		if [[ "${variant}" == "appimage" ]] ; then
-			eapply "${FILESDIR}/${PN}-0.1.105-libappimage.patch"
-			eapply "${FILESDIR}/${PN}-0.1.105-dlopen.patch"
+			eapply "${FILESDIR}/${PN}-0.1.105-${PN}.patch"
+			eapply "${FILESDIR}/${PN}-0.1.105-${PN}_dlopen.patch"
 			eapply "${FILESDIR}/${PN}-0.1.105-pkgconfig-appimage.patch"
 			cp -a "${DISTDIR}/${PN}_dlopen.c.${COMMIT_SQUASHFUSE_PATCHES:0:7}" \
 				"${BUILD_DIR}/${PN}_dlopen.c" || die
@@ -128,9 +128,7 @@ src_configure() {
 				--with-fuse-slot=2
 			)
 		fi
-#		filter-flags -Wl,-efusefs_main
 		if [[ "${variant}" == "appimage" ]] ; then
-#			append-ldflags -Wl,-efusefs_main
 			econfargs+=(
 				--disable-high-level
 				--bindir="/usr/$(get_libdir)/${PN}_appimage/bin"
