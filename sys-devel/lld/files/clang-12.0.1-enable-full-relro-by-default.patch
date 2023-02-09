@@ -1,7 +1,7 @@
 # oteodoro changes:
 # Patch status:  testing
 # Changed from Partial RELRO to Full RELRO
-# For use for the hardened profile
+# For use in the hardened profile
 
 License header of ELF/Driver.cpp:
 
@@ -13,15 +13,18 @@ License header of ELF/Driver.cpp:
 //
 //===----------------------------------------------------------------------===//
 
-diff -urp lld.orig/ELF/Driver.cpp lld/ELF/Driver.cpp
---- lld.orig/ELF/Driver.cpp	2021-06-28 09:23:38.000000000 -0700
-+++ lld/ELF/Driver.cpp	2021-09-29 01:27:42.342558941 -0700
-@@ -1112,7 +1112,7 @@ static void readConfigs(opt::InputArgLis
+--- lld/ELF/Driver.cpp.orig	2022-01-20 13:31:59.000000000 -0800
++++ lld/ELF/Driver.cpp	2023-02-09 00:32:10.154967502 -0800
+@@ -1184,10 +1184,10 @@ static void readConfigs(opt::InputArgLis
    config->zNodefaultlib = hasZOption(args, "nodefaultlib");
    config->zNodelete = hasZOption(args, "nodelete");
    config->zNodlopen = hasZOption(args, "nodlopen");
 -  config->zNow = getZFlag(args, "now", "lazy", false);
-+  config->zNow = getZFlag(args, "now", "lazy", true);		// Changed by oteodoro to now binding is true by default for Full RELRO
++  config->zNow = getZFlag(args, "now", "lazy", true);          // Changed by oteodoro to enable Full RELRO by default
    config->zOrigin = hasZOption(args, "origin");
    config->zPacPlt = hasZOption(args, "pac-plt");
-   config->zRelro = getZFlag(args, "relro", "norelro", true);
+-  config->zRelro = getZFlag(args, "relro", "norelro", true);
++  config->zRelro = getZFlag(args, "relro", "norelro", false);  // Changed by oteodoro to enable Full RELRO by default
+   config->zRetpolineplt = hasZOption(args, "retpolineplt");
+   config->zRodynamic = hasZOption(args, "rodynamic");
+   config->zSeparate = getZSeparate(args);
