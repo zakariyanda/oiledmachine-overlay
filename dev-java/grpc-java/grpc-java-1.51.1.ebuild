@@ -1903,6 +1903,7 @@ eerror
 unpack_gradle()
 {
 	local paths=()
+	IFS=$'\n'
 	if use android ; then
 		paths=(
 			${GRADLE_PKGS_UNPACK_ANDROID[@]}
@@ -1935,6 +1936,7 @@ unpack_gradle()
 			mv "${d}"/$(basename "${s}") "${d}"/$(basename "${s/.jar2/.jar}") || die
 		fi
 	done
+	IFS=$' \t\n'
 }
 
 src_unpack() {
