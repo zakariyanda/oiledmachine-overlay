@@ -9,14 +9,16 @@ MY_PN="ZenLib"
 DESCRIPTION="Shared library for libmediainfo and mediainfo"
 HOMEPAGE="https://github.com/MediaArea/ZenLib"
 LICENSE="all-rights-reserved ZLIB"
-# the vanilla ZLIB does not have all rights reserved but stated explictly in the
+# The vanilla ZLIB does not have all rights reserved but stated explictly in the
 # README.md
 SLOT="0/$(ver_cut 1-2 ${PV})"
 KEYWORDS="~amd64 ~x86"
 IUSE+=" doc static-libs"
 BDEPEND+="
 	>=dev-util/pkgconf-1.3.7[${MULTILIB_USEDEP},pkg-config(+)]
-	doc? ( app-doc/doxygen )
+	doc? (
+		app-doc/doxygen
+	)
 "
 SRC_URI="https://mediaarea.net/download/source/${PN}/${PV}/${P/-/_}.tar.bz2"
 S="${WORKDIR}/${MY_PN}"
