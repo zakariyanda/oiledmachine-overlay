@@ -7,7 +7,10 @@ PYTHON_COMPAT=( python3_{8..11} )
 inherit distutils-r1
 
 DESCRIPTION="An API and command-line toolset for Twitter (twitter.com)"
-HOMEPAGE="https://mike.verdone.ca/twitter/"
+HOMEPAGE="
+	https://mike.verdone.ca/twitter/
+	https://github.com/python-twitter-tools/twitter/tree/master
+"
 LICENSE="MIT"
 KEYWORDS="amd64 x86"
 SLOT="0/$(ver_cut 1-2 ${PV})"
