@@ -26,13 +26,19 @@ SRC_URI="
 LICENSE="Apache-2.0"
 SLOT_MAJOR="$(ver_cut 1)"
 SLOT="${SLOT_MAJOR}/$(ver_cut 1-2 ${PV})"
-KEYWORDS="~alpha ~amd64 ~arm ~arm64 ~hppa ~ia64 ~loong ~m68k ~mips ~ppc ~ppc64 ~riscv ~s390 ~sparc ~x86 ~x64-cygwin ~amd64-linux ~x86-linux ~ppc-macos ~x64-macos ~x64-solaris ~x86-solaris"
+KEYWORDS="
+~alpha ~amd64 ~arm ~arm64 ~hppa ~ia64 ~loong ~m68k ~mips ~ppc ~ppc64 ~riscv
+~s390 ~sparc ~x86 ~x64-cygwin ~amd64-linux ~x86-linux ~ppc-macos ~x64-macos
+~x64-solaris ~x86-solaris
+"
 IUSE="emacs test"
 RESTRICT="!test? ( test )"
 
 RDEPEND="
 	app-eselect/eselect-cython
-	emacs? ( >=app-editors/emacs-23.1:* )
+	emacs? (
+		>=app-editors/emacs-23.1:*
+	)
 "
 BDEPEND="
 	${RDEPEND}
@@ -59,7 +65,10 @@ S="${WORKDIR}/${PN}-${MY_PV}"
 
 SITEFILE=50cython-gentoo.el
 
-distutils_enable_sphinx docs
+distutils_enable_sphinx docs \
+	dev-python/jinja \
+	dev-python/sphinx-issues \
+	dev-python/sphinx-tabs
 
 python_compile() {
 	# Python gets confused when it is in sys.path before build.
