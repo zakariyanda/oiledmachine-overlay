@@ -15,7 +15,7 @@ SLOT="0"
 GAMBAS_MODULES=(
 bzip2 cairo crypt curl dbus gmp gnome-keyring gsl gstreamer gtk3 httpd imlib2
 jit mime mixer mysql ncurses network odbc openal opengl openssl pcre pdf pixbuf
-postgresql qt5 sdl sdl2 sqlite v4l X xml xslt zlib zstd
+poppler postgresql qt5 sdl sdl2 sqlite v4l X xml xslt zlib zstd
 )
 QT_MIN_PV="5.3"
 GAMBAS_MODULES_DEFAULTS=(${GAMBAS_MODULES[@]/#/+})
@@ -39,6 +39,69 @@ debug doc +glsl +glu +ide +jit +glsl +sge smtp +webkit
 
 remove_deprecated +remove_not_finished remove_stable_not_finished
 +remove_unstable
+"
+REQUIRED_USE+="
+	glsl? (
+		opengl
+	)
+	gtk3? (
+		cairo
+		X
+	)
+	ide (
+		curl
+		network
+		gsl
+		webkit
+		X
+		|| (
+			gtk3
+			qt5
+		)
+	)
+	mixer? (
+		|| (
+			sdl
+			sdl2
+		)
+	)
+	opengl? (
+		|| (
+			qt5
+		)
+	)
+	remove_deprecated? (
+		!gnome-keyring
+		!sdl
+		!v4l
+	)
+	remove_not_finished? (
+		!dbus
+		!gsl
+		!gtk3
+		!imlib2
+		!ncurses
+	)
+	remove_stable_not_finished? (
+		!sdl2
+	)
+	remove_unstable? (
+		!mysql
+		!pdf
+		!poppler
+	)
+	qt5? (
+		X
+	)
+	sge? (
+		opengl
+	)
+	xml? (
+		xslt
+	)
+	xslt? (
+		xml
+	)
 "
 # For depends see also:
 # https://gitlab.com/gambas/gambas/-/blob/3.16.3/.gitlab-ci.yml
@@ -141,6 +204,9 @@ DEPEND+="
 	pixbuf? (
 		>=x11-libs/gdk-pixbuf-2.4.13
 	)
+	poppler? (
+		>=app-text/poppler-0.20
+	)
 	postgresql? (
 		dev-db/postgresql
 	)
@@ -197,73 +263,13 @@ DEPEND+="
 		>=app-arch/zstd-1.3.3
 	)
 "
-RDEPEND+=" ${DEPEND}"
+RDEPEND+="
+	${DEPEND}
+"
 BDEPEND+="
 	>=sys-devel/autoconf-2.68
 	>=sys-devel/automake-1.11.1
 	>=sys-devel/libtool-2.4
-"
-REQUIRED_USE+="
-	glsl? (
-		opengl
-	)
-	gtk3? (
-		cairo
-		X
-	)
-	ide (
-		curl
-		network
-		gsl
-		webkit
-		X
-		|| (
-			gtk3
-			qt5
-		)
-	)
-	mixer? (
-		|| (
-			sdl
-			sdl2
-		)
-	)
-	opengl? (
-		|| (
-			qt5
-		)
-	)
-	remove_deprecated? (
-		!gnome-keyring
-		!sdl
-		!v4l
-	)
-	remove_not_finished? (
-		!dbus
-		!gsl
-		!gtk3
-		!imlib2
-		!ncurses
-	)
-	remove_stable_not_finished? (
-		!sdl2
-	)
-	remove_unstable? (
-		!mysql
-		!pdf
-	)
-	qt5? (
-		X
-	)
-	sge? (
-		opengl
-	)
-	xml? (
-		xslt
-	)
-	xslt? (
-		xml
-	)
 "
 SRC_URI="
 https://gitlab.com/gambas/gambas/-/archive/${PV}/gambas-${PV}.tar.bz2
@@ -489,7 +495,7 @@ src_configure() {
 		$(use_enable openssl) \
 		$(use_enable pcre) \
 		$(use_enable pdf) \
-		$(use_enable pdf poppler) \
+		$(use_enable poppler) \
 		$(use_enable pixbuf image_io) \
 		$(use_enable pixbuf imageio) \
 		$(use_enable postgresql) \
@@ -624,11 +630,11 @@ src_install() {
 		find_remove_module "gb.chart"
 		find_remove_module "gb.dbus.trayicon"
 		find_remove_module "gb.term.form"
+		find_remove_module "gb.poppler"
 	fi
 	find "${D}" -name '*.la' -delete || die
 
-	use doc && \
-	einstalldocs
+	use doc && einstalldocs
 
 	docinto licenses
 	dodoc COPYING
