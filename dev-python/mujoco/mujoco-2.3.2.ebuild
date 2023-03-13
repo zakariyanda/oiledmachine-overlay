@@ -5,7 +5,7 @@
 EAPI=8
 
 PYTHON_COMPAT=( python3_{8..11} )
-inherit distutils-r1
+inherit cmake python-r1
 
 DESCRIPTION="Multi-Joint dynamics with Contact. A general purpose physics \
 simulator."
@@ -16,7 +16,7 @@ https://github.com/deepmind/mujoco
 LICENSE="Apache-2.0"
 KEYWORDS="~amd64 ~arm ~arm64 ~mips ~mips64 ~ppc ~ppc64 ~x86"
 SLOT="0/$(ver_cut 1-2 ${PV})"
-IUSE+=" "
+IUSE+=" +examples +simulate +test"
 REQUIRED_USE+="
 	${PYTHON_REQUIRED_USE}
 "
@@ -34,11 +34,28 @@ BDEPEND+="
 	${PYTHON_DEPS}
 	>=dev-util/cmake-3.16
 "
+PDEPEND+="
+	dev-python/mujoco
+"
 SRC_URI="
 https://github.com/deepmind/mujoco/archive/refs/tags/${PV}.tar.gz
 	-> ${P}.tar.gz
 "
 S="${WORKDIR}/${P}"
 RESTRICT="mirror"
+
+pkg_setup() {
+	python_setup
+}
+
+src_configure() {
+	local mycmakeargs=(
+		-DMUJOCO_BUILD_EXAMPLES=$(usex examples "ON" "OFF")
+		-DMUJOCO_BUILD_SIMULATE=$(usex simulate "ON" "OFF")
+		-DMUJOCO_BUILD_TESTS=$(usex test "ON" "OFF")
+		-DMUJOCO_TEST_PYTHON_UTIL=$(usex test $(usex python "ON" "OFF") "OFF")
+	)
+	cmake_src_configure
+}
 
 # OILEDMACHINE-OVERLAY-META:  CREATED-EBUILD
