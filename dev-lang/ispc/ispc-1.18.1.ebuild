@@ -50,8 +50,8 @@ BDEPEND="
 "
 
 PATCHES=(
-	"${FILESDIR}"/${PN}-1.18.0-llvm.patch
-	"${FILESDIR}"/${PN}-1.18.1-curses-cmake.patch
+	"${FILESDIR}/${PN}-1.18.0-llvm.patch"
+	"${FILESDIR}/${PN}-1.18.1-curses-cmake.patch"
 )
 
 pkg_setup() {
