@@ -182,6 +182,7 @@ EGIT_COMMIT_PTHREADPOOL="b8374f80e42010941bda6c85b0e3f1a1bd77a1e0"
 EGIT_COMMIT_RE2="a276a8c738735a0fe45a6ee590fe2df69bcf4502"
 EGIT_COMMIT_RULES_CC="081771d4a0e9d7d3aa0eed2ef389fa4700dfb23e"
 EGIT_COMMIT_RULES_CLOSURE="308b05b2419edb5c8ee0471b67a40403df940149"
+EGIT_COMMIT_RULES_JAVA="7cf3cefd652008d0a64a419c34c13bdca6c8f178"
 EGIT_COMMIT_RULES_PROTO="11bf7c25e666dd7ddacbcd4d4c4a9de7a25175f8"
 EGIT_COMMIT_RUY="841ea4172ba904fe3536789497f9565f2ef64129"
 EGIT_COMMIT_SOBOL_DATA="835a7d7b1ee3bc83e575e302a985c66ec4b65249"
@@ -192,28 +193,20 @@ EGIT_COMMIT_XNNPACK="e8f74a9763aa36559980a0c2f37f587794995622"
 # rules_docker references from repo by upstream probably obtained from logs or download output
 RULES_DOCKER_PV="0.10.0" # unknown sourcing
 
-# WARN: DO NOT HARDWRAP
-bazel_external_uris_unknown="
-https://github.com/bazelbuild/rules_java/archive/7cf3cefd652008d0a64a419c34c13bdca6c8f178.zip -> bazelbuild-rules_java-7cf3cefd652008d0a64a419c34c13bdca6c8f178.zip
-https://github.com/bazelbuild/rules_docker/releases/download/v${RULES_DOCKER_PV}/rules_docker-v${RULES_DOCKER_PV}.tar.gz -> bazelbuild-rules_docker-v${RULES_DOCKER_PV}.tar.gz
-" # Unknown sources/dependency added by original ebuild maintainer
-
-# WARN: DO NOT HARDWRAP
-bazel_external_uris_vague="
-https://github.com/bazelbuild/rules_cc/archive/${EGIT_COMMIT_RULES_CC}.tar.gz -> bazelbuild-rules_cc-${EGIT_COMMIT_RULES_CC}.tar.gz
-https://github.com/bazelbuild/platforms/releases/download/${PLATFORMS_PV}/platforms-${PLATFORMS_PV}.tar.gz -> bazelbuild-platforms-${PLATFORMS_PV}.tar.gz
-" # Sourced for tf_runtime
+#https://github.com/bazelbuild/rules_docker/releases/download/v${RULES_DOCKER_PV}/rules_docker-v${RULES_DOCKER_PV}.tar.gz -> bazelbuild-rules_docker-v${RULES_DOCKER_PV}.tar.gz
 
 # WARN: DO NOT HARDWRAP
 bazel_external_uris="
-	${bazel_external_uris_vague}
 	${bazel_external_uris_unknown}
 https://github.com/bazelbuild/apple_support/releases/download/${APPLE_SUPPORT_PV}/apple_support.${APPLE_SUPPORT_PV}.tar.gz
 https://github.com/bazelbuild/bazel-skylib/releases/download/${BAZEL_SKYLIB_PV}/bazel-skylib-${BAZEL_SKYLIB_PV}.tar.gz
 https://github.com/bazelbuild/bazel-toolchains/archive/${EGIT_COMMIT_BAZEL_TOOLCHAINS}.tar.gz -> bazel-toolchains-${EGIT_COMMIT_BAZEL_TOOLCHAINS}.tar.gz
+https://github.com/bazelbuild/platforms/releases/download/${PLATFORMS_PV}/platforms-${PLATFORMS_PV}.tar.gz -> bazelbuild-platforms-${PLATFORMS_PV}.tar.gz
 https://github.com/bazelbuild/rules_android/archive/v${RULES_ANDROID_PV}.zip -> bazelbuild-rules_android-v${RULES_ANDROID_PV}.zip
 https://github.com/bazelbuild/rules_apple/releases/download/${RULES_APPLE_PV}/rules_apple.${RULES_APPLE_PV}.tar.gz
+https://github.com/bazelbuild/rules_cc/archive/${EGIT_COMMIT_RULES_CC}.tar.gz -> bazelbuild-rules_cc-${EGIT_COMMIT_RULES_CC}.tar.gz
 https://github.com/bazelbuild/rules_closure/archive/${EGIT_COMMIT_RULES_CLOSURE}.tar.gz -> bazelbuild-rules_closure-${EGIT_COMMIT_RULES_CLOSURE}.tar.gz
+https://github.com/bazelbuild/rules_java/archive/${EGIT_COMMIT_RULES_JAVA}.zip -> bazelbuild-rules_java-${EGIT_COMMIT_RULES_JAVA}.zip
 https://github.com/bazelbuild/rules_pkg/releases/download/${RULES_PKG_PV}/rules_pkg-${RULES_PKG_PV}.tar.gz -> bazelbuild-rules_pkg-${RULES_PKG_PV}.tar.gz
 https://github.com/bazelbuild/rules_proto/archive/${EGIT_COMMIT_RULES_PROTO}.tar.gz -> bazelbuild-rules_proto-${EGIT_COMMIT_RULES_PROTO}.tar.gz
 https://github.com/bazelbuild/rules_python/releases/download/${RULES_PYTHON_PV}/rules_python-${RULES_PYTHON_PV}.tar.gz -> bazelbuild-rules_python-${RULES_PYTHON_PV}.tar.gz
@@ -619,7 +612,7 @@ setup_linker() {
 		&& test-flag-CCLD '-fuse-ld=mold' \
 		&& has_version "sys-devel/mold" ; then
 		# Explicit -fuse-ld=mold because of license of the linker.
-einfo "Using mold (TESTING)"
+einfo "Using mold"
 		ld.mold --version || die
 		filter-flags '-fuse-ld=*'
 		append-ldflags -fuse-ld=mold
@@ -872,7 +865,7 @@ ewarn
 			zlib
 		)
 
-		export TF_SYSTEM_LIBS="${SYSLIBS[@]}"
+		export TF_SYSTEM_LIBS=$(echo "${SYSLIBS[@]}")
 		export TF_IGNORE_MAX_BAZEL_VERSION=1
 
 		# This is not autoconf
@@ -942,7 +935,7 @@ add_sandbox_rules() {
 		/usr/lib/${EPYTHON}/site-packages/Cython.3/Tempita
 		/usr/lib/${EPYTHON}/site-packages/Cython.3/Tempita/__pycache__
 	)
-	einfo "Adding sandbox rules (TESTING)"
+	einfo "Adding sandbox rules"
 	local path
 	for path in "${L[@]}" ; do
 		einfo "addpredict ${path}" # Recursive
