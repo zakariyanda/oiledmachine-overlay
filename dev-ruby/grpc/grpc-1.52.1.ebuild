@@ -66,7 +66,7 @@ ruby_add_bdepend "
 		$(tw dev-ruby/rspec 3.6)
 		dev-ruby/rspec:3
 	)
-	<=dev-ruby/rake-compiler-1.1.1
+	>=dev-ruby/rake-compiler-1.2.1
 	test? (
 		>=dev-ruby/bundler-1.9
 	)
