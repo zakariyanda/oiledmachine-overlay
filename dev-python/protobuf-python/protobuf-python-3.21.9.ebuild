@@ -3,7 +3,7 @@
 
 EAPI=8
 
-DISTUTILS_USE_PEP517=setuptools
+DISTUTILS_USE_PEP517="setuptools"
 PARENT_PN="${PN/-python/}"
 PARENT_PV="$(ver_cut 2-)"
 PARENT_P="${PARENT_PN}-${PARENT_PV}"
@@ -34,7 +34,7 @@ LICENSE="BSD"
 SLOT="0/32"
 DEPEND="
 	${PYTHON_DEPS}
-	!~dev-python/protobuf-python-4.21.9
+	!>=dev-python/protobuf-python-4
 "
 RDEPEND="
 	${BDEPEND}
