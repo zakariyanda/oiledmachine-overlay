@@ -11,12 +11,12 @@ HOMEPAGE="https://bazel.build/"
 SRC_URI="https://github.com/bazelbuild/bazel/releases/download/${PV}/${P}-dist.zip"
 
 LICENSE="Apache-2.0"
-SLOT="0"
+SLOT="${PV##.*}/${PV}"
 KEYWORDS="~amd64"
 IUSE="examples tools"
 # strip corrupts the bazel binary
 # test fails with network-sandbox: An error occurred during the fetch of repository 'io_bazel_skydoc' (bug 690794)
-RESTRICT="strip test"
+RESTRICT="bash-completion strip test r1"
 RDEPEND="
 	>=virtual/jre-11:*
 	sys-devel/gcc[cxx]
@@ -80,9 +80,11 @@ src_test() {
 }
 
 src_install() {
-	dobin output/bazel
-	newbashcomp bazel-complete.bash ${PN}
-	bashcomp_alias ${PN} ibazel
+	newbin output/bazel bazel-${PV##.*}
+	if use bash-completion ; then
+		newbashcomp bazel-complete.bash ${PN}
+		bashcomp_alias ${PN} ibazel
+	fi
 	insinto /usr/share/zsh/site-functions
 	doins scripts/zsh_completion/_bazel
 
@@ -98,5 +100,23 @@ src_install() {
 		dodoc -r tools/*
 		docompress -x /usr/share/doc/${PF}/tools
 		docompress -x /usr/share/doc/${PF}/tools/build_defs/pkg/testdata
+	fi
+}
+
+pkg_postinst() {
+	pushd "${EROOT}/usr/bin" || die
+		local max=$(ls "bazel-"* \
+			| sort \
+			| tail -n 1)
+	popd
+	ln -sf \
+		"${EROOT}/usr/bin/${max}" \
+		"${EROOT}/usr/bin/bazel" \
+		|| die
+}
+
+pkg_prerm() {
+	if [[ -z "${REPLACED_BY_VERSION}" ]] ; then
+		rm "${EROOT}/usr/bin/bazel"
 	fi
 }
