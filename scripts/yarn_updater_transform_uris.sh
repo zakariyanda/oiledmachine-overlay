@@ -31,7 +31,7 @@ yarn_updater_gen_yarn_uris() {
 			echo "${uri}"
 		elif [[ "${row}" =~ "@" ]] ; then
 			local ns=$(echo "${uri}" \
-				| grep -E -o -e "@[a-z.-]+")
+				| grep -E -o -e "@[a-zA-Z0-9._-]+")
 			local bn="${uri##*/}"
 			echo "${uri} -> yarnpkg-${ns}-${bn}"
 		else
