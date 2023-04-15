@@ -18,10 +18,7 @@ RDEPEND="
 	!testing-tensorflow? (
 		>=net-libs/grpc-1.43.2:=
 	)
-	(
-		<dev-cpp/abseil-cpp-20211103:=
-		>=dev-cpp/abseil-cpp-20211102.0:=
-	)
+	>=dev-cpp/abseil-cpp-20211102.0:0/20211102
 	>=dev-cpp/nlohmann_json-3.10.5
 	>=dev-libs/protobuf-3.19.4:=
 	>=dev-libs/crc32c-1.1.2
@@ -29,9 +26,12 @@ RDEPEND="
 	>=dev-libs/re2-0.2020.11.01:=
 	>=net-misc/curl-7.69.1
 	>=sys-libs/zlib-1.2.11
-	!testing-tensorflow? (
-		<net-libs/grpc-1.49.3:=
-		>=net-libs/grpc-1.43.2:=
+	testing-tensorflow? (
+		(
+			<net-libs/grpc-1.49.3:=
+			>=net-libs/grpc-1.43.2:=
+		)
+		<sci-libs/tensorflow-2.12.0
 	)
 "
 DEPEND="
@@ -41,8 +41,10 @@ DEPEND="
 		>=dev-cpp/benchmark-1.6.1
 	)
 "
+
 # From cmake/GoogleapisConfig.cmake
 GOOGLEAPIS_COMMIT="28c6bb97cac6f16c69879be4e655674a74b886ef"
+
 SRC_URI="
 https://github.com/GoogleCloudPlatform/google-cloud-cpp/archive/v${PV}.tar.gz -> ${P}.tar.gz
 https://github.com/googleapis/googleapis/archive/${GOOGLEAPIS_COMMIT}.tar.gz -> googleapis-${GOOGLEAPIS_COMMIT}.tar.gz
