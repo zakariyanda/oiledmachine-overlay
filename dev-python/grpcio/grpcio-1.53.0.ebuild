@@ -29,6 +29,7 @@ RDEPEND+="
 DEPEND+="
 	${RDEPEND}
 "
+# TODO: doc: requirements.bazel.txt
 BDEPEND+="
 	>=dev-python/coverage-4[${PYTHON_USEDEP}]
 	>=dev-python/cython-0.29.8[${PYTHON_USEDEP}]
@@ -87,7 +88,6 @@ python_configure_all() {
 	export GRPC_PYTHON_BUILD_WITH_SYSTEM_RE2=1
 	export GRPC_PYTHON_BUILD_WITH_CYTHON=1
 	export GRPC_PYTHON_ENABLE_DOCUMENTATION_BUILD=$(usex doc "1" "0")
-	append-cxxflags -std=c++17
 }
 
 distutils_enable_sphinx "doc/python/sphinx"
