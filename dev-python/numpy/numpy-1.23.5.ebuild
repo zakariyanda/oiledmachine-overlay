@@ -44,7 +44,12 @@ RDEPEND="
 "
 BDEPEND="
 	${RDEPEND}
-	>=dev-python/cython-0.29.30[${PYTHON_USEDEP}]
+	(
+		<dev-python/cython-3[${PYTHON_USEDEP}]
+		>=dev-python/cython-0.29.30[${PYTHON_USEDEP}]
+	)
+	>=dev-python/wheel-0.37.0[${PYTHON_USEDEP}]
+	>=dev-python/setuptools-59.2.0[${PYTHON_USEDEP}]
 	doc? (
 		app-arch/unzip
 	)
@@ -52,9 +57,12 @@ BDEPEND="
 		virtual/pkgconfig
 	)
 	test? (
-		>=dev-python/hypothesis-5.8.0[${PYTHON_USEDEP}]
-		>=dev-python/pytz-2019.3[${PYTHON_USEDEP}]
 		>=dev-python/cffi-1.14.0[${PYTHON_USEDEP}]
+		>=dev-python/hypothesis-6.24.1[${PYTHON_USEDEP}]
+		>=dev-python/mypy-0.940[${PYTHON_USEDEP}]
+		>=dev-python/pytest-6.2.5[${PYTHON_USEDEP}]
+		>=dev-python/pytest-cov-3.0.0[${PYTHON_USEDEP}]
+		>=dev-python/pytz-2021.3[${PYTHON_USEDEP}]
 	)
 "
 
