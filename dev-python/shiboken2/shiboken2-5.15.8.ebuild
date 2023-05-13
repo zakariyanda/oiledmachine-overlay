@@ -14,11 +14,11 @@ EAPI=8
 #     https://bugreports.qt.io/browse/PYSIDE-535
 PYTHON_COMPAT=( python3_{8..11} )
 LLVM_MAX_SLOT=15
-LLVM_SLOTS=(11 12 13 14 15)
+LLVM_SLOTS=( 15 14 13 12 11 )
 
 inherit cmake flag-o-matic llvm python-r1 toolchain-funcs
 
-MY_P=pyside-setup-opensource-src-$(ver_cut 1-3 ${PV})
+MY_P="pyside-setup-opensource-src-${PV}"
 # Minimal supported version of Qt.
 QT_PV="$(ver_cut 1-2)*:5"
 
@@ -29,16 +29,31 @@ SRC_URI="https://download.qt.io/official_releases/QtForPython/pyside2/PySide2-${
 # GPL v2, v3+, and LGPL v3. All remaining files are licensed under the GPL v3
 # with version 1.0 of a Qt-specific exception enabling shiboken2 output to be
 # arbitrarily relicensed. (TODO)
-LICENSE="|| ( GPL-2 GPL-3+ LGPL-3 ) GPL-3"
+LICENSE="
+	GPL-3
+	|| (
+		GPL-2
+		GPL-3+
+		LGPL-3
+	)
+"
 SLOT="0"
 KEYWORDS="amd64 ~arm arm64 ~x86"
-IUSE="+docstrings numpy test vulkan"
-IUSE+=" ${LLVM_SLOTS[@]/#/llvm-}"
-IUSE+=" +llvm-13" # latest stable
-REQUIRED_USE="${PYTHON_REQUIRED_USE}"
-REQUIRED_USE+=" ^^ ( ${LLVM_SLOTS[@]/#/llvm-} )"
+IUSE="
++docstrings numpy test vulkan
+${LLVM_SLOTS[@]/#/llvm-}
++llvm-15
+"
+# llvm-n should be the latest stable
+REQUIRED_USE="
+	${PYTHON_REQUIRED_USE}
+	^^ (
+		${LLVM_SLOTS[@]/#/llvm-}
+	)
+"
 # Since Clang is required at both build- and runtime, BDEPEND is omitted here.
-RDEPEND="${PYTHON_DEPS}
+RDEPEND="
+	${PYTHON_DEPS}
 	=dev-qt/qtcore-${QT_PV}
 	docstrings? (
 		>=dev-libs/libxml2-2.6.32
@@ -46,15 +61,20 @@ RDEPEND="${PYTHON_DEPS}
 		=dev-qt/qtxml-${QT_PV}
 		=dev-qt/qtxmlpatterns-${QT_PV}
 	)
-	numpy? ( dev-python/numpy[${PYTHON_USEDEP}] )
-	vulkan? ( dev-util/vulkan-headers )
+	numpy? (
+		dev-python/numpy[${PYTHON_USEDEP}]
+	)
+	vulkan? (
+		dev-util/vulkan-headers
+	)
 "
 gen_llvm_rdepend() {
+	local s
 	for s in ${LLVM_SLOTS[@]} ; do
 		echo "
 			llvm-${s}? (
-				sys-devel/clang:${s}=
 				=sys-devel/clang-runtime-${s}*:=
+				sys-devel/clang:${s}=
 			)
 		"
 	done
@@ -64,7 +84,9 @@ RDEPEND+="
 "
 DEPEND="
 	${RDEPEND}
-	test? ( =dev-qt/qttest-${QT_PV} )
+	test? (
+		=dev-qt/qttest-${QT_PV}
+	)
 "
 BDEPEND="
 	dev-util/patchelf
