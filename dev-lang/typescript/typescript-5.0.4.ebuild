@@ -23,7 +23,10 @@ https://www.typescriptlang.org/
 https://github.com/microsoft/TypeScript
 "
 LICENSE="
-	( Apache-2.0 all-rights-reserved )
+	(
+		all-rights-reserved
+		Apache-2.0
+	)
 	CC-BY-4.0
 	MIT
 	Unicode-DFS-2016
@@ -55,76 +58,77 @@ BDEPEND+="
 #   grep "resolved" /var/tmp/portage/dev-lang/typescript-5.0.2/work/TypeScript-5.0.2/package-lock.json | cut -f 4 -d '"' | cut -f 1 -d "#" | sort | uniq
 # UPDATER_START_NPM_EXTERNAL_URIS
 NPM_EXTERNAL_URIS="
-https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.17.16.tgz -> npmpkg-@esbuild-android-arm-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.17.16.tgz -> npmpkg-@esbuild-android-arm64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.17.16.tgz -> npmpkg-@esbuild-android-x64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.17.16.tgz -> npmpkg-@esbuild-darwin-arm64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.17.16.tgz -> npmpkg-@esbuild-darwin-x64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.17.16.tgz -> npmpkg-@esbuild-freebsd-arm64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.17.16.tgz -> npmpkg-@esbuild-freebsd-x64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.17.16.tgz -> npmpkg-@esbuild-linux-arm-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.17.16.tgz -> npmpkg-@esbuild-linux-arm64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.17.16.tgz -> npmpkg-@esbuild-linux-ia32-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.17.16.tgz -> npmpkg-@esbuild-linux-loong64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.17.16.tgz -> npmpkg-@esbuild-linux-mips64el-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.17.16.tgz -> npmpkg-@esbuild-linux-ppc64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.17.16.tgz -> npmpkg-@esbuild-linux-riscv64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.17.16.tgz -> npmpkg-@esbuild-linux-s390x-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.17.16.tgz -> npmpkg-@esbuild-linux-x64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.17.16.tgz -> npmpkg-@esbuild-netbsd-x64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.17.16.tgz -> npmpkg-@esbuild-openbsd-x64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.17.16.tgz -> npmpkg-@esbuild-sunos-x64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.17.16.tgz -> npmpkg-@esbuild-win32-arm64-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.17.16.tgz -> npmpkg-@esbuild-win32-ia32-0.17.16.tgz
-https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.17.16.tgz -> npmpkg-@esbuild-win32-x64-0.17.16.tgz
+https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.17.19.tgz -> npmpkg-@esbuild-android-arm-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.17.19.tgz -> npmpkg-@esbuild-android-arm64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.17.19.tgz -> npmpkg-@esbuild-android-x64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.17.19.tgz -> npmpkg-@esbuild-darwin-arm64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.17.19.tgz -> npmpkg-@esbuild-darwin-x64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.17.19.tgz -> npmpkg-@esbuild-freebsd-arm64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.17.19.tgz -> npmpkg-@esbuild-freebsd-x64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.17.19.tgz -> npmpkg-@esbuild-linux-arm-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.17.19.tgz -> npmpkg-@esbuild-linux-arm64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.17.19.tgz -> npmpkg-@esbuild-linux-ia32-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.17.19.tgz -> npmpkg-@esbuild-linux-loong64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.17.19.tgz -> npmpkg-@esbuild-linux-mips64el-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.17.19.tgz -> npmpkg-@esbuild-linux-ppc64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.17.19.tgz -> npmpkg-@esbuild-linux-riscv64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.17.19.tgz -> npmpkg-@esbuild-linux-s390x-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.17.19.tgz -> npmpkg-@esbuild-linux-x64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.17.19.tgz -> npmpkg-@esbuild-netbsd-x64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.17.19.tgz -> npmpkg-@esbuild-openbsd-x64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.17.19.tgz -> npmpkg-@esbuild-sunos-x64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.17.19.tgz -> npmpkg-@esbuild-win32-arm64-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.17.19.tgz -> npmpkg-@esbuild-win32-ia32-0.17.19.tgz
+https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.17.19.tgz -> npmpkg-@esbuild-win32-x64-0.17.19.tgz
 https://registry.npmjs.org/@esfx/cancelable/-/cancelable-1.0.0.tgz -> npmpkg-@esfx-cancelable-1.0.0.tgz
 https://registry.npmjs.org/@esfx/canceltoken/-/canceltoken-1.0.0.tgz -> npmpkg-@esfx-canceltoken-1.0.0.tgz
 https://registry.npmjs.org/@esfx/disposable/-/disposable-1.0.0.tgz -> npmpkg-@esfx-disposable-1.0.0.tgz
 https://registry.npmjs.org/@eslint-community/eslint-utils/-/eslint-utils-4.4.0.tgz -> npmpkg-@eslint-community-eslint-utils-4.4.0.tgz
-https://registry.npmjs.org/@eslint-community/regexpp/-/regexpp-4.5.0.tgz -> npmpkg-@eslint-community-regexpp-4.5.0.tgz
-https://registry.npmjs.org/@eslint/eslintrc/-/eslintrc-2.0.2.tgz -> npmpkg-@eslint-eslintrc-2.0.2.tgz
-https://registry.npmjs.org/@eslint/js/-/js-8.38.0.tgz -> npmpkg-@eslint-js-8.38.0.tgz
-https://registry.npmjs.org/@humanwhocodes/config-array/-/config-array-0.11.8.tgz -> npmpkg-@humanwhocodes-config-array-0.11.8.tgz
+https://registry.npmjs.org/@eslint-community/regexpp/-/regexpp-4.5.1.tgz -> npmpkg-@eslint-community-regexpp-4.5.1.tgz
+https://registry.npmjs.org/@eslint/eslintrc/-/eslintrc-2.0.3.tgz -> npmpkg-@eslint-eslintrc-2.0.3.tgz
+https://registry.npmjs.org/@eslint/js/-/js-8.42.0.tgz -> npmpkg-@eslint-js-8.42.0.tgz
+https://registry.npmjs.org/@humanwhocodes/config-array/-/config-array-0.11.10.tgz -> npmpkg-@humanwhocodes-config-array-0.11.10.tgz
 https://registry.npmjs.org/@humanwhocodes/module-importer/-/module-importer-1.0.1.tgz -> npmpkg-@humanwhocodes-module-importer-1.0.1.tgz
 https://registry.npmjs.org/@humanwhocodes/object-schema/-/object-schema-1.2.1.tgz -> npmpkg-@humanwhocodes-object-schema-1.2.1.tgz
 https://registry.npmjs.org/@nodelib/fs.scandir/-/fs.scandir-2.1.5.tgz -> npmpkg-@nodelib-fs.scandir-2.1.5.tgz
 https://registry.npmjs.org/@nodelib/fs.stat/-/fs.stat-2.0.5.tgz -> npmpkg-@nodelib-fs.stat-2.0.5.tgz
 https://registry.npmjs.org/@nodelib/fs.walk/-/fs.walk-1.2.8.tgz -> npmpkg-@nodelib-fs.walk-1.2.8.tgz
-https://registry.npmjs.org/@octokit/auth-token/-/auth-token-3.0.3.tgz -> npmpkg-@octokit-auth-token-3.0.3.tgz
-https://registry.npmjs.org/@octokit/core/-/core-4.2.0.tgz -> npmpkg-@octokit-core-4.2.0.tgz
+https://registry.npmjs.org/@octokit/auth-token/-/auth-token-3.0.4.tgz -> npmpkg-@octokit-auth-token-3.0.4.tgz
+https://registry.npmjs.org/@octokit/core/-/core-4.2.1.tgz -> npmpkg-@octokit-core-4.2.1.tgz
 https://registry.npmjs.org/@octokit/endpoint/-/endpoint-7.0.5.tgz -> npmpkg-@octokit-endpoint-7.0.5.tgz
-https://registry.npmjs.org/@octokit/graphql/-/graphql-5.0.5.tgz -> npmpkg-@octokit-graphql-5.0.5.tgz
-https://registry.npmjs.org/@octokit/openapi-types/-/openapi-types-16.0.0.tgz -> npmpkg-@octokit-openapi-types-16.0.0.tgz
-https://registry.npmjs.org/@octokit/plugin-paginate-rest/-/plugin-paginate-rest-6.0.0.tgz -> npmpkg-@octokit-plugin-paginate-rest-6.0.0.tgz
+https://registry.npmjs.org/@octokit/graphql/-/graphql-5.0.6.tgz -> npmpkg-@octokit-graphql-5.0.6.tgz
+https://registry.npmjs.org/@octokit/openapi-types/-/openapi-types-17.2.0.tgz -> npmpkg-@octokit-openapi-types-17.2.0.tgz
+https://registry.npmjs.org/@octokit/plugin-paginate-rest/-/plugin-paginate-rest-6.1.2.tgz -> npmpkg-@octokit-plugin-paginate-rest-6.1.2.tgz
 https://registry.npmjs.org/@octokit/plugin-request-log/-/plugin-request-log-1.0.4.tgz -> npmpkg-@octokit-plugin-request-log-1.0.4.tgz
-https://registry.npmjs.org/@octokit/plugin-rest-endpoint-methods/-/plugin-rest-endpoint-methods-7.0.1.tgz -> npmpkg-@octokit-plugin-rest-endpoint-methods-7.0.1.tgz
-https://registry.npmjs.org/@octokit/request/-/request-6.2.3.tgz -> npmpkg-@octokit-request-6.2.3.tgz
+https://registry.npmjs.org/@octokit/plugin-rest-endpoint-methods/-/plugin-rest-endpoint-methods-7.1.2.tgz -> npmpkg-@octokit-plugin-rest-endpoint-methods-7.1.2.tgz
+https://registry.npmjs.org/@octokit/request/-/request-6.2.5.tgz -> npmpkg-@octokit-request-6.2.5.tgz
 https://registry.npmjs.org/@octokit/request-error/-/request-error-3.0.3.tgz -> npmpkg-@octokit-request-error-3.0.3.tgz
-https://registry.npmjs.org/node-fetch/-/node-fetch-2.6.9.tgz -> npmpkg-node-fetch-2.6.9.tgz
-https://registry.npmjs.org/@octokit/rest/-/rest-19.0.7.tgz -> npmpkg-@octokit-rest-19.0.7.tgz
-https://registry.npmjs.org/@octokit/types/-/types-9.0.0.tgz -> npmpkg-@octokit-types-9.0.0.tgz
-https://registry.npmjs.org/@types/chai/-/chai-4.3.4.tgz -> npmpkg-@types-chai-4.3.4.tgz
+https://registry.npmjs.org/node-fetch/-/node-fetch-2.6.11.tgz -> npmpkg-node-fetch-2.6.11.tgz
+https://registry.npmjs.org/@octokit/rest/-/rest-19.0.11.tgz -> npmpkg-@octokit-rest-19.0.11.tgz
+https://registry.npmjs.org/@octokit/tsconfig/-/tsconfig-1.0.2.tgz -> npmpkg-@octokit-tsconfig-1.0.2.tgz
+https://registry.npmjs.org/@octokit/types/-/types-9.2.3.tgz -> npmpkg-@octokit-types-9.2.3.tgz
+https://registry.npmjs.org/@types/chai/-/chai-4.3.5.tgz -> npmpkg-@types-chai-4.3.5.tgz
 https://registry.npmjs.org/@types/fs-extra/-/fs-extra-9.0.13.tgz -> npmpkg-@types-fs-extra-9.0.13.tgz
 https://registry.npmjs.org/@types/glob/-/glob-8.1.0.tgz -> npmpkg-@types-glob-8.1.0.tgz
-https://registry.npmjs.org/@types/json-schema/-/json-schema-7.0.11.tgz -> npmpkg-@types-json-schema-7.0.11.tgz
+https://registry.npmjs.org/@types/json-schema/-/json-schema-7.0.12.tgz -> npmpkg-@types-json-schema-7.0.12.tgz
 https://registry.npmjs.org/@types/json5/-/json5-0.0.29.tgz -> npmpkg-@types-json5-0.0.29.tgz
 https://registry.npmjs.org/@types/microsoft__typescript-etw/-/microsoft__typescript-etw-0.1.1.tgz -> npmpkg-@types-microsoft__typescript-etw-0.1.1.tgz
 https://registry.npmjs.org/@types/minimatch/-/minimatch-5.1.2.tgz -> npmpkg-@types-minimatch-5.1.2.tgz
 https://registry.npmjs.org/@types/minimist/-/minimist-1.2.2.tgz -> npmpkg-@types-minimist-1.2.2.tgz
 https://registry.npmjs.org/@types/mocha/-/mocha-10.0.1.tgz -> npmpkg-@types-mocha-10.0.1.tgz
 https://registry.npmjs.org/@types/ms/-/ms-0.7.31.tgz -> npmpkg-@types-ms-0.7.31.tgz
-https://registry.npmjs.org/@types/node/-/node-18.15.11.tgz -> npmpkg-@types-node-18.15.11.tgz
-https://registry.npmjs.org/@types/semver/-/semver-7.3.13.tgz -> npmpkg-@types-semver-7.3.13.tgz
+https://registry.npmjs.org/@types/node/-/node-18.14.1.tgz -> npmpkg-@types-node-18.14.1.tgz
+https://registry.npmjs.org/@types/semver/-/semver-7.5.0.tgz -> npmpkg-@types-semver-7.5.0.tgz
 https://registry.npmjs.org/@types/source-map-support/-/source-map-support-0.5.6.tgz -> npmpkg-@types-source-map-support-0.5.6.tgz
 https://registry.npmjs.org/@types/which/-/which-2.0.2.tgz -> npmpkg-@types-which-2.0.2.tgz
-https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-5.58.0.tgz -> npmpkg-@typescript-eslint-eslint-plugin-5.58.0.tgz
-https://registry.npmjs.org/@typescript-eslint/parser/-/parser-5.58.0.tgz -> npmpkg-@typescript-eslint-parser-5.58.0.tgz
-https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-5.58.0.tgz -> npmpkg-@typescript-eslint-scope-manager-5.58.0.tgz
-https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-5.58.0.tgz -> npmpkg-@typescript-eslint-type-utils-5.58.0.tgz
-https://registry.npmjs.org/@typescript-eslint/types/-/types-5.58.0.tgz -> npmpkg-@typescript-eslint-types-5.58.0.tgz
-https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-5.58.0.tgz -> npmpkg-@typescript-eslint-typescript-estree-5.58.0.tgz
-https://registry.npmjs.org/@typescript-eslint/utils/-/utils-5.58.0.tgz -> npmpkg-@typescript-eslint-utils-5.58.0.tgz
-https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-5.58.0.tgz -> npmpkg-@typescript-eslint-visitor-keys-5.58.0.tgz
+https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-5.59.9.tgz -> npmpkg-@typescript-eslint-eslint-plugin-5.59.9.tgz
+https://registry.npmjs.org/@typescript-eslint/parser/-/parser-5.59.9.tgz -> npmpkg-@typescript-eslint-parser-5.59.9.tgz
+https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-5.59.9.tgz -> npmpkg-@typescript-eslint-scope-manager-5.59.9.tgz
+https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-5.59.9.tgz -> npmpkg-@typescript-eslint-type-utils-5.59.9.tgz
+https://registry.npmjs.org/@typescript-eslint/types/-/types-5.59.9.tgz -> npmpkg-@typescript-eslint-types-5.59.9.tgz
+https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-5.59.9.tgz -> npmpkg-@typescript-eslint-typescript-estree-5.59.9.tgz
+https://registry.npmjs.org/@typescript-eslint/utils/-/utils-5.59.9.tgz -> npmpkg-@typescript-eslint-utils-5.59.9.tgz
+https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-5.59.9.tgz -> npmpkg-@typescript-eslint-visitor-keys-5.59.9.tgz
 https://registry.npmjs.org/acorn/-/acorn-8.8.2.tgz -> npmpkg-acorn-8.8.2.tgz
 https://registry.npmjs.org/acorn-jsx/-/acorn-jsx-5.3.2.tgz -> npmpkg-acorn-jsx-5.3.2.tgz
 https://registry.npmjs.org/aggregate-error/-/aggregate-error-3.1.0.tgz -> npmpkg-aggregate-error-3.1.0.tgz
@@ -190,14 +194,14 @@ https://registry.npmjs.org/es-abstract/-/es-abstract-1.21.2.tgz -> npmpkg-es-abs
 https://registry.npmjs.org/es-set-tostringtag/-/es-set-tostringtag-2.0.1.tgz -> npmpkg-es-set-tostringtag-2.0.1.tgz
 https://registry.npmjs.org/es-shim-unscopables/-/es-shim-unscopables-1.0.0.tgz -> npmpkg-es-shim-unscopables-1.0.0.tgz
 https://registry.npmjs.org/es-to-primitive/-/es-to-primitive-1.2.1.tgz -> npmpkg-es-to-primitive-1.2.1.tgz
-https://registry.npmjs.org/esbuild/-/esbuild-0.17.16.tgz -> npmpkg-esbuild-0.17.16.tgz
+https://registry.npmjs.org/esbuild/-/esbuild-0.17.19.tgz -> npmpkg-esbuild-0.17.19.tgz
 https://registry.npmjs.org/escalade/-/escalade-3.1.1.tgz -> npmpkg-escalade-3.1.1.tgz
 https://registry.npmjs.org/escape-string-regexp/-/escape-string-regexp-4.0.0.tgz -> npmpkg-escape-string-regexp-4.0.0.tgz
-https://registry.npmjs.org/eslint/-/eslint-8.38.0.tgz -> npmpkg-eslint-8.38.0.tgz
+https://registry.npmjs.org/eslint/-/eslint-8.42.0.tgz -> npmpkg-eslint-8.42.0.tgz
 https://registry.npmjs.org/eslint-formatter-autolinkable-stylish/-/eslint-formatter-autolinkable-stylish-1.3.0.tgz -> npmpkg-eslint-formatter-autolinkable-stylish-1.3.0.tgz
 https://registry.npmjs.org/eslint-import-resolver-node/-/eslint-import-resolver-node-0.3.7.tgz -> npmpkg-eslint-import-resolver-node-0.3.7.tgz
 https://registry.npmjs.org/debug/-/debug-3.2.7.tgz -> npmpkg-debug-3.2.7.tgz
-https://registry.npmjs.org/eslint-module-utils/-/eslint-module-utils-2.7.4.tgz -> npmpkg-eslint-module-utils-2.7.4.tgz
+https://registry.npmjs.org/eslint-module-utils/-/eslint-module-utils-2.8.0.tgz -> npmpkg-eslint-module-utils-2.8.0.tgz
 https://registry.npmjs.org/debug/-/debug-3.2.7.tgz -> npmpkg-debug-3.2.7.tgz
 https://registry.npmjs.org/eslint-plugin-import/-/eslint-plugin-import-2.27.5.tgz -> npmpkg-eslint-plugin-import-2.27.5.tgz
 https://registry.npmjs.org/debug/-/debug-3.2.7.tgz -> npmpkg-debug-3.2.7.tgz
@@ -207,11 +211,11 @@ https://registry.npmjs.org/eslint-plugin-local/-/eslint-plugin-local-1.0.0.tgz -
 https://registry.npmjs.org/eslint-plugin-no-null/-/eslint-plugin-no-null-1.0.2.tgz -> npmpkg-eslint-plugin-no-null-1.0.2.tgz
 https://registry.npmjs.org/eslint-plugin-simple-import-sort/-/eslint-plugin-simple-import-sort-10.0.0.tgz -> npmpkg-eslint-plugin-simple-import-sort-10.0.0.tgz
 https://registry.npmjs.org/eslint-scope/-/eslint-scope-5.1.1.tgz -> npmpkg-eslint-scope-5.1.1.tgz
-https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-3.4.0.tgz -> npmpkg-eslint-visitor-keys-3.4.0.tgz
-https://registry.npmjs.org/eslint-scope/-/eslint-scope-7.1.1.tgz -> npmpkg-eslint-scope-7.1.1.tgz
+https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-3.4.1.tgz -> npmpkg-eslint-visitor-keys-3.4.1.tgz
+https://registry.npmjs.org/eslint-scope/-/eslint-scope-7.2.0.tgz -> npmpkg-eslint-scope-7.2.0.tgz
 https://registry.npmjs.org/estraverse/-/estraverse-5.3.0.tgz -> npmpkg-estraverse-5.3.0.tgz
 https://registry.npmjs.org/glob-parent/-/glob-parent-6.0.2.tgz -> npmpkg-glob-parent-6.0.2.tgz
-https://registry.npmjs.org/espree/-/espree-9.5.1.tgz -> npmpkg-espree-9.5.1.tgz
+https://registry.npmjs.org/espree/-/espree-9.5.2.tgz -> npmpkg-espree-9.5.2.tgz
 https://registry.npmjs.org/esquery/-/esquery-1.5.0.tgz -> npmpkg-esquery-1.5.0.tgz
 https://registry.npmjs.org/estraverse/-/estraverse-5.3.0.tgz -> npmpkg-estraverse-5.3.0.tgz
 https://registry.npmjs.org/esrecurse/-/esrecurse-4.3.0.tgz -> npmpkg-esrecurse-4.3.0.tgz
@@ -222,7 +226,7 @@ https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz -> npmpkg
 https://registry.npmjs.org/fast-glob/-/fast-glob-3.2.12.tgz -> npmpkg-fast-glob-3.2.12.tgz
 https://registry.npmjs.org/fast-json-stable-stringify/-/fast-json-stable-stringify-2.1.0.tgz -> npmpkg-fast-json-stable-stringify-2.1.0.tgz
 https://registry.npmjs.org/fast-levenshtein/-/fast-levenshtein-2.0.6.tgz -> npmpkg-fast-levenshtein-2.0.6.tgz
-https://registry.npmjs.org/fast-xml-parser/-/fast-xml-parser-4.2.0.tgz -> npmpkg-fast-xml-parser-4.2.0.tgz
+https://registry.npmjs.org/fast-xml-parser/-/fast-xml-parser-4.2.4.tgz -> npmpkg-fast-xml-parser-4.2.4.tgz
 https://registry.npmjs.org/fastest-levenshtein/-/fastest-levenshtein-1.0.16.tgz -> npmpkg-fastest-levenshtein-1.0.16.tgz
 https://registry.npmjs.org/fastq/-/fastq-1.15.0.tgz -> npmpkg-fastq-1.15.0.tgz
 https://registry.npmjs.org/fetch-blob/-/fetch-blob-3.2.0.tgz -> npmpkg-fetch-blob-3.2.0.tgz
@@ -242,7 +246,7 @@ https://registry.npmjs.org/function.prototype.name/-/function.prototype.name-1.1
 https://registry.npmjs.org/functions-have-names/-/functions-have-names-1.2.3.tgz -> npmpkg-functions-have-names-1.2.3.tgz
 https://registry.npmjs.org/get-caller-file/-/get-caller-file-2.0.5.tgz -> npmpkg-get-caller-file-2.0.5.tgz
 https://registry.npmjs.org/get-func-name/-/get-func-name-2.0.0.tgz -> npmpkg-get-func-name-2.0.0.tgz
-https://registry.npmjs.org/get-intrinsic/-/get-intrinsic-1.2.0.tgz -> npmpkg-get-intrinsic-1.2.0.tgz
+https://registry.npmjs.org/get-intrinsic/-/get-intrinsic-1.2.1.tgz -> npmpkg-get-intrinsic-1.2.1.tgz
 https://registry.npmjs.org/get-symbol-description/-/get-symbol-description-1.0.0.tgz -> npmpkg-get-symbol-description-1.0.0.tgz
 https://registry.npmjs.org/glob/-/glob-8.1.0.tgz -> npmpkg-glob-8.1.0.tgz
 https://registry.npmjs.org/glob-parent/-/glob-parent-5.1.2.tgz -> npmpkg-glob-parent-5.1.2.tgz
@@ -254,6 +258,7 @@ https://registry.npmjs.org/globby/-/globby-11.1.0.tgz -> npmpkg-globby-11.1.0.tg
 https://registry.npmjs.org/gopd/-/gopd-1.0.1.tgz -> npmpkg-gopd-1.0.1.tgz
 https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.11.tgz -> npmpkg-graceful-fs-4.2.11.tgz
 https://registry.npmjs.org/grapheme-splitter/-/grapheme-splitter-1.0.4.tgz -> npmpkg-grapheme-splitter-1.0.4.tgz
+https://registry.npmjs.org/graphemer/-/graphemer-1.4.0.tgz -> npmpkg-graphemer-1.4.0.tgz
 https://registry.npmjs.org/has/-/has-1.0.3.tgz -> npmpkg-has-1.0.3.tgz
 https://registry.npmjs.org/has-bigints/-/has-bigints-1.0.2.tgz -> npmpkg-has-bigints-1.0.2.tgz
 https://registry.npmjs.org/has-flag/-/has-flag-4.0.0.tgz -> npmpkg-has-flag-4.0.0.tgz
@@ -277,7 +282,7 @@ https://registry.npmjs.org/is-bigint/-/is-bigint-1.0.4.tgz -> npmpkg-is-bigint-1
 https://registry.npmjs.org/is-binary-path/-/is-binary-path-2.1.0.tgz -> npmpkg-is-binary-path-2.1.0.tgz
 https://registry.npmjs.org/is-boolean-object/-/is-boolean-object-1.1.2.tgz -> npmpkg-is-boolean-object-1.1.2.tgz
 https://registry.npmjs.org/is-callable/-/is-callable-1.2.7.tgz -> npmpkg-is-callable-1.2.7.tgz
-https://registry.npmjs.org/is-core-module/-/is-core-module-2.12.0.tgz -> npmpkg-is-core-module-2.12.0.tgz
+https://registry.npmjs.org/is-core-module/-/is-core-module-2.12.1.tgz -> npmpkg-is-core-module-2.12.1.tgz
 https://registry.npmjs.org/is-date-object/-/is-date-object-1.0.5.tgz -> npmpkg-is-date-object-1.0.5.tgz
 https://registry.npmjs.org/is-extglob/-/is-extglob-2.1.1.tgz -> npmpkg-is-extglob-2.1.1.tgz
 https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz -> npmpkg-is-fullwidth-code-point-3.0.0.tgz
@@ -297,7 +302,6 @@ https://registry.npmjs.org/is-typed-array/-/is-typed-array-1.1.10.tgz -> npmpkg-
 https://registry.npmjs.org/is-unicode-supported/-/is-unicode-supported-0.1.0.tgz -> npmpkg-is-unicode-supported-0.1.0.tgz
 https://registry.npmjs.org/is-weakref/-/is-weakref-1.0.2.tgz -> npmpkg-is-weakref-1.0.2.tgz
 https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz -> npmpkg-isexe-2.0.0.tgz
-https://registry.npmjs.org/js-sdsl/-/js-sdsl-4.4.0.tgz -> npmpkg-js-sdsl-4.4.0.tgz
 https://registry.npmjs.org/js-yaml/-/js-yaml-4.1.0.tgz -> npmpkg-js-yaml-4.1.0.tgz
 https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-0.4.1.tgz -> npmpkg-json-schema-traverse-0.4.1.tgz
 https://registry.npmjs.org/json-stable-stringify-without-jsonify/-/json-stable-stringify-without-jsonify-1.0.1.tgz -> npmpkg-json-stable-stringify-without-jsonify-1.0.1.tgz
@@ -352,12 +356,12 @@ https://registry.npmjs.org/plur/-/plur-4.0.0.tgz -> npmpkg-plur-4.0.0.tgz
 https://registry.npmjs.org/prelude-ls/-/prelude-ls-1.2.1.tgz -> npmpkg-prelude-ls-1.2.1.tgz
 https://registry.npmjs.org/pretty-ms/-/pretty-ms-8.0.0.tgz -> npmpkg-pretty-ms-8.0.0.tgz
 https://registry.npmjs.org/punycode/-/punycode-2.3.0.tgz -> npmpkg-punycode-2.3.0.tgz
-https://registry.npmjs.org/qs/-/qs-6.11.1.tgz -> npmpkg-qs-6.11.1.tgz
+https://registry.npmjs.org/qs/-/qs-6.11.2.tgz -> npmpkg-qs-6.11.2.tgz
 https://registry.npmjs.org/queue-microtask/-/queue-microtask-1.2.3.tgz -> npmpkg-queue-microtask-1.2.3.tgz
 https://registry.npmjs.org/randombytes/-/randombytes-2.1.0.tgz -> npmpkg-randombytes-2.1.0.tgz
 https://registry.npmjs.org/readdirp/-/readdirp-3.6.0.tgz -> npmpkg-readdirp-3.6.0.tgz
 https://registry.npmjs.org/reduce-flatten/-/reduce-flatten-2.0.0.tgz -> npmpkg-reduce-flatten-2.0.0.tgz
-https://registry.npmjs.org/regexp.prototype.flags/-/regexp.prototype.flags-1.4.3.tgz -> npmpkg-regexp.prototype.flags-1.4.3.tgz
+https://registry.npmjs.org/regexp.prototype.flags/-/regexp.prototype.flags-1.5.0.tgz -> npmpkg-regexp.prototype.flags-1.5.0.tgz
 https://registry.npmjs.org/require-directory/-/require-directory-2.1.1.tgz -> npmpkg-require-directory-2.1.1.tgz
 https://registry.npmjs.org/resolve/-/resolve-1.22.2.tgz -> npmpkg-resolve-1.22.2.tgz
 https://registry.npmjs.org/resolve-from/-/resolve-from-4.0.0.tgz -> npmpkg-resolve-from-4.0.0.tgz
@@ -367,7 +371,7 @@ https://registry.npmjs.org/glob/-/glob-7.2.3.tgz -> npmpkg-glob-7.2.3.tgz
 https://registry.npmjs.org/run-parallel/-/run-parallel-1.2.0.tgz -> npmpkg-run-parallel-1.2.0.tgz
 https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz -> npmpkg-safe-buffer-5.2.1.tgz
 https://registry.npmjs.org/safe-regex-test/-/safe-regex-test-1.0.0.tgz -> npmpkg-safe-regex-test-1.0.0.tgz
-https://registry.npmjs.org/semver/-/semver-7.3.8.tgz -> npmpkg-semver-7.3.8.tgz
+https://registry.npmjs.org/semver/-/semver-7.5.1.tgz -> npmpkg-semver-7.5.1.tgz
 https://registry.npmjs.org/serialize-javascript/-/serialize-javascript-6.0.0.tgz -> npmpkg-serialize-javascript-6.0.0.tgz
 https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz -> npmpkg-shebang-command-2.0.0.tgz
 https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz -> npmpkg-shebang-regex-3.0.0.tgz
@@ -390,7 +394,7 @@ https://registry.npmjs.org/text-table/-/text-table-0.2.0.tgz -> npmpkg-text-tabl
 https://registry.npmjs.org/to-regex-range/-/to-regex-range-5.0.1.tgz -> npmpkg-to-regex-range-5.0.1.tgz
 https://registry.npmjs.org/tr46/-/tr46-0.0.3.tgz -> npmpkg-tr46-0.0.3.tgz
 https://registry.npmjs.org/tsconfig-paths/-/tsconfig-paths-3.14.2.tgz -> npmpkg-tsconfig-paths-3.14.2.tgz
-https://registry.npmjs.org/tslib/-/tslib-2.5.0.tgz -> npmpkg-tslib-2.5.0.tgz
+https://registry.npmjs.org/tslib/-/tslib-2.5.3.tgz -> npmpkg-tslib-2.5.3.tgz
 https://registry.npmjs.org/tsutils/-/tsutils-3.21.0.tgz -> npmpkg-tsutils-3.21.0.tgz
 https://registry.npmjs.org/tslib/-/tslib-1.14.1.tgz -> npmpkg-tslib-1.14.1.tgz
 https://registry.npmjs.org/tunnel/-/tunnel-0.0.6.tgz -> npmpkg-tunnel-0.0.6.tgz
@@ -433,6 +437,10 @@ https://github.com/microsoft/TypeScript/archive/refs/tags/v${PV}.tar.gz
 S="${WORKDIR}/${MY_PN}-${PV}"
 RESTRICT="mirror"
 
+npm_update_lock_install_pre() {
+	enpm install "@types/node@${NPM_SECAUDIT_AT_TYPES_NODE_PV}"
+}
+
 src_install() {
 	npm_src_install
 
@@ -450,3 +458,5 @@ pkg_postinst() {
 }
 
 # OILEDMACHINE-OVERLAY-META:  CREATED-EBUILD
+# OILEDMACHINE-OVERLAY-TEST:  PASSED (test suite) 5.0.4 (20230607)
+# 86474 passing (17m)
