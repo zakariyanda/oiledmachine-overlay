@@ -382,7 +382,7 @@ alsa chromium -clear-config-first doc +encode gdbm jack-audio-connection-kit
 jack2 mold opencl-icd-loader oss pgo pic pipewire proprietary-codecs
 proprietary-codecs-disable proprietary-codecs-disable-nc-developer
 proprietary-codecs-disable-nc-user +re-codecs sndio static-libs test v4l
-wayland r13
+wayland r14
 
 trainer-audio-cbr
 trainer-audio-lossless
@@ -1292,10 +1292,11 @@ PATCHES=(
 	"${FILESDIR}/chromium-r1.patch"
 	"${FILESDIR}/${PN}-5.0-backport-ranlib-build-fix.patch"
 	"${DISTDIR}/${PN}-c6fdbe2.patch"
-	"${FILESDIR}/${PN}-5.1.2-allow-7regs.patch"
+	"${FILESDIR}/extra-patches/${PN}-5.1.2-allow-7regs.patch"				# Added by oiledmachine-overlay
 	"${FILESDIR}/${PN}-4.4.3-clang-14-ff_seek_frame_binary-crash.patch"
-	"${FILESDIR}/${PN}-5.1.2-configure-non-free-options.patch"
+	"${FILESDIR}/extra-patches/${PN}-5.1.2-configure-non-free-options.patch"		# Added by oiledmachine-overlay
 	"${FILESDIR}/${PN}-4.4.4-wint-conversion-vulkan.patch"
+	"${FILESDIR}/${PN}-4.4.4-fix-build-svt-av1-1.5.0.patch"
 )
 
 MULTILIB_WRAPPED_HEADERS=(
