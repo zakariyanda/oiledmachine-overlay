@@ -40,7 +40,7 @@ DESCRIPTION="A social music platform"
 HOMEPAGE="https://www.spotify.com"
 LICENSE="Spotify BSD"
 KEYWORDS="~amd64"
-SLOT="0"
+SLOT="0/testing"
 
 # Dropped pax-kernel USE flag because of the license plus the CEF version used
 # is already EOL.  Use the web version instead for the secure version.
