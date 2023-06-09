@@ -23,7 +23,7 @@ EAPI=8
 # http://repository.spotify.com/dists/testing/non-free/binary-amd64/Packages
 #
 
-# For depends see:
+# For *DEPENDs see:
 # https://github.com/chromium/chromium/tree/112.0.5615.165/build/linux/sysroot_scripts/generated_package_lists
 # https://github.com/chromium/chromium/blob/112.0.5615.165/build/install-build-deps.sh#L237
 
@@ -52,7 +52,7 @@ emoji ffmpeg libnotify pulseaudio vaapi wayland zenity +X
 "
 if [[ ${PV} =~ 9999 ]] ; then
 	IUSE+="
-		-extra-dep-checks +stable beta
+		-extra-dep-checks
 	"
 	# verify-gpg-key implied enabled
 else
@@ -64,11 +64,6 @@ fi
 REQUIRED_USE+="
 	|| ( wayland X )
 "
-if [[ ${PV} =~ 9999 ]] ; then
-	REQUIRED_USE+="
-		^^ ( stable beta )
-	"
-fi
 RESTRICT="mirror strip"
 
 # Support based on (20.04) LTS mainly but older LTSs may be supported.
@@ -402,8 +397,7 @@ declare -A atabs=(
 pkg_setup() {
 	local configuration_desc
 	if [[ ${PV} =~ 9999 ]] ; then
-		use stable && CONFIGURATION="stable"
-		use beta && CONFIGURATION="testing"
+		CONFIGURATION="testing"
 		export FN_INRELEASE="${PN}-${PV}-${CONFIGURATION}-InRelease"
 		export FN_PACKAGES="${PN}-${PV}-${CONFIGURATION}-Packages"
 	fi
@@ -1128,6 +1122,6 @@ pkg_postrm() {
 # wayland:  pass
 # audio podcasts:  pass
 # emoji render:  pass
-# UK audio podcast(s):  fail with ffmpeg 4.4.x and 5.1.x, but works with ${PN}-1.1.84.716 with ffmpeg 4.4.x
+# UK audio podcast(s):  fail with ffmpeg 4.4.x and 5.1.x
 # video podcasts:  pass
 # typical songs:  pass
