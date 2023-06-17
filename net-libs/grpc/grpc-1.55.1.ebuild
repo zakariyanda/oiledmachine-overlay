@@ -38,7 +38,7 @@ r2
 "
 SLOT_MAJ="0"
 SLOT="${SLOT_MAJ}/32.155" # 0/$gRPC_CORE_SOVERSION.$(ver_cut 1-2 $PACKAGE_VERSION | sed -e "s|.||g")
-# third_party last update: 20230328
+# third_party last update: 20230518
 RDEPEND+="
 	>=dev-cpp/abseil-cpp-20230125.3:0/20230125[${MULTILIB_USEDEP},cxx17(+)]
 	>=dev-libs/openssl-1.1.1g:0=[-bindist(-),${MULTILIB_USEDEP}]
