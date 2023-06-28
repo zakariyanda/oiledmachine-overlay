@@ -4,7 +4,7 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{9..11} )
+PYTHON_COMPAT=( python3_{10..12} )
 inherit check-reqs cmake flag-o-matic llvm llvm.org python-any-r1
 inherit llvm-ebuilds
 
@@ -110,19 +110,11 @@ SANITIZER_REQUIRED_USE="
 				x86
 			)
 		)
-		kernel_Winnt? (
-			|| (
-				amd64
-				x86
-			)
-		)
 		!elibc_bionic? (
 			!kernel_linux? (
-				!kernel_Winnt? (
-					|| (
-						amd64
-						arm64
-					)
+				|| (
+					amd64
+					arm64
 				)
 			)
 		)
@@ -165,13 +157,10 @@ SANITIZER_REQUIRED_USE="
 		)
 	)
 	orc? (
-		!kernel_Winnt
-		!kernel_Winnt? (
-			|| (
-				amd64
-				arm
-				arm64
-			)
+		|| (
+			amd64
+			arm
+			arm64
 		)
 	)
 	profile? (

@@ -4,7 +4,7 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{9..11} )
+PYTHON_COMPAT=( python3_{10..12} )
 UOPTS_BOLT_DISABLE_BDEPEND=1
 UOPTS_SUPPORT_TBOLT=0
 UOPTS_SUPPORT_TPGO=0
@@ -760,15 +760,6 @@ _src_compile() {
 
 	# Includes pgt_build_self
 	cmake_build distribution
-
-	# Provide a symlink for tests.
-	if [[ ! -L ${WORKDIR}/lib/clang ]]; then
-		mkdir -p "${WORKDIR}"/lib || die
-		ln -s \
-			"${BUILD_DIR}/$(get_libdir)/clang" \
-			"${WORKDIR}"/lib/clang \
-			|| die
-	fi
 }
 
 src_compile() {
