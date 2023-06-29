@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+  <maintainer type="person">
+    <!-- Ebuild fork on the oiledmachine-overlay -->
+    <email>orsonteodoro@hotmail.com</email>
+    <name>Orson Teodoro</name>
+  </maintainer>
+  <maintainer type="project">
+    <!-- Ebuild originator -->
+    <email>llvm@gentoo.org</email>
+  </maintainer>
+  <upstream>
+    <remote-id type="github">llvm/llvm-project</remote-id>
+  </upstream>
+  <!--
+
+    oiledmachine-overlay notes:
+
+    Ebuild fork to add fallback-commit to live (x.x.x.9999) ebuilds.
+
+  -->
+  <use>
+    <flag name="default-compiler-rt">
+      Use compiler-rt + libunwind instead of libgcc as the default rtlib for
+      clang
+    </flag>
+    <flag name="default-libcxx">
+      Use libc++ instead of libstdc++ as the default stdlib for clang
+    </flag>
+    <flag name="default-lld">
+      Use lld as the default linker for clang
+    </flag>
+    <flag name="fallback-commit">
+      Rollback commit for reliable working patches and for missing symbols
+      avoidance.
+    </flag>
+    <flag name="stricter">
+      Default to stricter behavior known from newer clang versions, turning more
+      warnings into errors
+    </flag>
+  </use>
+</pkgmetadata>

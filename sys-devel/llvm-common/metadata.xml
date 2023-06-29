@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
+  <maintainer type="person">
+    <!-- Ebuild fork on the oiledmachine-overlay -->
+    <email>orsonteodoro@hotmail.com</email>
+    <name>Orson Teodoro</name>
+  </maintainer>
   <maintainer type="project">
     <!-- Ebuild originator -->
     <email>llvm@gentoo.org</email>
@@ -8,4 +13,17 @@
   <upstream>
     <remote-id type="github">llvm/llvm-project</remote-id>
   </upstream>
+  <!--
+
+    oiledmachine-overlay notes:
+
+    Ebuild fork to add fallback-commit to live (x.x.x.9999) ebuilds.
+
+  -->
+  <use>
+    <flag name="fallback-commit">
+      Rollback commit for reliable working patches and for missing symbols
+      avoidance.
+    </flag>
+  </use>
 </pkgmetadata>
