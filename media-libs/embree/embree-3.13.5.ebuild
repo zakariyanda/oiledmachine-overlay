@@ -13,11 +13,18 @@ DESCRIPTION="Collection of high-performance ray tracing kernels"
 HOMEPAGE="https://github.com/embree/embree"
 LICENSE="
 	Apache-2.0
-	static-libs? ( BSD BZIP2 MIT ZLIB )
-	tutorials? ( Apache-2.0 MIT )
+	static-libs? (
+		BSD
+		BZIP2
+		MIT
+		ZLIB
+	)
+	tutorials? (
+		Apache-2.0
+		MIT
+	)
 "
 KEYWORDS="~amd64 ~arm64 ~x86"
-SRC_URI="https://github.com/embree/embree/archive/v${PV}.tar.gz -> ${P}.tar.gz"
 SLOT_MAJ="3"
 SLOT="${SLOT_MAJ}/${PV}"
 
@@ -32,7 +39,10 @@ X86_CPU_FLAGS=(
 	sse2:sse2
 	sse4_2:sse4_2
 )
-ARM_CPU_FLAGS=( neon:neon neon2x:neon2x )
+ARM_CPU_FLAGS=(
+	neon:neon
+	neon2x:neon2x
+)
 CPU_FLAGS=(
 	${ARM_CPU_FLAGS[@]/#/cpu_flags_arm_}
 	${X86_CPU_FLAGS[@]/#/cpu_flags_x86_}
@@ -91,8 +101,12 @@ REQUIRED_USE+="
 	cpu_flags_x86_sse4_2? (
 		cpu_flags_x86_sse2
 	)
-	pgo? ( tutorials )
-	|| ( ${CPU_FLAGS[@]%:*} )
+	pgo? (
+		tutorials
+	)
+	|| (
+		${CPU_FLAGS[@]%:*}
+	)
 "
 # For ISAs, see https://github.com/embree/embree/blob/v3.13.4/common/sys/sysinfo.h#L153
 # All flags required for proper reporting in
@@ -106,8 +120,7 @@ ONETBB_SLOT="0"
 LEGACY_TBB_SLOT="2"
 # 15.0.1 -xCOMMON-AVX512
 BDEPEND+="
-	>=dev-util/cmake-3.1.0
-	ispc? ( >=dev-lang/ispc-1.17.0 )
+	>=dev-util/cmake-3.2.0
 	virtual/pkgconfig
 	clang? (
 		>=sys-devel/clang-${MIN_CLANG_V}
@@ -133,6 +146,9 @@ BDEPEND+="
 			>=sys-devel/gcc-${MIN_GCC_V_AVX512SKX}
 		)
 	)
+	ispc? (
+		>=dev-lang/ispc-1.17.0
+	)
 "
 # See .gitlab-ci.yml (track: release-linux-x64-Release)
 DEPEND+="
@@ -140,25 +156,31 @@ DEPEND+="
 	virtual/opengl
 	tbb? (
 		|| (
-			>=dev-cpp/tbb-2021.2.0:${ONETBB_SLOT}=
 			(
 				!<dev-cpp/tbb-2021:0=
-				 <dev-cpp/tbb-2021:${LEGACY_TBB_SLOT}=
+				<dev-cpp/tbb-2021:${LEGACY_TBB_SLOT}=
 			)
+			>=dev-cpp/tbb-2021.2.0:${ONETBB_SLOT}=
 		)
 	)
 	tutorials? (
-		media-libs/libpng:0=
 		<media-libs/openimageio-2.3.5.0[-cxx17(-),-abi8-compat,-abi9-compat]
+		media-libs/libpng:0=
 		virtual/jpeg:0
 	)
 "
-RDEPEND+=" ${DEPEND}"
+RDEPEND+="
+	${DEPEND}
+"
 BDEPEND+="
 	pgo? (
 		x11-base/xorg-server[xvfb]
 		x11-apps/xhost
 	)
+"
+SRC_URI="
+https://github.com/embree/embree/archive/v${PV}.tar.gz
+	-> ${P}.tar.gz
 "
 DOCS=( CHANGELOG.md README.md readme.pdf )
 CMAKE_BUILD_TYPE=Release
