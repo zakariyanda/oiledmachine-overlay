@@ -53,7 +53,9 @@ RDEPEND="
 	offload? (
 		dev-libs/libffi:=[${MULTILIB_USEDEP}]
 		~sys-devel/llvm-${PV}[${MULTILIB_USEDEP}]
-		llvm_targets_AMDGPU? ( dev-libs/rocr-runtime:= )
+		llvm_targets_AMDGPU? (
+			mdev-libs/rocr-runtime:=
+		)
 	)
 "
 # Tests:
@@ -95,7 +97,9 @@ LLVM_COMPONENTS=(
 llvm.org_set_globals
 
 kernel_pds_check() {
-	if use kernel_linux && kernel_is -lt 4 15 && kernel_is -ge 4 13; then
+	if use kernel_linux \
+		&& kernel_is -lt 4 15 \
+		&& kernel_is -ge 4 13 ; then
 		local CONFIG_CHECK="~!SCHED_PDS"
 		local ERROR_SCHED_PDS="\
 PDS scheduler versions >= 0.98c < 0.98i (e.g. used in kernels >= 4.13-pf11
