@@ -173,12 +173,12 @@ PDEPEND+="
 	)
 "
 PATCHES=(
-	"${FILESDIR}"/${PN}-16.12.0-jinja_collections_abc.patch
-	"${FILESDIR}"/${PN}-12.22.5-shared_c-ares_nameser_h.patch
-	"${FILESDIR}"/${PN}-15.2.0-global-npm-config.patch
-	"${FILESDIR}"/${PN}-16.13.2-lto-update.patch
-	"${FILESDIR}"/${PN}-16.13.2-support-clang-pgo.patch
-	"${FILESDIR}"/${PN}-19.3.0-v8-oflags.patch
+	"${FILESDIR}/${PN}-16.12.0-jinja_collections_abc.patch"
+	"${FILESDIR}/${PN}-12.22.5-shared_c-ares_nameser_h.patch"
+	"${FILESDIR}/${PN}-15.2.0-global-npm-config.patch"
+	"${FILESDIR}/${PN}-16.13.2-lto-update.patch"
+	"${FILESDIR}/${PN}-16.13.2-support-clang-pgo.patch"
+	"${FILESDIR}/${PN}-19.3.0-v8-oflags.patch"
 )
 if [[ -d "${WORKDIR}/node-v${PV}" ]] ; then
 	S="${WORKDIR}/node-v${PV}"
