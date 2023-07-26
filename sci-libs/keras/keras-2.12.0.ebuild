@@ -37,11 +37,14 @@ PROTOBUF_SLOT="0/32"
 #	>=sci-libs/keras-preprocessing-1.1.2[${PYTHON_USEDEP}]
 RDEPEND="
 	(
-		$(python_gen_cond_dep '<dev-python/numpy-1.24[${PYTHON_USEDEP}]' python3_{9..10})
-		$(python_gen_cond_dep '>=dev-python/numpy-1.22.0[${PYTHON_USEDEP}]' python3_{9..10})
+		$(python_gen_cond_dep '
+			>=dev-python/numpy-1.22.0[${PYTHON_USEDEP}]
+		' python3_{9..10})
 	)
 	(
-		$(python_gen_cond_dep '>=dev-python/numpy-1.23.2[${PYTHON_USEDEP}]' python3_11)
+		$(python_gen_cond_dep '
+			>=dev-python/numpy-1.23.2[${PYTHON_USEDEP}]
+		' python3_11)
 	)
 	=sci-libs/tensorflow-2.12*[${PYTHON_USEDEP},python]
 	>=dev-python/six-1.16.0[${PYTHON_USEDEP}]
