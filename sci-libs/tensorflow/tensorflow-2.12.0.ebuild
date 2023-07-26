@@ -5,27 +5,6 @@
 # SECURITY:  Bump every minor version.  Several CVEs announced:
 # https://github.com/tensorflow/tensorflow/releases/tag/v2.11.1
 
-#
-# About testing:
-#
-# If you used PYTHON_TARGETS="python3_10 python3_11" in make.conf, you need to
-# do the following:
-#
-# 1. Add "sci-libs/tensorflow python python_targets_python3_9 -python_targets_python3_10 -python_targets_python3_11 test" to package.use.
-#
-# 2. Disable USE flags for python_targets_python3_10 python_targets_python3_11
-# some rows in python? in *DEPENDs section.  These are connected to grpcio,
-# grpcio-testing, grpcio-tools, protobuf, protobuf-python.
-#
-# 3. Uninstall packages related to slotting issues.
-#
-# 4. Hard mask/block some python ebuilds in from the distro overlay due to
-# missing python3.9 support in PYTHON_COMPAT.
-#
-# 5. Remerge the this package and dependencies.
-# (emerge -1vuDN =tensorflow-2.12.0)
-#
-
 EAPI=8
 
 MY_PV=${PV/_rc/-rc}
@@ -75,28 +54,57 @@ DESCRIPTION="Computation framework using data flow graphs for scalable machine \
 learning"
 HOMEPAGE="https://www.tensorflow.org/"
 THIRD_PARTY_LICENSES="
-	( all-rights-reserved Apache-2.0 )
-	( BSD BSD-2 PSF Apache-2.0 MIT )
-	( Unicode-DFS-2016 icu-63.2 )
-	( MPL-2.0 BSD minpack )
-	ooura
+	(
+		all-rights-reserved
+		Apache-2.0
+	)
+	(
+		Apache-2.0
+		BSD
+		BSD-2
+		MIT
+		PSF
+	)
+	(
+		icu-63.2
+		Unicode-DFS-2016
+	)
+	(
+		BSD
+		minpack
+		MPL-2.0
+	)
 	BSD
+	ooura
 "
 THIRD_PARTY_LICENSES_BAZEL_EXTERNAL_DOWNLOADS="
-	( Apache-2.0-with-LLVM-exceptions all-rights-reserved Boost-1.0 )
-	( MIT NCSA )
+	(
+		all-rights-reserved
+		Apache-2.0-with-LLVM-exceptions
+		Boost-1.0
+	)
+	(
+		MIT
+		NCSA
+	)
 	ISC
 	MIT
 	Unicode-DFS-2016
-	|| ( CC0-1.0 Apache-2.0 )
+	|| (
+		Apache-2.0
+		CC0-1.0
+	)
 "
 LICENSE="
 	${THIRD_PARTY_LICENSES}
 	${THIRD_PARTY_LICENSES_BAZEL_EXTERNAL_DOWNLOADS}
 	custom
+	(
+		all-rights-reserved
+		Apache-2.0
+	)
 	Apache-2.0
 	BSD-2
-	( all-rights-reserved Apache-2.0 )
 "
 # From src_unpack() only
 # ( all-rights-reserved Apache-2.0 ) - tools/lib_package/concat_licenses.sh ; \
@@ -165,7 +173,7 @@ IUSE+=" ${CPU_USE_FLAGS_X86[@]/#/cpu_flags_x86_}"
 # https://github.com/tensorflow/runtime/blob/91d765cad5599f9710973d3e34d4dc22583e2e79/third_party/rules_cuda/cuda/dependencies.bzl#L41	# cc_rules
 # https://github.com/tensorflow/runtime/blob/91d765cad5599f9710973d3e34d4dc22583e2e79/third_party/rules_cuda/cuda/dependencies.bzl#L66	# platforms
 # https://github.com/tensorflow/tensorflow/blob/v2.12.0/.bazelversion
-# https://github.com/tensorflow/tensorflow/blob/v2.12.0/configure.py#L33
+# https://github.com/tensorflow/tensorflow/blob/v2.12.0/configure.py#L33                                                        # cuda version
 # https://github.com/tensorflow/tensorflow/blob/v2.12.0/tensorflow/lite/tools/cmake/modules/eigen.cmake
 # https://github.com/tensorflow/tensorflow/blob/v2.12.0/tensorflow/tools/dockerfiles/partials/ubuntu/nvidia.partial.Dockerfile	# cuda/cudnn major.minor versions
 # https://github.com/tensorflow/tensorflow/blob/v2.12.0/tensorflow/tools/ci_build/release/requirements_common.txt		# python deps versions ; pinned
@@ -202,7 +210,7 @@ IUSE+=" ${CPU_USE_FLAGS_X86[@]/#/cpu_flags_x86_}"
 
 ABSEIL_PY_PV="1.0.0"		# From https://github.com/tensorflow/tensorflow/blob/v2.12.0/tensorflow/workspace2.bzl
 APPLE_SUPPORT_PV="1.1.0"	# From https://github.com/tensorflow/tensorflow/blob/v2.12.0/tensorflow/workspace2.bzl
-CUDA_PV="11.8"			# From https://github.com/tensorflow/tensorflow/blob/v2.12.0/tensorflow/tools/dockerfiles/partials/ubuntu/nvidia.partial.Dockerfile
+CUDA_PV="11.8"			# From https://github.com/tensorflow/tensorflow/blob/v2.12.0/tensorflow/tools/pip_package/setup.py#L365
 BAZEL_SKYLIB_PV="1.3.0"		# From https://github.com/tensorflow/tensorflow/blob/v2.12.0/tensorflow/workspace3.bzl
 CUB_PV="1.9.9"			# From https://github.com/tensorflow/tensorflow/blob/v2.12.0/tensorflow/workspace2.bzl
 CUDNN_FRONTEND_PV="0.7.3"	# From https://github.com/tensorflow/tensorflow/blob/v2.12.0/tensorflow/workspace2.bzl
@@ -303,7 +311,7 @@ https://storage.googleapis.com/mirror.tensorflow.org/docs.python.org/2.7/_source
 	)
 "
 
-TF_PATCHES="2.11.0" # Temporary
+TF_PATCHES="2.12.0"
 #TF_PATCHES="${PVR}"
 SRC_URI="
 ${bazel_external_uris}
@@ -328,6 +336,7 @@ CUDA_CDEPEND="
 "
 
 # Missing extension package for TF_ENABLE_ONEDNN_OPTS=1
+# The grpcio slots below are limited by protobuf:0/32.
 RDEPEND="
 	!alt-ssl? (
 		>=dev-libs/openssl-3:0=
@@ -337,10 +346,14 @@ RDEPEND="
 		=net-libs/grpc-1.50*:=
 		=net-libs/grpc-1.51*:=
 		=net-libs/grpc-1.52*:=
+		=net-libs/grpc-1.53*:=
+		=net-libs/grpc-1.54*:=
+		=net-libs/grpc-1.55*:=
+		=net-libs/grpc-1.56*:=
 	)
+	>=dev-cpp/abseil-cpp-20220623.0:0/20220623
 	>=dev-db/lmdb-0.9.29
 	>=dev-db/sqlite-3.40.1
-	>=dev-cpp/abseil-cpp-20220623.0:0/20220623
 	>=dev-libs/double-conversion-3.2.0
 	>=dev-libs/icu-69.1:=
 	>=dev-libs/jsoncpp-1.9.5:=
@@ -402,6 +415,10 @@ RDEPEND="
 			=dev-python/grpcio-1.50*:=[${PYTHON_USEDEP}]
 			=dev-python/grpcio-1.51*:=[${PYTHON_USEDEP}]
 			=dev-python/grpcio-1.52*:=[${PYTHON_USEDEP}]
+			=dev-python/grpcio-1.53*:=[${PYTHON_USEDEP}]
+			=dev-python/grpcio-1.54*:=[${PYTHON_USEDEP}]
+			=dev-python/grpcio-1.55*:=[${PYTHON_USEDEP}]
+			=dev-python/grpcio-1.56*:=[${PYTHON_USEDEP}]
 		)
 		>=dev-python/six-1.12.0[${PYTHON_USEDEP}]
 		>=dev-python/termcolor-1.1.0[${PYTHON_USEDEP}]
@@ -714,10 +731,6 @@ src_unpack() {
 	unpack "${P}.tar.gz"
 	unpack tensorflow-patches-${TF_PATCHES}.tar.bz2
 	bazel_load_distfiles "${bazel_external_uris}"
-
-	# Fix patches
-	cp -a "${FILESDIR}/2.12.0/0003-mkl_dnn-Must-link-against-libm-for-round-and-log2.patch" "${WORKDIR}/patches" || die
-	cp -a "${FILESDIR}/2.12.0/0005-Relax-setup.py-version-requirements.patch" "${WORKDIR}/patches" || die
 }
 
 setup_linker() {
@@ -855,8 +868,8 @@ einfo "Preventing stall.  Removing -Os."
 
 	bazel_setup_bazelrc
 
+	cp -a "${FILESDIR}/${PV}/"*".patch" "${WORKDIR}/patches" || die
 	eapply "${WORKDIR}/patches/"*".patch"
-	die
 
 	# Relax version checks in setup.py
 	sed -i "/^    '/s/==/>=/g" tensorflow/tools/pip_package/setup.py || die
