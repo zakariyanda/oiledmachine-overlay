@@ -23,13 +23,14 @@ LICENSE="MIT"
 KEYWORDS="~amd64 ~arm ~arm64 ~mips ~mips64 ~ppc ~ppc64 ~x86"
 SLOT="0/$(ver_cut 1-2 ${PV})"
 IUSE+=" fallback-commit"
-DEPEND+="
-"
 RDEPEND+="
-	${DEPEND}
+"
+DEPEND+="
+	${RDEPEND}
 "
 BDEPEND+="
 	>=dev-python/setuptools-42[${PYTHON_USEDEP}]
+	dev-python/wheel[${PYTHON_USEDEP}]
 "
 SRC_URI="
 "
@@ -42,10 +43,6 @@ unpack_live() {
 	fi
 	git-r3_fetch
 	git-r3_checkout
-}
-
-src_unpack() {
-	unpack_live
 	local actual_pv=$(grep -r -e "version=" "${S}/setup.py" \
 		| cut -f 2 -d '"')
 	local expected_pv=$(ver_cut 1-3 ${PV})
@@ -60,6 +57,10 @@ eerror "Use the fallback-commit to continue."
 eerror
 		die
 	fi
+}
+
+src_unpack() {
+	unpack_live
 }
 
 # OILEDMACHINE-OVERLAY-META:  CREATED-EBUILD
