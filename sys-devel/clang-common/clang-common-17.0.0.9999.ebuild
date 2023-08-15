@@ -54,7 +54,7 @@ PDEPEND="
 		)
 	)
 	default-libcxx? (
-		>=sys-libs/libcxx-${PV}
+		>=sys-libs/libcxx-${PV}[static-libs]
 	)
 	default-lld? (
 		sys-devel/lld
