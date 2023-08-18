@@ -7,7 +7,7 @@ EAPI=8
 MY_PN="io"
 
 DISTUTILS_USE_PEP517="setuptools"
-PYTHON_COMPAT=( python3_{8..11} )
+PYTHON_COMPAT=( python3_{10..11} )
 inherit distutils-r1
 
 DESCRIPTION="Dataset, streaming, and file system extensions maintained by \
@@ -22,6 +22,7 @@ KEYWORDS="~amd64 ~arm ~arm64 ~mips ~mips64 ~ppc ~ppc64 ~x86"
 SLOT="0/$(ver_cut 1-2 ${PV})"
 IUSE+=" doc tensorflow-io-gcs-filesystem test"
 #IUSE+=" doc tensorflow-io-gcs-filesystem test"
+# See https://github.com/tensorflow/io/blob/v0.32.0/README.md#tensorflow-version-compatibility
 DEPEND+="
 	=sci-libs/tensorflow-2.12*[${PYTHON_USEDEP}]
 "
