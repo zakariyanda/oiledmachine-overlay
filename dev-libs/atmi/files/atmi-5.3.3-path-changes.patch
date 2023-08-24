@@ -1,6 +1,6 @@
 diff -urp src.orig/atmi-backward-compat.cmake src/atmi-backward-compat.cmake
 --- src.orig/atmi-backward-compat.cmake	2022-11-17 12:10:28.000000000 -0800
-+++ src/atmi-backward-compat.cmake	2023-08-21 11:48:46.625173257 -0700
++++ src/atmi-backward-compat.cmake	2023-08-24 14:46:03.891868129 -0700
 @@ -24,10 +24,10 @@ set(ATMI_WRAPPER_DIR ${ATMI_BUILD_DIR}/w
  set(ATMI_WRAPPER_INC_DIR ${ATMI_WRAPPER_DIR}/include)
  set(ATMI_WRAPPER_BIN_DIR ${ATMI_WRAPPER_DIR}/bin)
@@ -15,9 +15,70 @@ diff -urp src.orig/atmi-backward-compat.cmake src/atmi-backward-compat.cmake
    set(ROCM_LIB_DIR "${CMAKE_INSTALL_LIBDIR}")
  endif()
  set(ATMI_WRAPPER_LIB_DIR ${ATMI_WRAPPER_DIR}/${ATMI_LIB_DIR})
+@@ -66,9 +66,9 @@ function(create_header_template)
+ #define @include_guard@
+ 
+ #if defined(_MSC_VER)
+-#pragma message(\"This file is deprecated. Use file from include path /opt/rocm-ver/include/ and prefix with atmi\")
++#pragma message(\"This file is deprecated. Use file from include path /usr/include/ and prefix with atmi\")
+ #elif defined(__GNUC__)
+-#warning \"This file is deprecated. Use file from include path /opt/rocm-ver/include/ and prefix with atmi\"
++#warning \"This file is deprecated. Use file from include path /usr/include/ and prefix with atmi\"
+ #endif
+ 
+ @include_statements@
+Only in src: atmi-backward-compat.cmake.orig
+Only in src: atmi-backward-compat.cmake.rej
+diff -urp src.orig/CMakeLists.txt src/CMakeLists.txt
+--- src.orig/CMakeLists.txt	2022-11-17 12:10:28.000000000 -0800
++++ src/CMakeLists.txt	2023-08-24 14:45:12.391866851 -0700
+@@ -32,7 +32,8 @@ set (atmi_VERSION_MINOR 5)
+ ################################################################################
+ if ( NOT DEFINED CMAKE_INSTALL_PREFIX )
+ if (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+-  set (CMAKE_INSTALL_PREFIX "/opt/rocm" CACHE PATH "default install path" FORCE )
++  set (CMAKE_INSTALL_PREFIX "/usr" CACHE PATH "default install path" FORCE )
++#_cmake_modify_IGNORE   set (CMAKE_INSTALL_PREFIX "/usr" CACHE PATH "default install path" FORCE )
+ endif()
+ endif()
+ 
+@@ -48,7 +49,7 @@ else()
+   if(HSA_DIR)
+     set(ROC_DIR ${HSA_DIR})
+   else()
+-    set(ROC_DIR "/opt/rocm")
++    set(ROC_DIR "/usr")
+   endif()
+ endif()
+ 
+@@ -107,7 +108,7 @@ set ( CPACK_RESOURCE_FILE_LICENSE "${CMA
+ install( FILES ${CPACK_RESOURCE_FILE_LICENSE} DESTINATION ${CMAKE_INSTALL_DOCDIR} COMPONENT runtime )
+ 
+ if ( NOT DEFINED CPACK_PACKAGING_INSTALL_PREFIX )
+-    set ( CPACK_PACKAGING_INSTALL_PREFIX /opt/rocm )
++    set ( CPACK_PACKAGING_INSTALL_PREFIX /usr )
+ endif()
+ set ( CPACK_GENERATOR "RPM;DEB" CACHE STRING "CPACK Generator to use, e.g. DEB;RPM")
+ 
+@@ -167,3 +168,14 @@ set ( CPACK_COMPONENTS_ALL_IN_ONE_PACKAG
+ 
+ ## Include packaging
+ include ( CPack )
++
++message(STATUS "<<< Gentoo configuration >>>
++Build type      ${CMAKE_BUILD_TYPE}
++Install path    ${CMAKE_INSTALL_PREFIX}
++Compiler flags:
++C               ${CMAKE_C_FLAGS}
++C++             ${CMAKE_CXX_FLAGS}
++Linker flags:
++Executable      ${CMAKE_EXE_LINKER_FLAGS}
++Module          ${CMAKE_MODULE_LINKER_FLAGS}
++Shared          ${CMAKE_SHARED_LINKER_FLAGS}\n")
+Only in src: CMakeLists.txt.orig
 diff -urp src.orig/cmake_modules/FindLibElf.cmake src/cmake_modules/FindLibElf.cmake
 --- src.orig/cmake_modules/FindLibElf.cmake	2022-11-17 12:10:28.000000000 -0800
-+++ src/cmake_modules/FindLibElf.cmake	2023-08-21 11:47:33.601171446 -0700
++++ src/cmake_modules/FindLibElf.cmake	2023-08-24 14:45:12.391866851 -0700
 @@ -23,8 +23,8 @@ find_library (LIBELF_LIBRARIES
      elf
      PATHS
@@ -31,7 +92,16 @@ diff -urp src.orig/cmake_modules/FindLibElf.cmake src/cmake_modules/FindLibElf.c
  
 diff -urp src.orig/cmake_modules/FindROCm.cmake src/cmake_modules/FindROCm.cmake
 --- src.orig/cmake_modules/FindROCm.cmake	2022-11-17 12:10:28.000000000 -0800
-+++ src/cmake_modules/FindROCm.cmake	2023-08-21 11:47:33.601171446 -0700
++++ src/cmake_modules/FindROCm.cmake	2023-08-24 14:47:07.043869696 -0700
+@@ -20,7 +20,7 @@ find_path(
+   HINTS
+     ${ROC_DIR}/include
+     ${ROCR_DIR}/include
+-    /opt/rocm/include
++    /usr/include
+     ENV CPATH
+ )
+ 
 @@ -28,14 +28,14 @@ find_library(
    ROCR_LIBRARY
      hsa-runtime64
@@ -44,7 +114,7 @@ diff -urp src.orig/cmake_modules/FindROCm.cmake src/cmake_modules/FindROCm.cmake
      ${ROCR_DIR}
 -    /opt/rocm/lib
 -    /usr/local/lib
-+    /opt/rocm/@LIBDIR@
++    /usr/@LIBDIR@
 +    /usr/local/@LIBDIR@
      /usr/lib/x86_64-linux-gnu
 -    /usr/lib
@@ -64,7 +134,7 @@ diff -urp src.orig/cmake_modules/FindROCm.cmake src/cmake_modules/FindROCm.cmake
      ${ROCT_DIR}
 -    /opt/rocm/lib
 -    /usr/local/lib
-+    /opt/rocm/@LIBDIR@
++    /usr/@LIBDIR@
 +    /usr/local/@LIBDIR@
      /usr/lib/x86_64-linux-gnu
 -    /usr/lib
@@ -72,9 +142,29 @@ diff -urp src.orig/cmake_modules/FindROCm.cmake src/cmake_modules/FindROCm.cmake
      ENV LIBRARY_PATH
      ENV LD_LIBRARY_PATH
  )
+@@ -65,7 +65,7 @@ if(NOT ROCM_VERSION)
+ # Until then, set the ROCm version to 0.0.0 as default.
+ #   file(GLOB version_files
+ #       LIST_DIRECTORIES false
+-#       /opt/rocm/.info/version*
++#       /usr/.info/version*
+ #       )
+ #   list(GET version_files 0 version_file)
+ #   # Compute the version
+@@ -77,7 +77,7 @@ if(NOT ROCM_VERSION)
+ #       ERROR_STRIP_TRAILING_WHITESPACE
+ #       )
+ #   if(NOT _rocm_error)
+-#     set(ROCM_VERSION ${_rocm_version} CACHE STRING "Version of ROCm as found in /opt/rocm/.info/version*")
++#     set(ROCM_VERSION ${_rocm_version} CACHE STRING "Version of ROCm as found in /usr/.info/version*")
+ #   else()
+ #     set(ROCM_VERSION "0.0.0" CACHE STRING "Version of ROCm set to default")
+ #   endif()
+Only in src/cmake_modules: FindROCm.cmake.orig
+Only in src/cmake_modules: FindROCm.cmake.rej
 diff -urp src.orig/compiler/CMakeLists.txt src/compiler/CMakeLists.txt
 --- src.orig/compiler/CMakeLists.txt	2022-11-17 12:10:28.000000000 -0800
-+++ src/compiler/CMakeLists.txt	2023-08-21 11:48:01.313172133 -0700
++++ src/compiler/CMakeLists.txt	2023-08-24 14:49:31.523873281 -0700
 @@ -65,9 +65,9 @@ if(ROCM_FOUND)
              include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
              include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../include)
@@ -83,7 +173,7 @@ diff -urp src.orig/compiler/CMakeLists.txt src/compiler/CMakeLists.txt
 +            # Install plugin under the @LIBDIR@ destination folder.
              if(CMAKE_BUILD_TYPE MATCHES Debug)
 -                install(TARGETS atmi_cplugin LIBRARY DESTINATION "lib-debug" COMPONENT cplugin )
-+                install(TARGETS atmi_cplugin LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}-debug" COMPONENT cplugin )
++                install(TARGETS atmi_cplugin LIBRARY DESTINATION "@LIBDIR@-debug" COMPONENT cplugin )
              else()
                  install(TARGETS atmi_cplugin LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT cplugin )
              endif()
@@ -96,9 +186,11 @@ diff -urp src.orig/compiler/CMakeLists.txt src/compiler/CMakeLists.txt
              endif ()
  
         else()
+Only in src/compiler: CMakeLists.txt.orig
+Only in src/compiler: CMakeLists.txt.rej
 diff -urp src.orig/device_runtime/bc.cmake src/device_runtime/bc.cmake
 --- src.orig/device_runtime/bc.cmake	2022-11-17 12:10:28.000000000 -0800
-+++ src/device_runtime/bc.cmake	2023-08-21 11:47:33.605171446 -0700
++++ src/device_runtime/bc.cmake	2023-08-24 14:45:12.391866851 -0700
 @@ -190,7 +190,7 @@ macro(add_bc_library name dir)
  
    add_custom_command(
@@ -109,8 +201,8 @@ diff -urp src.orig/device_runtime/bc.cmake src/device_runtime/bc.cmake
    )
    add_custom_target(${name}-${mcpu} ALL DEPENDS ${name}-${mcpu}.bc)
 diff -urp src.orig/device_runtime/CMakeLists.txt src/device_runtime/CMakeLists.txt
---- src.orig/device_runtime/CMakeLists.txt	2023-08-21 11:46:52.861170435 -0700
-+++ src/device_runtime/CMakeLists.txt	2023-08-21 11:48:19.009172572 -0700
+--- src.orig/device_runtime/CMakeLists.txt	2022-11-17 12:10:28.000000000 -0800
++++ src/device_runtime/CMakeLists.txt	2023-08-24 14:49:50.243873745 -0700
 @@ -32,7 +32,7 @@ if(LLVM_FOUND)
    if (CLANG_INSTALL_PREFIX)
      set(CLANG_BINDIR ${CLANG_INSTALL_PREFIX}/bin)
@@ -156,13 +248,15 @@ diff -urp src.orig/device_runtime/CMakeLists.txt src/device_runtime/CMakeLists.t
      install(FILES
        ${OUTPUTDIR}/atmi-${mcpu}.bc
 -      DESTINATION lib-debug COMPONENT device_runtime
-+      DESTINATION ${CMAKE_INSTALL_LIBDIR}-debug COMPONENT device_runtime
++      DESTINATION @LIBDIR@-debug COMPONENT device_runtime
        )
    else()
      install(FILES
+Only in src/device_runtime: CMakeLists.txt.orig
+Only in src/device_runtime: CMakeLists.txt.rej
 diff -urp src.orig/runtime/core/CMakeLists.txt src/runtime/core/CMakeLists.txt
---- src.orig/runtime/core/CMakeLists.txt	2023-08-21 11:46:52.865170435 -0700
-+++ src/runtime/core/CMakeLists.txt	2023-08-21 11:48:31.937172893 -0700
+--- src.orig/runtime/core/CMakeLists.txt	2022-11-17 12:10:28.000000000 -0800
++++ src/runtime/core/CMakeLists.txt	2023-08-24 14:52:28.351877668 -0700
 @@ -44,7 +44,7 @@ add_definitions(-DROCM_VERSION_MINOR=${R
  add_definitions(-fpic)
  
@@ -191,7 +285,9 @@ diff -urp src.orig/runtime/core/CMakeLists.txt src/runtime/core/CMakeLists.txt
 +# Install plugin under the @LIBDIR@ destination folder.
  if(CMAKE_BUILD_TYPE MATCHES Debug)
 -  install(TARGETS atmi_runtime LIBRARY DESTINATION "lib-debug" COMPONENT runtime )
-+  install(TARGETS atmi_runtime LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}-debug" COMPONENT runtime )
++  install(TARGETS atmi_runtime LIBRARY DESTINATION "@LIBDIR@-debug" COMPONENT runtime )
  else()
    install(TARGETS atmi_runtime LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT runtime )
  endif()
+Only in src/runtime/core: CMakeLists.txt.orig
+Only in src/runtime/core: CMakeLists.txt.rej
