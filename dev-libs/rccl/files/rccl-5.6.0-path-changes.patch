@@ -1,6 +1,6 @@
 diff -urp rccl-rocm-5.6.0.orig/cmake/Dependencies.cmake rccl-rocm-5.6.0/cmake/Dependencies.cmake
 --- rccl-rocm-5.6.0.orig/cmake/Dependencies.cmake	2023-06-14 09:24:41.000000000 -0700
-+++ rccl-rocm-5.6.0/cmake/Dependencies.cmake	2023-08-21 11:27:09.857141084 -0700
++++ rccl-rocm-5.6.0/cmake/Dependencies.cmake	2023-08-28 09:28:55.917416495 -0700
 @@ -60,10 +60,8 @@ if(NOT GTest_FOUND AND BUILD_TESTS OR IN
                       UPDATE_DISCONNECTED TRUE
      )
@@ -14,9 +14,36 @@ diff -urp rccl-rocm-5.6.0.orig/cmake/Dependencies.cmake rccl-rocm-5.6.0/cmake/De
      else()
          message(FATAL_ERROR "Cannot find gtest library installation path.")
      find_package(GTest REQUIRED CONFIG PATHS ${GTEST_ROOT})
+@@ -73,7 +71,7 @@ endif()
+ 
+ # Find or download/install rocm-cmake project
+ set( PROJECT_EXTERN_DIR ${CMAKE_CURRENT_BINARY_DIR}/extern )
+-find_package(ROCM 0.7.3 QUIET CONFIG PATHS /opt/rocm)
++find_package(ROCM 0.7.3 QUIET CONFIG PATHS /usr)
+ if(NOT ROCM_FOUND)
+     set(rocm_cmake_tag "master" CACHE STRING "rocm-cmake tag to download")
+     file(
 diff -urp rccl-rocm-5.6.0.orig/CMakeLists.txt rccl-rocm-5.6.0/CMakeLists.txt
---- rccl-rocm-5.6.0.orig/CMakeLists.txt	2023-08-21 11:23:57.765136318 -0700
-+++ rccl-rocm-5.6.0/CMakeLists.txt	2023-08-21 11:24:45.393137499 -0700
+--- rccl-rocm-5.6.0.orig/CMakeLists.txt	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/CMakeLists.txt	2023-08-28 09:32:17.885418979 -0700
+@@ -444,14 +444,14 @@ if (HAVE_BFD)
+   endif()
+ endif()
+ 
+-find_package(rocm_smi PATHS ${ROCM_PATH}/lib/cmake/rocm_smi)
++find_package(rocm_smi PATHS ${ROCM_PATH}/@LIBDIR@/cmake/rocm_smi)
+ if (rocm_smi_FOUND)
+   message ("-- Found rocm_smi at ${ROCM_SMI_INCLUDE_DIR}")
+   CHECK_INCLUDE_FILE_CXX("${ROCM_SMI_INCLUDE_DIR}/rocm_smi/rocm_smi64Config.h" HAVE_ROCM_SMI64CONFIG)
+ else()
+   message ("-- Checking old include directory structure for rocm_smi")
+-  set(ROCM_SMI_INCLUDE_DIR "${ROCM_PATH}/rocm_smi/include")
+-  set(ROCM_SMI_LIB_DIR "${ROCM_PATH}/rocm_smi/lib")
++  set(ROCM_SMI_INCLUDE_DIR "${ROCM_PATH}/rocm_smi/include")
++  set(ROCM_SMI_LIB_DIR "${ROCM_PATH}/@LIBDIR@")
+   set(ROCM_SMI_LIBRARIES rocm_smi64)
+   CHECK_INCLUDE_FILE_CXX("${ROCM_SMI_INCLUDE_DIR}/rocm_smi/rocm_smi64Config.h" HAVE_ROCM_SMI64CONFIG)
+ endif()
 @@ -511,7 +511,7 @@ target_link_libraries(rccl INTERFACE hip
  
  if(HAVE_BFD)
@@ -26,15 +53,351 @@ diff -urp rccl-rocm-5.6.0.orig/CMakeLists.txt rccl-rocm-5.6.0/CMakeLists.txt
      PATH_SUFFIXES x86_64-linux-gnu)
    if(HAVE_IBERTY)
      message("iberty found @  ${HAVE_IBERTY} ")
+diff -urp rccl-rocm-5.6.0.orig/ext-net/example/Makefile rccl-rocm-5.6.0/ext-net/example/Makefile
+--- rccl-rocm-5.6.0.orig/ext-net/example/Makefile	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/ext-net/example/Makefile	2023-08-28 09:28:15.245415995 -0700
+@@ -4,7 +4,7 @@
+ # See LICENSE.txt for license information
+ #
+ NCCL_HOME:=../../build/
+-CUDA_HOME:=/usr/local/cuda
++CUDA_HOME:=/opt/cuda
+ INC:= -I$(NCCL_HOME)/include -I$(CUDA_HOME)/include
+ PLUGIN_SO:=libnccl-net.so
+ 
+diff -urp rccl-rocm-5.6.0.orig/ext-net/google-fastsocket/Makefile rccl-rocm-5.6.0/ext-net/google-fastsocket/Makefile
+--- rccl-rocm-5.6.0.orig/ext-net/google-fastsocket/Makefile	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/ext-net/google-fastsocket/Makefile	2023-08-28 09:31:54.525418692 -0700
+@@ -1,4 +1,4 @@
+-CUDA_HOME?=/usr/local/cuda
++CUDA_HOME?=/opt/cuda
+ INC:=-I$(CUDA_HOME)/include
+ PLUGIN_SO:=libnccl-net.so
+ 
+@@ -10,11 +10,11 @@ $(PLUGIN_SO): nccl-fastsocket/*.cc
+ nccl-fastsocket/*.cc:
+ 	git clone https://github.com/google/nccl-fastsocket.git
+ 
+-install: $(BUILDDIR)/lib/$(PLUGIN_SO)
++install: $(BUILDDIR)/@LIBDIR@/$(PLUGIN_SO)
+ 
+-$(BUILDDIR)/lib/$(PLUGIN_SO): $(PLUGIN_SO)
++$(BUILDDIR)/@LIBDIR@/$(PLUGIN_SO): $(PLUGIN_SO)
+ 	@printf "Grabbing %-35s > %s\n" $< $@
+-	mkdir -p $(BUILDDIR)/lib
++	mkdir -p $(BUILDDIR)/@LIBDIR@
+ 	install -m 644 $< $@
+ 
+ clean:
+diff -urp rccl-rocm-5.6.0.orig/install.sh rccl-rocm-5.6.0/install.sh
+--- rccl-rocm-5.6.0.orig/install.sh	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/install.sh	2023-08-28 09:29:03.357416587 -0700
+@@ -17,7 +17,7 @@ function display_help()
+     echo "    [-s|--static] Build RCCL as a static library instead of shared library."
+     echo "    [--run_tests_all] Run all rccl unit tests (must be built already.)"
+     echo "    [--hcc] Build library using deprecated hcc compiler (default:hip-clang)."
+-    echo "    [--prefix] Specify custom directory to install RCCL to (default: /opt/rocm)."
++    echo "    [--prefix] Specify custom directory to install RCCL to (default: /usr)."
+     echo "    [--address-sanitizer] Build with address sanitizer enabled"
+     echo "    [--build_allreduce_only] Build only AllReduce + sum + float kernel"
+     echo "    [--rm-legacy-include-dir] Remove legacy include dir Packaging added for file/folder reorg backward compatibility"
+@@ -28,7 +28,7 @@ function display_help()
+ # global variables
+ # #################################################
+ build_package=false
+-ROCM_PATH=${ROCM_PATH:="/opt/rocm"}
++ROCM_PATH=${ROCM_PATH:="/usr"}
+ build_tests=false
+ run_tests=false
+ run_tests_all=false
+diff -urp rccl-rocm-5.6.0.orig/makefiles/common.mk rccl-rocm-5.6.0/makefiles/common.mk
+--- rccl-rocm-5.6.0.orig/makefiles/common.mk	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/makefiles/common.mk	2023-08-28 09:30:13.357417448 -0700
+@@ -4,7 +4,7 @@
+ # See LICENSE.txt for license information
+ #
+ 
+-CUDA_HOME ?= /usr/local/cuda
++CUDA_HOME ?= /opt/cuda
+ PREFIX ?= /usr/local
+ VERBOSE ?= 0
+ KEEP ?= 0
+@@ -15,7 +15,7 @@ NVTX ?= 1
+ 
+ NVCC = $(CUDA_HOME)/bin/nvcc
+ 
+-CUDA_LIB ?= $(CUDA_HOME)/lib64
++CUDA_LIB ?= $(CUDA_HOME)/@LIBDIR@
+ CUDA_INC ?= $(CUDA_HOME)/include
+ CUDA_VERSION = $(strip $(shell which $(NVCC) >/dev/null && $(NVCC) --version | grep release | sed 's/.*release //' | sed 's/\,.*//'))
+ #CUDA_VERSION ?= $(shell ls $(CUDA_LIB)/libcudart.so.* | head -1 | rev | cut -d "." -f -2 | rev)
+diff -urp rccl-rocm-5.6.0.orig/pkg/debian/libnccl2.install.in rccl-rocm-5.6.0/pkg/debian/libnccl2.install.in
+--- rccl-rocm-5.6.0.orig/pkg/debian/libnccl2.install.in	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/pkg/debian/libnccl2.install.in	2023-08-28 09:31:01.421418039 -0700
+@@ -1,2 +1,2 @@
+-lib/libnccl.so.${nccl:Major} /usr/lib/${pkg:MultiArch}
+-lib/libnccl.so.${nccl:Major}.${nccl:Minor}.${nccl:Patch} /usr/lib/${pkg:MultiArch}
++@LIBDIR@/libnccl.so.${nccl:Major} /usr/@LIBDIR@/${pkg:MultiArch}
++@LIBDIR@/libnccl.so.${nccl:Major}.${nccl:Minor}.${nccl:Patch} /usr/@LIBDIR@/${pkg:MultiArch}
+diff -urp rccl-rocm-5.6.0.orig/pkg/debian/libnccl-dev.install.in rccl-rocm-5.6.0/pkg/debian/libnccl-dev.install.in
+--- rccl-rocm-5.6.0.orig/pkg/debian/libnccl-dev.install.in	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/pkg/debian/libnccl-dev.install.in	2023-08-28 09:30:47.997417874 -0700
+@@ -1,4 +1,4 @@
+ include/nccl.h /usr/include
+ include/nccl_net.h /usr/include
+-lib/libnccl.so /usr/lib/${pkg:MultiArch}
+-lib/libnccl_static.a /usr/lib/${pkg:MultiArch}
++@LIBDIR@/libnccl.so /usr/@LIBDIR@/${pkg:MultiArch}
++@LIBDIR@/libnccl_static.a /usr/@LIBDIR@/${pkg:MultiArch}
+diff -urp rccl-rocm-5.6.0.orig/pkg/redhat/nccl.spec.in rccl-rocm-5.6.0/pkg/redhat/nccl.spec.in
+--- rccl-rocm-5.6.0.orig/pkg/redhat/nccl.spec.in	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/pkg/redhat/nccl.spec.in	2023-08-28 09:31:10.941418156 -0700
+@@ -40,7 +40,7 @@ NCCL static library
+ rm -rf $RPM_BUILD_ROOT
+ install -m 755 -d $RPM_BUILD_ROOT
+ install -m 755 -d $RPM_BUILD_ROOT/%{_libdir}
+-install -m 755 lib/libnccl.so.${nccl:Major}.${nccl:Minor}.${nccl:Patch} $RPM_BUILD_ROOT/%{_libdir}
++install -m 755 @LIBDIR@/libnccl.so.${nccl:Major}.${nccl:Minor}.${nccl:Patch} $RPM_BUILD_ROOT/%{_libdir}
+ ln -s libnccl.so.${nccl:Major}.${nccl:Minor}.${nccl:Patch} $RPM_BUILD_ROOT/%{_libdir}/libnccl.so.${nccl:Major}
+ 
+ # devel
+@@ -50,7 +50,7 @@ install -m 644 include/nccl_net.h $RPM_B
+ ln -s libnccl.so.${nccl:Major} $RPM_BUILD_ROOT/%{_libdir}/libnccl.so
+ 
+ # static
+-install -m 644 lib/libnccl_static.a $RPM_BUILD_ROOT/%{_libdir}
++install -m 644 @LIBDIR@/libnccl_static.a $RPM_BUILD_ROOT/%{_libdir}
+ 
+ %post -p /sbin/ldconfig
+ %postun -p /sbin/ldconfig
+diff -urp rccl-rocm-5.6.0.orig/pkg/txz/create_txz.sh.in rccl-rocm-5.6.0/pkg/txz/create_txz.sh.in
+--- rccl-rocm-5.6.0.orig/pkg/txz/create_txz.sh.in	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/pkg/txz/create_txz.sh.in	2023-08-28 09:33:25.485419811 -0700
+@@ -21,4 +21,4 @@ PKG_ARCH=${pkg:Arch}
+ 
+ NCCLNAME="nccl_${NCCL_MAJOR}.${NCCL_MINOR}.${NCCL_PATCH}${NCCL_SUFFIX}-${PKG_REVISION}+cuda${CUDA_MAJOR}.${CUDA_MINOR}_${PKG_ARCH}"
+ 
+-tar --transform "s/^$BUILDDIR/$NCCLNAME/" -Jcf $NCCLNAME.txz --owner=0 --group=0 $BUILDDIR/include $BUILDDIR/lib $BUILDDIR/*.txt
++tar --transform "s/^$BUILDDIR/$NCCLNAME/" -Jcf $NCCLNAME.txz --owner=0 --group=0 $BUILDDIR/include $BUILDDIR/@LIBDIR@ $BUILDDIR/*.txt
+diff -urp rccl-rocm-5.6.0.orig/README.md rccl-rocm-5.6.0/README.md
+--- rccl-rocm-5.6.0.orig/README.md	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/README.md	2023-08-28 09:29:29.341416906 -0700
+@@ -21,7 +21,7 @@ For ROCm installation instructions, see
+ The root of this repository has a helper script 'install.sh' to build and install RCCL on Ubuntu with a single command.  It does not take a lot of options and hard-codes configuration that can be specified through invoking cmake directly, but it's a great way to get started quickly and can serve as an example of how to build/install.
+ 
+ *  `./install.sh` -- builds library including rccl unit tests
+-*  `./install.sh -i` -- builds and installs the library to /opt/rocm/rccl; installation path can be changed with --prefix argument (see below.)
++*  `./install.sh -i` -- builds and installs the library to /usr/rccl; installation path can be changed with --prefix argument (see below.)
+ *  `./install.sh -d` -- installs all necessary dependencies for RCCL.  Should be re-invoked if the build folder is removed.
+ *  `./install.sh -h` -- shows help
+ *  `./install.sh -t` -- builds library including rccl unit tests
+@@ -29,7 +29,7 @@ The root of this repository has a helper
+ *  `./install.sh -p` -- builds RCCL package
+ *  `./install.sh -s` -- builds RCCL as a static library (default: shared)
+ *  `./install.sh -hcc` -- builds RCCL with hcc compiler; note that hcc is now deprecated. (default:hip-clang)
+-*  `./install.sh --prefix` -- specify custom path to install RCCL to (default:/opt/rocm)
++*  `./install.sh --prefix` -- specify custom path to install RCCL to (default:/usr)
+ *  `./install.sh  --npkit-enable` -- enable compilation of npkit profiler framework with all options
+ 
+ ## Manual build
+@@ -41,12 +41,12 @@ $ git clone https://github.com/ROCmSoftw
+ $ cd rccl
+ $ mkdir build
+ $ cd build
+-$ CXX=/opt/rocm/bin/hipcc cmake -DCMAKE_PREFIX_PATH=/opt/rocm/ ..
++$ CXX=/usr/bin/hipcc cmake -DCMAKE_PREFIX_PATH=/usr/ ..
+ $ make -j
+ ```
+ You may substitute an installation path of your own choosing by passing CMAKE_INSTALL_PREFIX. For example:
+ ```shell
+-$ CXX=/opt/rocm/bin/hipcc cmake -DCMAKE_PREFIX_PATH=/opt/rocm/ -DCMAKE_INSTALL_PREFIX=$PWD/rccl-install ..
++$ CXX=/usr/bin/hipcc cmake -DCMAKE_PREFIX_PATH=/usr/ -DCMAKE_INSTALL_PREFIX=$PWD/rccl-install ..
+ ```
+ Note: ensure rocm-cmake is installed, `apt install rocm-cmake`.
+ 
+@@ -60,7 +60,7 @@ $ make package
+ $ sudo dpkg -i *.deb
+ ```
+ 
+-RCCL package install requires sudo/root access because it creates a directory called "rccl" under /opt/rocm/. This is an optional step and RCCL can be used directly by including the path containing librccl.so.
++RCCL package install requires sudo/root access because it creates a directory called "rccl" under /usr/. This is an optional step and RCCL can be used directly by including the path containing librccl.so.
+ 
+ ## Enabling peer-to-peer transport
+ 
+diff -urp rccl-rocm-5.6.0.orig/src/Makefile rccl-rocm-5.6.0/src/Makefile
+--- rccl-rocm-5.6.0.orig/src/Makefile	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/src/Makefile	2023-08-28 09:34:10.397420363 -0700
+@@ -24,9 +24,9 @@ PKGCONFIGFILE := nccl.pc
+ ##### dirs
+ BUILDDIR ?= $(abspath ../build)
+ INCDIR := $(BUILDDIR)/include
+-LIBDIR := $(BUILDDIR)/lib
++LIBDIR := $(BUILDDIR)/@LIBDIR@
+ OBJDIR := $(BUILDDIR)/obj
+-PKGDIR := $(BUILDDIR)/lib/pkgconfig
++PKGDIR := $(BUILDDIR)/@LIBDIR@/pkgconfig
+ ##### target files
+ CUDARTLIB  ?= cudart_static
+ 
+@@ -129,11 +129,11 @@ clean :
+ 	rm -rf ${INCDIR} ${LIBDIR} ${PKGDIR} ${OBJDIR}
+ 
+ install : build
+-	mkdir -p $(PREFIX)/lib
+-	mkdir -p $(PREFIX)/lib/pkgconfig
++	mkdir -p $(PREFIX)/@LIBDIR@
++	mkdir -p $(PREFIX)/@LIBDIR@/pkgconfig
+ 	mkdir -p $(PREFIX)/include
+-	cp -P -v $(BUILDDIR)/lib/lib* $(PREFIX)/lib/
+-	cp -P -v $(BUILDDIR)/lib/pkgconfig/* $(PREFIX)/lib/pkgconfig/
++	cp -P -v $(BUILDDIR)/@LIBDIR@/lib* $(PREFIX)/@LIBDIR@/
++	cp -P -v $(BUILDDIR)/@LIBDIR@/pkgconfig/* $(PREFIX)/@LIBDIR@/pkgconfig/
+ 	cp -v $(BUILDDIR)/include/* $(PREFIX)/include/
+ 
+ FILESTOFORMAT := $(shell find . -name ".\#*" -prune -o \( -name "*.cc" -o -name "*.h" \) -print | grep -v -E 'ibvwrap.h|nvmlwrap.h|gdrwrap.h|nccl.h')
+diff -urp rccl-rocm-5.6.0.orig/src/nccl.pc.in rccl-rocm-5.6.0/src/nccl.pc.in
+--- rccl-rocm-5.6.0.orig/src/nccl.pc.in	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/src/nccl.pc.in	2023-08-28 09:34:16.413420437 -0700
+@@ -1,6 +1,6 @@
+ prefix=${nccl:Prefix}
+ exec_prefix=${prefix}
+-libdir=${exec_prefix}/lib
++libdir=${exec_prefix}/@LIBDIR@
+ includedir=${prefix}/include
+ 
+ Name: nccl
 diff -urp rccl-rocm-5.6.0.orig/test/CMakeLists.txt rccl-rocm-5.6.0/test/CMakeLists.txt
---- rccl-rocm-5.6.0.orig/test/CMakeLists.txt	2023-08-21 11:23:57.741136317 -0700
-+++ rccl-rocm-5.6.0/test/CMakeLists.txt	2023-08-21 11:27:20.481141347 -0700
-@@ -25,7 +25,7 @@ if(BUILD_TESTS)
+--- rccl-rocm-5.6.0.orig/test/CMakeLists.txt	2023-08-28 09:27:36.693415521 -0700
++++ rccl-rocm-5.6.0/test/CMakeLists.txt	2023-08-28 09:33:17.229419709 -0700
+@@ -12,7 +12,7 @@ if(BUILD_TESTS)
+   #    message(FATAL_ERROR "chrpath is required for rccl-UnitTests. Please install (e.g. sudo apt-get install chrpath)")
+   #endif()
+ 
+-  find_package(hsa-runtime64 PATHS /opt/rocm )
++  find_package(hsa-runtime64 PATHS /usr )
+   if(${hsa-runtime64_FOUND})
+     message("hsa-runtime64 found @  ${hsa-runtime64_DIR} ")
+   else()
+@@ -21,11 +21,11 @@ if(BUILD_TESTS)
+     message("Looking for library files in ${ROCR_LIB_DIR}")
+ 
+     # Search for ROCr header file in user defined locations
+-    find_path(ROCR_HDR hsa/hsa.h PATHS ${ROCR_INC_DIR} "/opt/rocm" PATH_SUFFIXES include REQUIRED)
++    find_path(ROCR_HDR hsa/hsa.h PATHS ${ROCR_INC_DIR} "/usr" PATH_SUFFIXES include REQUIRED)
      INCLUDE_DIRECTORIES(${ROCR_HDR})
  
      # Search for ROCr library file in user defined locations
 -    find_library(ROCR_LIB ${CORE_RUNTIME_TARGET} PATHS ${ROCR_LIB_DIR} "/opt/rocm" PATH_SUFFIXES lib lib64 REQUIRED)
-+    find_library(ROCR_LIB ${CORE_RUNTIME_TARGET} PATHS ${ROCR_LIB_DIR} "/opt/rocm" PATH_SUFFIXES @LIBDIR@ REQUIRED)
++    find_library(ROCR_LIB ${CORE_RUNTIME_TARGET} PATHS ${ROCR_LIB_DIR} "/usr" PATH_SUFFIXES @LIBDIR@ REQUIRED)
    endif()
  
    include_directories(${GTEST_INCLUDE_DIRS} ./common)
+@@ -72,21 +72,21 @@ if(BUILD_TESTS)
+   # through -l and -L instead of command line input.
+   if(BUILD_STATIC)
+     add_dependencies(rccl-UnitTests rccl)
+-    target_link_libraries(rccl-UnitTests PRIVATE dl rt numa -lrccl -L${CMAKE_BINARY_DIR} -lrocm_smi64 -L${ROCM_PATH}/lib -L${ROCM_PATH}/rocm_smi/lib)
++    target_link_libraries(rccl-UnitTests PRIVATE dl rt numa -lrccl -L${CMAKE_BINARY_DIR} -lrocm_smi64 -L${ROCM_PATH}/@LIBDIR@)
+   else()
+     target_link_libraries(rccl-UnitTests PRIVATE rccl)
+   endif()
+-  # HIPCC adds /opt/rocm/lib as RPATH, even though the install process is supposed to
++  # HIPCC adds /usr/@LIBDIR@ as RPATH, even though the install process is supposed to
+   # remove RPATH.  It also occurs before any user-specified rpath, which effectively overrides the user rpath.
+   #  As a work-around, set the correct RPATH for the rccl unit test executable as a post-install step
+   # if (CMAKE_INSTALL_PREFIX MATCHES "${ROCM_PATH}")
+   #   # install_prefix/CMAKE_INSTALL_PREFIX was not explicitly specified, so look in build/release
+-  #   add_custom_command( TARGET rccl-UnitTests POST_BUILD COMMAND chrpath ARGS -r ${CMAKE_BINARY_DIR}:${ROCM_PATH}/lib ${CMAKE_BINARY_DIR}/test/rccl-UnitTests)
++  #   add_custom_command( TARGET rccl-UnitTests POST_BUILD COMMAND chrpath ARGS -r ${CMAKE_BINARY_DIR}:${ROCM_PATH}/@LIBDIR@ ${CMAKE_BINARY_DIR}/test/rccl-UnitTests)
+   # else()
+-  #   add_custom_command( TARGET rccl-UnitTests POST_BUILD COMMAND chrpath ARGS -r ${CMAKE_INSTALL_PREFIX}/lib:${ROCM_PATH}/lib ${CMAKE_INSTALL_PREFIX}/test/rccl-UnitTests)
++  #   add_custom_command( TARGET rccl-UnitTests POST_BUILD COMMAND chrpath ARGS -r ${CMAKE_INSTALL_PREFIX}/@LIBDIR@:${ROCM_PATH}/@LIBDIR@ ${CMAKE_INSTALL_PREFIX}/test/rccl-UnitTests)
+   # endif()
+-  set_property(TARGET rccl-UnitTests PROPERTY INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib;${ROCM_PATH}/lib;${CMAKE_BINARY_DIR}")
+-  set_property(TARGET rccl-UnitTests PROPERTY BUILD_RPATH "${CMAKE_BINARY_DIR};${ROCM_PATH}/lib")
++  set_property(TARGET rccl-UnitTests PROPERTY INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/@LIBDIR@;${ROCM_PATH}/@LIBDIR@;${CMAKE_BINARY_DIR}")
++  set_property(TARGET rccl-UnitTests PROPERTY BUILD_RPATH "${CMAKE_BINARY_DIR};${ROCM_PATH}/@LIBDIR@")
+   rocm_install(TARGETS rccl-UnitTests COMPONENT tests)
+ else()
+   message("Not building rccl unit tests")
+diff -urp rccl-rocm-5.6.0.orig/tools/GraphBench/Makefile rccl-rocm-5.6.0/tools/GraphBench/Makefile
+--- rccl-rocm-5.6.0.orig/tools/GraphBench/Makefile	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/tools/GraphBench/Makefile	2023-08-28 09:29:53.485417203 -0700
+@@ -3,7 +3,7 @@
+ # Set to where RCCL is installed
+ RCCL_INSTALL=../../build/release
+ 
+-HIP_PATH?= $(wildcard /opt/rocm)
++HIP_PATH?= $(wildcard /usr)
+ ifeq (,$(HIP_PATH))
+ HIP_PATH=../../..
+ endif
+diff -urp rccl-rocm-5.6.0.orig/tools/HelloRccl/Makefile rccl-rocm-5.6.0/tools/HelloRccl/Makefile
+--- rccl-rocm-5.6.0.orig/tools/HelloRccl/Makefile	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/tools/HelloRccl/Makefile	2023-08-28 09:29:45.949417110 -0700
+@@ -3,7 +3,7 @@
+ # Set to where RCCL is installed
+ RCCL_INSTALL=../../build/release
+ 
+-HIP_PATH?= $(wildcard /opt/rocm)
++HIP_PATH?= $(wildcard /usr)
+ ifeq (,$(HIP_PATH))
+ HIP_PATH=../../..
+ endif
+diff -urp rccl-rocm-5.6.0.orig/tools/ib-test/Makefile rccl-rocm-5.6.0/tools/ib-test/Makefile
+--- rccl-rocm-5.6.0.orig/tools/ib-test/Makefile	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/tools/ib-test/Makefile	2023-08-28 09:29:57.229417249 -0700
+@@ -1,5 +1,5 @@
+ # Copyright (c) 2019-2020 Advanced Micro Devices, Inc. All rights reserved.
+-HIP_PATH ?= $(wildcard /opt/rocm)
++HIP_PATH ?= $(wildcard /usr)
+ ifeq (,$(HIP_PATH))
+ HIP_PATH = ../../..
+ endif
+diff -urp rccl-rocm-5.6.0.orig/tools/MultiRank/Makefile rccl-rocm-5.6.0/tools/MultiRank/Makefile
+--- rccl-rocm-5.6.0.orig/tools/MultiRank/Makefile	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/tools/MultiRank/Makefile	2023-08-28 09:29:37.213417003 -0700
+@@ -3,7 +3,7 @@
+ # Set to where RCCL is installed
+ RCCL_INSTALL=../../build/release
+ 
+-HIP_PATH?= $(wildcard /opt/rocm)
++HIP_PATH?= $(wildcard /usr)
+ ifeq (,$(HIP_PATH))
+ HIP_PATH=../../..
+ endif
+diff -urp rccl-rocm-5.6.0.orig/tools/MultiRank/README.mpi rccl-rocm-5.6.0/tools/MultiRank/README.mpi
+--- rccl-rocm-5.6.0.orig/tools/MultiRank/README.mpi	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/tools/MultiRank/README.mpi	2023-08-28 09:33:59.981420235 -0700
+@@ -9,9 +9,9 @@ export MPI_INSTALL_PATH=
+ export RCCL_INSTALL_PATH=
+ export ROCM_INSTALL_PATH=
+ 
+-$MPI_INSTALL_PATH/bin/mpiCC -o rccl-allreduce-mpi-multirank rccl-allreduce-mpi-multirank.cc -I$ROCM_INSTALL_PATH/include -I$RCCL_INSTALL_PATH/include -D__HIP_PLATFORM_AMD__ -L$ROCM_INSTALL_PATH/lib -lamdhip64 -L$RCCL_INSTALL_PATH/lib -lrccl
++$MPI_INSTALL_PATH/bin/mpiCC -o rccl-allreduce-mpi-multirank rccl-allreduce-mpi-multirank.cc -I$ROCM_INSTALL_PATH/include -I$RCCL_INSTALL_PATH/include -D__HIP_PLATFORM_AMD__ -L$ROCM_INSTALL_PATH/@LIBDIR@ -lamdhip64 -L$RCCL_INSTALL_PATH/@LIBDIR@ -lrccl
+ 
+-$MPI_INSTALL_PATH/bin/mpiCC -o rccl-reducescatter-mpi-multirank rccl-reducescatter-mpi-multirank.cc -I$ROCM_INSTALL_PATH/include -I$RCCL_INSTALL_PATH/include -D__HIP_PLATFORM_AMD__ -L$ROCM_INSTALL_PATH/lib -lamdhip64 -L$RCCL_INSTALL_PATH/lib -lrccl
++$MPI_INSTALL_PATH/bin/mpiCC -o rccl-reducescatter-mpi-multirank rccl-reducescatter-mpi-multirank.cc -I$ROCM_INSTALL_PATH/include -I$RCCL_INSTALL_PATH/include -D__HIP_PLATFORM_AMD__ -L$ROCM_INSTALL_PATH/@LIBDIR@ -lamdhip64 -L$RCCL_INSTALL_PATH/@LIBDIR@ -lrccl
+ 
+ 
+ export GPU_MAX_HW_QUEUES=16
+diff -urp rccl-rocm-5.6.0.orig/tools/rccl-prim-test/Makefile rccl-rocm-5.6.0/tools/rccl-prim-test/Makefile
+--- rccl-rocm-5.6.0.orig/tools/rccl-prim-test/Makefile	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/tools/rccl-prim-test/Makefile	2023-08-28 09:29:41.309417053 -0700
+@@ -1,5 +1,5 @@
+ # Copyright (c) 2019-2020 Advanced Micro Devices, Inc. All rights reserved.
+-HIP_PATH?= $(wildcard /opt/rocm)
++HIP_PATH?= $(wildcard /usr)
+ ifeq (,$(HIP_PATH))
+ 	HIP_PATH=../../..
+ endif
+diff -urp rccl-rocm-5.6.0.orig/tools/topo_expl/Makefile rccl-rocm-5.6.0/tools/topo_expl/Makefile
+--- rccl-rocm-5.6.0.orig/tools/topo_expl/Makefile	2023-06-14 09:24:41.000000000 -0700
++++ rccl-rocm-5.6.0/tools/topo_expl/Makefile	2023-08-28 09:29:49.741417157 -0700
+@@ -1,5 +1,5 @@
+ # Copyright (c) 2019-2020 Advanced Micro Devices, Inc. All rights reserved.
+-HIP_PATH ?= $(wildcard /opt/rocm)
++HIP_PATH ?= $(wildcard /usr)
+ ifeq (,$(HIP_PATH))
+ HIP_PATH = ../../..
+ endif
