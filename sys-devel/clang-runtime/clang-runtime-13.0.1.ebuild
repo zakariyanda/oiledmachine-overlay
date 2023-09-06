@@ -29,7 +29,7 @@ RDEPEND="
 		>=sys-libs/libcxx-${PV}[${MULTILIB_USEDEP}]
 	)
 	openmp? (
-		>=sys-libs/libomp-${PV}[${MULTILIB_USEDEP}]
+		sys-libs/libomp:${PV%%.*}[${MULTILIB_USEDEP}]
 	)
 "
 SRC_URI=""
