@@ -1,4 +1,4 @@
-# Copyright 2019-2022 Orson Teodoro <orsonteodoro@hotmail.com>
+# Copyright 2019-2023 Orson Teodoro <orsonteodoro@hotmail.com>
 # Copyright 1999-2022 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
@@ -21,8 +21,8 @@ esac
 # For *DEPENDs, see
 # https://github.com/torvalds/linux/blob/v4.14/Documentation/process/changes.rst
 
-KERNEL_RELEASE_DATE="20171112"
-CXX_STD="-std=gnu++98"
+KERNEL_RELEASE_DATE="20171112" # of first stable release
+CXX_STD="-std=gnu++11" # See https://github.com/torvalds/linux/blob/v4.14/tools/build/feature/Makefile#L318
 GCC_MAX_SLOT_ALT=13 # Without kernel-compiler-patch
 GCC_MAX_SLOT=10 # With kernel-compiler-patch
 GCC_MIN_SLOT=6
@@ -32,10 +32,19 @@ GENPATCHES_VER="${GENPATCHES_VER:?1}"
 KV_MAJOR=$(ver_cut 1 "${PV}")
 KV_MAJOR_MINOR=$(ver_cut 1-2 "${PV}")
 MUQSS_VER="0.162"
+
+# From Zen kernel 4.19
 PATCH_O3_CO_COMMIT="7d0295dc49233d9ddff5d63d5bdc24f1e80da722" # O3 config option
 PATCH_O3_RO_COMMIT="562a14babcd56efc2f51c772cb2327973d8f90ad" # O3 read overflow fix
-PATCH_PDS_V="${PATCH_PDS_V:-098i}"
-PATCH_TRESOR_V="3.18.5"
+
+PATCH_PDS_VER="${PATCH_PDS_VER:-098i}"
+PATCH_TRESOR_VER="3.18.5"
+# To update some of these sections you can
+# wget -O - https://github.com/torvalds/linux/compare/A..D.patch \
+#	| grep -E -o -e "From [0-9a-z]{40}" | cut -f 2 -d " "
+# from A to D, where a is ancestor and d is descendant.
+# When using that commit list generator, it *may miss* some commits, so verify all
+# the commits in order.
 
 C2TCP_MAJOR_VER="2"
 C2TCP_VER="2.2"
@@ -45,6 +54,11 @@ C2TCP_COMMIT="991bfdadb75a1cea32a8b3ffd6f1c3c49069e1a1" # Jul 20, 2020
 
 CK_KV="4.14.0"
 CK_COMMITS=(
+# From https://github.com/torvalds/linux/compare/v4.14...ckolivas:4.14-ck
+#
+# Generated from:
+# wget -q -O - https://github.com/torvalds/linux/compare/fbc0b4595aeccc2cc03e292ac8743565b3d3037b^..78f861790848e83e6c98cd8f3408dbad7c9f4c3d.patch \
+#        | grep -E -o -e "From [0-9a-z]{40}" | cut -f 2 -d " "
 fbc0b4595aeccc2cc03e292ac8743565b3d3037b
 e8e37da685f7988182d7920a711e00dd2457af65
 44fc740a3ff85d378c28a416a076cc7e019d7b8c
@@ -76,7 +90,8 @@ a17a37f6698721fe40c0f6e68c4ded5317d8477b
 )
 
 # Split commits, but not final commit
-CK_COMMITS_BL_BFQ_SPLIT=(
+# BL = Blacklisted
+CK_COMMITS_BL_BFQ_SPLIT=( # pull request #7
 811cb391e71c1d60387dbbd6ae0bbc4e61f06acb
 6bfb805cbac27b18fb4ad7537fe90dfc39e17f35
 1588e6bf316231685204e358dfe172851b39fd1e
@@ -84,13 +99,17 @@ df2a75f4864b30011ab6a6f365d9378d8eafa53b
 a79d648fcde72fc98048d4435bc86864a59fd01b
 )
 
+# MQ = Multi queue
 CK_BFQ_MQ=(
-99d2963b648787f2fc2b72343674b8726f5c3ab2
-24da54ee4acc4ba2675e838da27bd28df08016bf
+99d2963b648787f2fc2b72343674b8726f5c3ab2 # Enable BFQ io scheduler by default.
+24da54ee4acc4ba2675e838da27bd28df08016bf # Merge pull request #7 from loqs/4.14-ck1-additions [A single patch of combined commits.]
 )
 
 # Split commits, but not final commit
+# BL = Blacklisted
 CK_COMMITS_BL_RQSHARE_SPLIT=(
+# BL these but prefer the single patch (78f8617) to avoid merge conflict.
+# See https://github.com/torvalds/linux/compare/master...ckolivas:linux:4.14-muqss-rqshare
 a17a37f6698721fe40c0f6e68c4ded5317d8477b
 8faec5cb69d9ea6e641155e20ff70930a88f1e65
 315a82476414f83cf099458a05148d76f30b6c8c
@@ -99,10 +118,11 @@ a17a37f6698721fe40c0f6e68c4ded5317d8477b
 )
 
 # Avoid merge conflicts or already upstreamed.
+# BL = Blacklisted to avoid merge conflict
 CK_COMMITS_BL=(
 ${CK_COMMITS_BL_BFQ_SPLIT[@]}
 ${CK_COMMITS_BL_RQSHARE_SPLIT[@]}
-8e9317792c2f83621445c386240d62d54cebb826
+8e9317792c2f83621445c386240d62d54cebb826 # -ck1 extraversion
 )
 
 
@@ -356,6 +376,12 @@ ewarn
 	if use tresor ; then
 ewarn
 ewarn "TRESOR for ${PV} is stable.  See dmesg for details on correctness."
+ewarn
+	fi
+
+	if use genpatches ; then
+ewarn
+ewarn "genpatches is EOL (End of Life) for the ${KV_MAJOR_MINOR} series."
 ewarn
 	fi
 }
