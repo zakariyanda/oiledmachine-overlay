@@ -156,7 +156,7 @@ License identified in arch/x86/kernel/paravirt.c:
   * nop stub, which must not clobber anything *including the stack* to
   * avoid confusing the entry prologues.
   */
-+#pragma GCC optimize "-fno-profile-values"
++//
  DEFINE_PARAVIRT_ASM(_paravirt_nop, "", .entry.text);
  
  /* stub always returning 0. */
