@@ -77,7 +77,7 @@ gen_kernel_pairs() {
 		done
 	done
 }
-AMDGPU_FIRMWARE_PV="6.1.5.50600"
+AMDGPU_FIRMWARE_PV="6.1.5.50601"
 CDEPEND="
 	!custom-kernel? (
 		|| (
