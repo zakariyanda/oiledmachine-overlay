@@ -64,7 +64,7 @@ PATCHES=(
 	"${FILESDIR}/${PN}-5.5.1-CommonLinkerContext-header.patch"
 	"${FILESDIR}/${PN}-5.5.1-fix-SubtargetFeatures.patch"
 	"${FILESDIR}/${PN}-5.5.1-path-changes.patch"
-	"${FILESDIR}/${PN}-5.6.1-llvm-not-dylib-add-libs.patch"
+	"${FILESDIR}/${PN}-5.5.1-llvm-not-dylib-add-libs.patch"
 )
 CMAKE_BUILD_TYPE="Release"
 
