@@ -6,7 +6,7 @@ EAPI=8
 LLVM_MAX_SLOT=17
 ROCM_SLOT="$(ver_cut 1-2 ${PV})"
 
-inherit cmake rocm
+inherit cmake flag-o-matic rocm
 
 SRC_URI="
 https://github.com/RadeonOpenCompute/${PN}/archive/rocm-${PV}.tar.gz
@@ -47,6 +47,9 @@ src_prepare() {
 }
 
 src_configure() {
+	export CC="clang"
+	export CXX="clang++"
+	append-ldflags -fuse-ld=lld # Does not work with bfd
 	local mycmakeargs=(
 		-DCMAKE_INSTALL_PREFIX="${EPREFIX}${EROCM_PATH}"
 	)
