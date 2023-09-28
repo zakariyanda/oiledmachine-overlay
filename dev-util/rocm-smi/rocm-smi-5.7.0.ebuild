@@ -41,7 +41,7 @@ BDEPEND="
 	virtual/pkgconfig
 "
 PATCHES=(
-	"${FILESDIR}/${PN}-5.6.0-path-changes.patch"
+	"${FILESDIR}/${PN}-5.7.0-path-changes.patch"
 )
 
 pkg_setup() {
