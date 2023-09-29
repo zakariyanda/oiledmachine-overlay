@@ -1,6 +1,6 @@
 diff -urp rocprofiler-rocm-5.1.3.orig/bin/build_kernel.sh rocprofiler-rocm-5.1.3/bin/build_kernel.sh
 --- rocprofiler-rocm-5.1.3.orig/bin/build_kernel.sh	2022-04-18 06:48:26.000000000 -0700
-+++ rocprofiler-rocm-5.1.3/bin/build_kernel.sh	2023-08-23 09:20:39.005240051 -0700
++++ rocprofiler-rocm-5.1.3/bin/build_kernel.sh	2023-09-28 14:56:08.508054170 -0700
 @@ -18,7 +18,7 @@ if [ -z "$DST_DIR" ] ; then
  fi
  
@@ -27,7 +27,7 @@ diff -urp rocprofiler-rocm-5.1.3.orig/bin/build_kernel.sh rocprofiler-rocm-5.1.3
  fi
  
  # Determine whether using new or old device-libs layout
-@@ -45,14 +45,16 @@ if [ -e $LIB_DIR/bitcode/opencl.amdgcn.b
+@@ -45,6 +45,8 @@ if [ -e $LIB_DIR/bitcode/opencl.amdgcn.b
    BC_DIR=$LIB_DIR/bitcode
  elif [ -e $LIB_DIR/opencl.amdgcn.bc ]; then
    BC_DIR=$LIB_DIR
@@ -36,7 +36,7 @@ diff -urp rocprofiler-rocm-5.1.3.orig/bin/build_kernel.sh rocprofiler-rocm-5.1.3
  elif [ -e $ROCM_DIR/amdgcn/bitcode/opencl.bc ]; then
    BC_DIR=$ROCM_DIR/amdgcn/bitcode
  else
-   echo "Error: Cannot find amdgcn bitcode directory"
+@@ -52,7 +54,7 @@ else
    exit 1
  fi
  
@@ -47,7 +47,7 @@ diff -urp rocprofiler-rocm-5.1.3.orig/bin/build_kernel.sh rocprofiler-rocm-5.1.3
    echo "Error: LLVM clang library was not found"
 diff -urp rocprofiler-rocm-5.1.3.orig/bin/merge_traces.sh rocprofiler-rocm-5.1.3/bin/merge_traces.sh
 --- rocprofiler-rocm-5.1.3.orig/bin/merge_traces.sh	2022-04-18 06:48:26.000000000 -0700
-+++ rocprofiler-rocm-5.1.3/bin/merge_traces.sh	2023-08-23 09:20:02.957239156 -0700
++++ rocprofiler-rocm-5.1.3/bin/merge_traces.sh	2023-09-28 14:56:08.508054170 -0700
 @@ -25,7 +25,7 @@
  #A script to merge rocprof traces and then provide a results.json for the aggregate numbers.
  
@@ -59,16 +59,18 @@ diff -urp rocprofiler-rocm-5.1.3.orig/bin/merge_traces.sh rocprofiler-rocm-5.1.3
  
 diff -urp rocprofiler-rocm-5.1.3.orig/bin/rpl_run.sh rocprofiler-rocm-5.1.3/bin/rpl_run.sh
 --- rocprofiler-rocm-5.1.3.orig/bin/rpl_run.sh	2022-04-18 06:48:26.000000000 -0700
-+++ rocprofiler-rocm-5.1.3/bin/rpl_run.sh	2023-08-23 09:22:54.889243422 -0700
++++ rocprofiler-rocm-5.1.3/bin/rpl_run.sh	2023-09-28 15:02:09.960050013 -0700
 @@ -31,10 +31,10 @@ RUN_DIR=`pwd`
  TMP_DIR="/tmp"
  DATA_DIR="rpl_data_${time_stamp}_$$"
  
 -RPL_PATH=$PKG_DIR/lib
-+RPL_PATH=$PKG_DIR/@LIBDIR@
- TLIB_PATH=$PKG_DIR/tool
- TTLIB_PATH=$TT_DIR/tool
+-TLIB_PATH=$PKG_DIR/tool
+-TTLIB_PATH=$TT_DIR/tool
 -ROCM_LIB_PATH=$ROOT_DIR/lib
++RPL_PATH=$PKG_DIR/@LIBDIR@
++TLIB_PATH=$TT_DIR/tool 
++TTLIB_PATH=$TT_DIR/tool 
 +ROCM_LIB_PATH=$ROOT_DIR/@LIBDIR@
  
  if [ -z "$ROCP_PYTHON_VERSION" ] ; then
@@ -111,7 +113,7 @@ diff -urp rocprofiler-rocm-5.1.3.orig/bin/rpl_run.sh rocprofiler-rocm-5.1.3/bin/
    export ROCP_INPUT="$1"
 diff -urp rocprofiler-rocm-5.1.3.orig/build.sh rocprofiler-rocm-5.1.3/build.sh
 --- rocprofiler-rocm-5.1.3.orig/build.sh	2022-04-18 06:48:26.000000000 -0700
-+++ rocprofiler-rocm-5.1.3/build.sh	2023-08-23 09:19:58.589239048 -0700
++++ rocprofiler-rocm-5.1.3/build.sh	2023-09-28 14:56:08.508054170 -0700
 @@ -2,5 +2,5 @@
  BIN_DIR=`dirname $0`
  BLD_DIR=$BIN_DIR/build
@@ -121,7 +123,7 @@ diff -urp rocprofiler-rocm-5.1.3.orig/build.sh rocprofiler-rocm-5.1.3/build.sh
  rm -rf $BLD_DIR && mkdir $BLD_DIR && cd $BLD_DIR && cmake .. && make -j && make mytest
 diff -urp rocprofiler-rocm-5.1.3.orig/CMakeLists.txt rocprofiler-rocm-5.1.3/CMakeLists.txt
 --- rocprofiler-rocm-5.1.3.orig/CMakeLists.txt	2022-04-18 06:48:26.000000000 -0700
-+++ rocprofiler-rocm-5.1.3/CMakeLists.txt	2023-08-23 09:22:34.761242923 -0700
++++ rocprofiler-rocm-5.1.3/CMakeLists.txt	2023-09-28 14:56:08.508054170 -0700
 @@ -23,7 +23,7 @@
  cmake_minimum_required ( VERSION 2.8.12 )
  
@@ -171,7 +173,7 @@ diff -urp rocprofiler-rocm-5.1.3.orig/CMakeLists.txt rocprofiler-rocm-5.1.3/CMak
            PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
 diff -urp rocprofiler-rocm-5.1.3.orig/cmake_modules/env.cmake rocprofiler-rocm-5.1.3/cmake_modules/env.cmake
 --- rocprofiler-rocm-5.1.3.orig/cmake_modules/env.cmake	2022-04-18 06:48:26.000000000 -0700
-+++ rocprofiler-rocm-5.1.3/cmake_modules/env.cmake	2023-08-23 09:20:19.709239572 -0700
++++ rocprofiler-rocm-5.1.3/cmake_modules/env.cmake	2023-09-28 14:56:08.508054170 -0700
 @@ -108,10 +108,10 @@ elseif ( ${CMAKE_SYSTEM_PROCESSOR} STREQ
  endif ()
  
@@ -187,7 +189,7 @@ diff -urp rocprofiler-rocm-5.1.3.orig/cmake_modules/env.cmake rocprofiler-rocm-5
  find_library ( HSA_KMT_LIB "libhsakmt.so" )
 diff -urp rocprofiler-rocm-5.1.3.orig/Readme.txt rocprofiler-rocm-5.1.3/Readme.txt
 --- rocprofiler-rocm-5.1.3.orig/Readme.txt	2022-04-18 06:48:26.000000000 -0700
-+++ rocprofiler-rocm-5.1.3/Readme.txt	2023-08-23 09:19:51.421238870 -0700
++++ rocprofiler-rocm-5.1.3/Readme.txt	2023-09-28 14:56:08.508054170 -0700
 @@ -24,7 +24,7 @@ $ export CMAKE_DEBUG_TRACE=1 # 1 to enab
  To build with the current installed ROCM:
  
@@ -199,7 +201,7 @@ diff -urp rocprofiler-rocm-5.1.3.orig/Readme.txt rocprofiler-rocm-5.1.3/Readme.t
  $ cmake ..
 diff -urp rocprofiler-rocm-5.1.3.orig/test/run.sh rocprofiler-rocm-5.1.3/test/run.sh
 --- rocprofiler-rocm-5.1.3.orig/test/run.sh	2022-04-18 06:48:26.000000000 -0700
-+++ rocprofiler-rocm-5.1.3/test/run.sh	2023-08-23 09:12:45.405228300 -0700
++++ rocprofiler-rocm-5.1.3/test/run.sh	2023-09-28 14:56:08.508054170 -0700
 @@ -57,7 +57,7 @@ eval_test() {
  }
  
