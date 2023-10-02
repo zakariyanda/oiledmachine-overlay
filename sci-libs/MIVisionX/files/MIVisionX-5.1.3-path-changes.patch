@@ -1,6 +1,6 @@
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindAMDRPP.cmake MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindAMDRPP.cmake
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindAMDRPP.cmake	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindAMDRPP.cmake	2023-09-04 11:24:33.023723637 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindAMDRPP.cmake	2023-10-01 18:40:15.247037389 -0700
 @@ -34,16 +34,16 @@ mark_as_advanced( AMDRPP_INCLUDE_DIRS )
  find_library( AMDRPP_LIBRARIES
      NAMES amd_rpp
@@ -31,7 +31,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindAMDRPP.cmake MIVisionX-
 +endif()
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindFFmpeg.cmake MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindFFmpeg.cmake
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindFFmpeg.cmake	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindFFmpeg.cmake	2023-09-04 11:24:33.587723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindFFmpeg.cmake	2023-10-01 18:40:15.247037389 -0700
 @@ -31,7 +31,7 @@
  # FFMPEG_LIBRARIES - Link these to use ffmpeg
  ################################################################################
@@ -103,7 +103,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindFFmpeg.cmake MIVisionX-
  
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindOpenCL.cmake MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindOpenCL.cmake
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindOpenCL.cmake	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindOpenCL.cmake	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindOpenCL.cmake	2023-10-01 18:40:15.247037389 -0700
 @@ -56,36 +56,24 @@ else()
      mark_as_advanced( OPENCL_INCLUDE_DIRS )
  
@@ -175,8 +175,8 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindOpenCL.cmake MIVisionX-
          endif()
      else()
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindTurboJpeg.cmake MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindTurboJpeg.cmake
---- MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindTurboJpeg.cmake	2023-09-04 11:24:18.195723835 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindTurboJpeg.cmake	2023-09-04 11:24:56.479723323 -0700
+--- MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindTurboJpeg.cmake	2023-10-01 18:40:00.635037091 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx/cmake/FindTurboJpeg.cmake	2023-10-01 18:40:15.247037389 -0700
 @@ -33,14 +33,14 @@ mark_as_advanced( TurboJpeg_INCLUDE_DIRS
  find_library( TurboJpeg_LIBRARIES
      NAMES libturbojpeg.so
@@ -201,11 +201,9 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/cmake/FindTurboJpeg.cmake MIVisio
 -endif()
 \ No newline at end of file
 +endif()
-Only in MIVisionX-rocm-5.1.3/amd_openvx/cmake: FindTurboJpeg.cmake.orig
-Only in MIVisionX-rocm-5.1.3/amd_openvx/cmake: FindTurboJpeg.cmake.rej
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/CMakeLists.txt MIVisionX-rocm-5.1.3/amd_openvx/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -29,7 +29,7 @@ if(GPU_SUPPORT AND "${BACKEND}" STREQUAL
              set(HIP_PATH $ENV{HIP_PATH} CACHE PATH "Path to which HIP has been installed")
          endif()
@@ -217,7 +215,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/CMakeLists.txt MIVisionX-rocm-5.1
  list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/openvx/CMakeLists.txt MIVisionX-rocm-5.1.3/amd_openvx/openvx/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx/openvx/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx/openvx/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx/openvx/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -116,8 +116,8 @@ elseif (GPU_SUPPORT AND "${BACKEND}" STR
              include_directories(hipvx)
              target_compile_definitions(openvx PUBLIC ENABLE_HIP=${ENABLE_HIP})
@@ -244,7 +242,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx/openvx/CMakeLists.txt MIVisionX-r
  install (FILES
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_loomsl/CMakeLists.txt MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_loomsl/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_loomsl/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_loomsl/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_loomsl/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -54,8 +54,8 @@ include_directories(. kernels)
  add_library(vx_loomsl SHARED ${SOURCES})
  target_link_libraries(vx_loomsl ${OpenCL_LIBRARIES} openvx)
@@ -258,7 +256,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_loomsl/CMakeLists.
  # install MIVisionX apps & samples -- {ROCM_PATH}/share/mivisionx/
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_media/CMakeLists.txt MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_media/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_media/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_media/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_media/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -51,7 +51,7 @@ elseif (GPU_SUPPORT AND "${BACKEND}" STR
      set(ENABLE_HIP 1)
      add_definitions(-DENABLE_OPENCL=${ENABLE_OPENCL} -DENABLE_HIP=${ENABLE_HIP} -D__HIP_PLATFORM_AMD__)
@@ -281,7 +279,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_media/CMakeLists.t
  
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_migraphx/CMakeLists.txt MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_migraphx/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_migraphx/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_migraphx/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_migraphx/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -58,11 +58,11 @@ if(GPU_SUPPORT AND "${BACKEND}" STREQUAL
          message("-- ${Green}${PROJECT_NAME} -- Building with HIP backend${ColourReset}")
          set(ENABLE_HIP 1)
@@ -300,7 +298,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_migraphx/CMakeList
      else()
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_nn/CMakeLists.txt MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_nn/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_nn/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_nn/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_nn/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -121,7 +121,7 @@ elseif (GPU_SUPPORT AND "${BACKEND}" STR
      set(ENABLE_HIP 1)
      add_definitions(-DENABLE_OPENCL=${ENABLE_OPENCL} -DENABLE_HIP=${ENABLE_HIP} -D__HIP_PLATFORM_AMD__)
@@ -323,7 +321,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_nn/CMakeLists.txt 
  # install MIVisionX scripts -- {ROCM_PATH}/libexec/mivisionx/
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_opencv/CMakeLists.txt MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_opencv/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_opencv/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_opencv/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_opencv/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -100,8 +100,8 @@ include_directories(${OpenCV_INCLUDE_DIR
  target_link_libraries(vx_opencv ${OpenCV_LIBRARIES})
  target_compile_definitions(vx_opencv PUBLIC USE_OPENCV_CONTRIB=0)
@@ -337,7 +335,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_opencv/CMakeLists.
  
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_rpp/CMakeLists.txt MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_rpp/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_rpp/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_rpp/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/amd_rpp/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -149,7 +149,7 @@ elseif (GPU_SUPPORT AND "${BACKEND}" STR
      set(ENABLE_HIP 1)
      add_definitions(-DENABLE_OPENCL=${ENABLE_OPENCL} -DENABLE_HIP=${ENABLE_HIP} -DRPP_BACKEND_HIP=1 -D__HIP_PLATFORM_AMD__)
@@ -360,7 +358,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/amd_rpp/CMakeLists.txt
  
 diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/CMakeLists.txt MIVisionX-rocm-5.1.3/amd_openvx_extensions/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/amd_openvx_extensions/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -42,7 +42,7 @@ if(GPU_SUPPORT)
                  set(HIP_PATH $ENV{HIP_PATH} CACHE PATH "Path to which HIP has been installed")
              endif()
@@ -381,7 +379,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/amd_openvx_extensions/CMakeLists.txt MIVisio
          endif()
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/bubble_pop/CMakeLists.txt MIVisionX-rocm-5.1.3/apps/bubble_pop/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/apps/bubble_pop/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/bubble_pop/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/apps/bubble_pop/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -28,7 +28,7 @@ project(vx_pop)
  
  set(CMAKE_CXX_STANDARD 11)
@@ -402,7 +400,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/bubble_pop/CMakeLists.txt MIVisionX-roc
  
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/README.md MIVisionX-rocm-5.1.3/apps/cloud_inference/README.md
 --- MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/cloud_inference/README.md	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/apps/cloud_inference/README.md	2023-10-01 18:40:15.247037389 -0700
 @@ -10,14 +10,14 @@ The cloud inference app is designed as a
  
  ## Inference Server Application - inference_server_app
@@ -433,7 +431,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/README.md MIVisionX-roc
  
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/server_app/arguments.cpp MIVisionX-rocm-5.1.3/apps/cloud_inference/server_app/arguments.cpp
 --- MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/server_app/arguments.cpp	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/cloud_inference/server_app/arguments.cpp	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/apps/cloud_inference/server_app/arguments.cpp	2023-10-01 18:40:15.247037389 -0700
 @@ -9,7 +9,7 @@
  Arguments::Arguments()
          : workFolder{ "~" }, modelFileDownloadCounter{ 0 },
@@ -454,7 +452,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/server_app/arguments.cp
      printf("\t\t\t\t[-t \t<num cpu decoder threads [2-64]> default:1]\n");
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/server_app/CMakeLists.txt MIVisionX-rocm-5.1.3/apps/cloud_inference/server_app/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/server_app/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/cloud_inference/server_app/CMakeLists.txt	2023-09-04 11:24:33.623723629 -0700
++++ MIVisionX-rocm-5.1.3/apps/cloud_inference/server_app/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -21,10 +21,10 @@
  cmake_minimum_required(VERSION 3.0)
  project(inference_server_app)
@@ -479,7 +477,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/server_app/CMakeLists.t
  		common.cpp
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/server_app/README.md MIVisionX-rocm-5.1.3/apps/cloud_inference/server_app/README.md
 --- MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/server_app/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/cloud_inference/server_app/README.md	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/cloud_inference/server_app/README.md	2023-10-01 18:40:15.247037389 -0700
 @@ -9,7 +9,7 @@ Command-line usage:
  ````
    inference_server_app  [-p     <port>                           default:26262]
@@ -502,7 +500,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/cloud_inference/server_app/README.md MI
  The `inference_server_app` works with [Client Application](../client_app/README.md).
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/dg_test/cmake/FindOpenCL.cmake MIVisionX-rocm-5.1.3/apps/dg_test/cmake/FindOpenCL.cmake
 --- MIVisionX-rocm-5.1.3.orig/apps/dg_test/cmake/FindOpenCL.cmake	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/dg_test/cmake/FindOpenCL.cmake	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/dg_test/cmake/FindOpenCL.cmake	2023-10-01 18:40:15.247037389 -0700
 @@ -34,36 +34,27 @@ find_path(OPENCL_INCLUDE_DIRS
      PATHS
      /usr/include
@@ -558,7 +556,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/dg_test/cmake/FindOpenCL.cmake MIVision
  include( FindPackageHandleStandardArgs )
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/dg_test/CMakeLists.txt MIVisionX-rocm-5.1.3/apps/dg_test/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/apps/dg_test/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/dg_test/CMakeLists.txt	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/dg_test/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -3,7 +3,7 @@ project (DGTest)
  set (CMAKE_CXX_STANDARD 14)
  list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
@@ -584,7 +582,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/dg_test/CMakeLists.txt MIVisionX-rocm-5
 +target_link_libraries(DGTest openvx vx_nn pthread annmodule ${OpenCV_LIBRARIES})
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/image_augmentation/CMakeLists.txt MIVisionX-rocm-5.1.3/apps/image_augmentation/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/apps/image_augmentation/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/image_augmentation/CMakeLists.txt	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/image_augmentation/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -29,7 +29,7 @@ cmake_minimum_required (VERSION 3.0)
  project (image_augmentation)
  
@@ -605,7 +603,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/image_augmentation/CMakeLists.txt MIVis
  target_compile_definitions(${PROJECT_NAME} PUBLIC ENABLE_OPENCV=1)
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/image_augmentation/README.md MIVisionX-rocm-5.1.3/apps/image_augmentation/README.md
 --- MIVisionX-rocm-5.1.3.orig/apps/image_augmentation/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/image_augmentation/README.md	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/image_augmentation/README.md	2023-10-01 18:40:15.247037389 -0700
 @@ -16,8 +16,8 @@ This application demonstrates the basic
  ### build
  
@@ -619,7 +617,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/image_augmentation/README.md MIVisionX-
   cmake ../
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_inference_analyzer/mivisionx_inference_analyzer.py MIVisionX-rocm-5.1.3/apps/mivisionx_inference_analyzer/mivisionx_inference_analyzer.py
 --- MIVisionX-rocm-5.1.3.orig/apps/mivisionx_inference_analyzer/mivisionx_inference_analyzer.py	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/mivisionx_inference_analyzer/mivisionx_inference_analyzer.py	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/mivisionx_inference_analyzer/mivisionx_inference_analyzer.py	2023-10-01 18:40:36.491037822 -0700
 @@ -208,8 +208,8 @@ if __name__ == '__main__':
          FP16inference = True
  
@@ -631,9 +629,11 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_inference_analyzer/mivisionx_
      setupDir = '~/.mivisionx-inference-analyzer'
      analyzerDir = os.path.expanduser(setupDir)
      modelDir = analyzerDir+'/'+modelName+'_dir'
+Only in MIVisionX-rocm-5.1.3/apps/mivisionx_inference_analyzer: mivisionx_inference_analyzer.py.orig
+Only in MIVisionX-rocm-5.1.3/apps/mivisionx_inference_analyzer: mivisionx_inference_analyzer.py.rej
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_inference_analyzer/README.md MIVisionX-rocm-5.1.3/apps/mivisionx_inference_analyzer/README.md
 --- MIVisionX-rocm-5.1.3.orig/apps/mivisionx_inference_analyzer/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/mivisionx_inference_analyzer/README.md	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/mivisionx_inference_analyzer/README.md	2023-10-01 18:40:15.247037389 -0700
 @@ -61,9 +61,9 @@ MIVisionX provides developers with [dock
  * Test display with MIVisionX sample
  
@@ -676,7 +676,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_inference_analyzer/README.md 
  * **Step 2:** Download pre-trained VGG 16 NNEF model
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_openvx_classifier/cmake/FindOpenCL.cmake MIVisionX-rocm-5.1.3/apps/mivisionx_openvx_classifier/cmake/FindOpenCL.cmake
 --- MIVisionX-rocm-5.1.3.orig/apps/mivisionx_openvx_classifier/cmake/FindOpenCL.cmake	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/mivisionx_openvx_classifier/cmake/FindOpenCL.cmake	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/mivisionx_openvx_classifier/cmake/FindOpenCL.cmake	2023-10-01 18:40:15.247037389 -0700
 @@ -34,36 +34,27 @@ find_path(OPENCL_INCLUDE_DIRS
      PATHS
      /usr/include
@@ -732,7 +732,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_openvx_classifier/cmake/FindO
  include( FindPackageHandleStandardArgs )
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_openvx_classifier/CMakeLists.txt MIVisionX-rocm-5.1.3/apps/mivisionx_openvx_classifier/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/apps/mivisionx_openvx_classifier/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/mivisionx_openvx_classifier/CMakeLists.txt	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/mivisionx_openvx_classifier/CMakeLists.txt	2023-10-01 18:40:15.247037389 -0700
 @@ -32,7 +32,7 @@ set (CMAKE_CXX_STANDARD 11)
  list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
  find_package(OpenCV REQUIRED)
@@ -753,7 +753,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_openvx_classifier/CMakeLists.
  
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_openvx_classifier/README.md MIVisionX-rocm-5.1.3/apps/mivisionx_openvx_classifier/README.md
 --- MIVisionX-rocm-5.1.3.orig/apps/mivisionx_openvx_classifier/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/mivisionx_openvx_classifier/README.md	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/mivisionx_openvx_classifier/README.md	2023-10-01 18:40:15.247037389 -0700
 @@ -64,30 +64,30 @@ Here is the sample download [link](https
  
  2. Use [MIVisionX Model Compiler](https://github.com/GPUOpen-ProfessionalCompute-Libraries/MIVisionX/tree/master/model_compiler#neural-net-model-compiler--optimizer) to extract weights.bin from the pre-trained caffe models
@@ -817,7 +817,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_openvx_classifier/README.md M
   **Note:** Use weights.bin generated in VGG16_OpenVX folder to run the classifier on live video
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_validation_tool/inference_setup.py MIVisionX-rocm-5.1.3/apps/mivisionx_validation_tool/inference_setup.py
 --- MIVisionX-rocm-5.1.3.orig/apps/mivisionx_validation_tool/inference_setup.py	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/mivisionx_validation_tool/inference_setup.py	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/mivisionx_validation_tool/inference_setup.py	2023-10-01 18:40:15.247037389 -0700
 @@ -83,8 +83,8 @@ class modelInference(QtCore.QObject):
                  modelBatchSize, outputDir, inputAdd, inputMultiply, verbose, fp16, replaceModel, loop, rali_mode, origQueue, augQueue, gui, totalImages, fps_file, parent=None):
  
@@ -831,7 +831,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_validation_tool/inference_set
          self.analyzerDir = os.path.expanduser(self.setupDir)
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_validation_tool/README.md MIVisionX-rocm-5.1.3/apps/mivisionx_validation_tool/README.md
 --- MIVisionX-rocm-5.1.3.orig/apps/mivisionx_validation_tool/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/mivisionx_validation_tool/README.md	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/mivisionx_validation_tool/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -50,8 +50,8 @@ Pre-trained models in [ONNX](https://onn
  * Export Path & Libraries required
  
@@ -918,7 +918,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/mivisionx_validation_tool/README.md MIV
  
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/optical_flow/CMakeLists.txt MIVisionX-rocm-5.1.3/apps/optical_flow/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/apps/optical_flow/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/optical_flow/CMakeLists.txt	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/optical_flow/CMakeLists.txt	2023-10-01 18:40:15.251037389 -0700
 @@ -30,7 +30,7 @@ project(opticalFlow)
  
  set(CMAKE_CXX_STANDARD 11)
@@ -939,7 +939,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/optical_flow/CMakeLists.txt MIVisionX-r
  
 diff -urp MIVisionX-rocm-5.1.3.orig/apps/optical_flow/README.md MIVisionX-rocm-5.1.3/apps/optical_flow/README.md
 --- MIVisionX-rocm-5.1.3.orig/apps/optical_flow/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/apps/optical_flow/README.md	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/apps/optical_flow/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -45,7 +45,7 @@ Build OpenVX on Linux
  * **Step - 2:** Export OpenVX Directory Path
  
@@ -967,7 +967,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/apps/optical_flow/README.md MIVisionX-rocm-5
 +    ```
 diff -urp MIVisionX-rocm-5.1.3.orig/CMakeLists.txt MIVisionX-rocm-5.1.3/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/CMakeLists.txt	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/CMakeLists.txt	2023-10-01 18:40:15.251037389 -0700
 @@ -22,18 +22,18 @@ cmake_minimum_required(VERSION 3.0)
  project(MIVisionX)
  set(VERSION "2.2.0")
@@ -993,7 +993,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/CMakeLists.txt MIVisionX-rocm-5.1.3/CMakeLis
  
 diff -urp MIVisionX-rocm-5.1.3.orig/MIVisionX-setup.py MIVisionX-rocm-5.1.3/MIVisionX-setup.py
 --- MIVisionX-rocm-5.1.3.orig/MIVisionX-setup.py	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/MIVisionX-setup.py	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/MIVisionX-setup.py	2023-10-01 18:40:15.251037389 -0700
 @@ -55,8 +55,8 @@ parser.add_argument('--reinstall', 	type
                      help='Remove previous setup and reinstall - optional (default:no) [options:yes/no]')
  parser.add_argument('--backend', 	type=str, default='HIP',
@@ -1016,7 +1016,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/MIVisionX-setup.py MIVisionX-rocm-5.1.3/MIVi
      neuralNetInstall = 'no'
 diff -urp MIVisionX-rocm-5.1.3.orig/model_compiler/python/nnir_to_clib.py MIVisionX-rocm-5.1.3/model_compiler/python/nnir_to_clib.py
 --- MIVisionX-rocm-5.1.3.orig/model_compiler/python/nnir_to_clib.py	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/model_compiler/python/nnir_to_clib.py	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/model_compiler/python/nnir_to_clib.py	2023-10-01 18:40:15.251037389 -0700
 @@ -117,13 +117,13 @@ def generateCMakeFiles(graph,outputFolde
  cmake_minimum_required (VERSION 3.0)
  project (mvdeploy)
@@ -1136,7 +1136,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/model_compiler/python/nnir_to_clib.py MIVisi
          return MV_FAILURE;          
 diff -urp MIVisionX-rocm-5.1.3.orig/model_compiler/python/nnir_to_openvx.py MIVisionX-rocm-5.1.3/model_compiler/python/nnir_to_openvx.py
 --- MIVisionX-rocm-5.1.3.orig/model_compiler/python/nnir_to_openvx.py	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/model_compiler/python/nnir_to_openvx.py	2023-09-04 11:24:33.627723628 -0700
++++ MIVisionX-rocm-5.1.3/model_compiler/python/nnir_to_openvx.py	2023-10-01 18:40:15.251037389 -0700
 @@ -114,7 +114,7 @@ project (annmodule)
  
  set(CMAKE_CXX_STANDARD 11)
@@ -1227,7 +1227,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/model_compiler/python/nnir_to_openvx.py MIVi
      else()
 diff -urp MIVisionX-rocm-5.1.3.orig/model_compiler/README.md MIVisionX-rocm-5.1.3/model_compiler/README.md
 --- MIVisionX-rocm-5.1.3.orig/model_compiler/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/model_compiler/README.md	2023-09-04 11:24:33.631723628 -0700
++++ MIVisionX-rocm-5.1.3/model_compiler/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -32,7 +32,7 @@ MIVisionX allows hundreds of different [
  % pip3 install pytz numpy future
  ```
@@ -1239,7 +1239,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/model_compiler/README.md MIVisionX-rocm-5.1.
  #### Caffe
 diff -urp MIVisionX-rocm-5.1.3.orig/README.md MIVisionX-rocm-5.1.3/README.md
 --- MIVisionX-rocm-5.1.3.orig/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/README.md	2023-09-04 11:24:33.631723628 -0700
++++ MIVisionX-rocm-5.1.3/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -187,7 +187,7 @@ For the convenience of the developer, we
                              --neural_net[MIVisionX Neural Net Dependency Install - optional (default:yes) [options:yes/no]]
                              --reinstall [Remove previous setup and reinstall (default:no)[options:yes/no]]
@@ -1324,7 +1324,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/README.md MIVisionX-rocm-5.1.3/README.md
  ## Technical Support
 diff -urp MIVisionX-rocm-5.1.3.orig/rocAL/README.md MIVisionX-rocm-5.1.3/rocAL/README.md
 --- MIVisionX-rocm-5.1.3.orig/rocAL/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/rocAL/README.md	2023-09-04 11:24:33.631723628 -0700
++++ MIVisionX-rocm-5.1.3/rocAL/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -78,7 +78,7 @@ cmake -DCMAKE_INSTALL_PREFIX=/usr \
        -DCMAKE_BUILD_TYPE=RELEASE  \
        -DENABLE_STATIC=FALSE       \
@@ -1336,7 +1336,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/rocAL/README.md MIVisionX-rocm-5.1.3/rocAL/R
  sudo make install
 diff -urp MIVisionX-rocm-5.1.3.orig/rocAL/rocAL/CMakeLists.txt MIVisionX-rocm-5.1.3/rocAL/rocAL/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/rocAL/rocAL/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/rocAL/rocAL/CMakeLists.txt	2023-09-04 11:24:33.631723628 -0700
++++ MIVisionX-rocm-5.1.3/rocAL/rocAL/CMakeLists.txt	2023-10-01 18:40:15.251037389 -0700
 @@ -48,7 +48,7 @@ if( GPU_SUPPORT AND "${BACKEND}" STREQUA
              set(HIP_PATH $ENV{HIP_PATH} CACHE PATH "Path to which HIP has been installed")
          endif()
@@ -1372,8 +1372,8 @@ diff -urp MIVisionX-rocm-5.1.3.orig/rocAL/rocAL/CMakeLists.txt MIVisionX-rocm-5.
      message("-- ${Red}WARNING: rocAL module excluded ${ColourReset}")
  endif()
 diff -urp MIVisionX-rocm-5.1.3.orig/rocAL/rocAL_pybind/CMakeLists.txt MIVisionX-rocm-5.1.3/rocAL/rocAL_pybind/CMakeLists.txt
---- MIVisionX-rocm-5.1.3.orig/rocAL/rocAL_pybind/CMakeLists.txt	2023-09-04 11:24:18.203723834 -0700
-+++ MIVisionX-rocm-5.1.3/rocAL/rocAL_pybind/CMakeLists.txt	2023-09-04 11:25:33.095722834 -0700
+--- MIVisionX-rocm-5.1.3.orig/rocAL/rocAL_pybind/CMakeLists.txt	2023-10-01 18:40:00.643037091 -0700
++++ MIVisionX-rocm-5.1.3/rocAL/rocAL_pybind/CMakeLists.txt	2023-10-01 18:40:15.251037389 -0700
 @@ -22,7 +22,7 @@ cmake_minimum_required(VERSION 3.0)
  project(rali_pybind)
  
@@ -1392,11 +1392,9 @@ diff -urp MIVisionX-rocm-5.1.3.orig/rocAL/rocAL_pybind/CMakeLists.txt MIVisionX-
  
      include_directories(../rocAL/include/
                          third_party_lib/
-Only in MIVisionX-rocm-5.1.3/rocAL/rocAL_pybind: CMakeLists.txt.orig
-Only in MIVisionX-rocm-5.1.3/rocAL/rocAL_pybind: CMakeLists.txt.rej
 diff -urp MIVisionX-rocm-5.1.3.orig/rocAL/rocAL_pybind/README.md MIVisionX-rocm-5.1.3/rocAL/rocAL_pybind/README.md
 --- MIVisionX-rocm-5.1.3.orig/rocAL/rocAL_pybind/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/rocAL/rocAL_pybind/README.md	2023-09-04 11:24:33.631723628 -0700
++++ MIVisionX-rocm-5.1.3/rocAL/rocAL_pybind/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -36,8 +36,8 @@ pip3 install numpy opencv-python torch
  
  * Export `RPP` & `rocAL` library into PATH
@@ -1408,10 +1406,9 @@ diff -urp MIVisionX-rocm-5.1.3.orig/rocAL/rocAL_pybind/README.md MIVisionX-rocm-
  ```
  #### Run Test Script
  
-Only in MIVisionX-rocm-5.1.3/rocAL/rocAL_pybind/third_party_lib: CMakeLists.txt.rej
 diff -urp MIVisionX-rocm-5.1.3.orig/samples/c_samples/canny/CMakeLists.txt MIVisionX-rocm-5.1.3/samples/c_samples/canny/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/samples/c_samples/canny/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/samples/c_samples/canny/CMakeLists.txt	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/samples/c_samples/canny/CMakeLists.txt	2023-10-01 18:40:15.251037389 -0700
 @@ -27,12 +27,12 @@
  cmake_minimum_required (VERSION 3.0)
  project (cannyDetect)
@@ -1429,7 +1426,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/samples/c_samples/canny/CMakeLists.txt MIVis
  
 diff -urp MIVisionX-rocm-5.1.3.orig/samples/c_samples/opencv_orb/CMakeLists.txt MIVisionX-rocm-5.1.3/samples/c_samples/opencv_orb/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/samples/c_samples/opencv_orb/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/samples/c_samples/opencv_orb/CMakeLists.txt	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/samples/c_samples/opencv_orb/CMakeLists.txt	2023-10-01 18:40:15.251037389 -0700
 @@ -27,12 +27,12 @@
  cmake_minimum_required (VERSION 3.0)
  project (orbDetect)
@@ -1447,7 +1444,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/samples/c_samples/opencv_orb/CMakeLists.txt 
  
 diff -urp MIVisionX-rocm-5.1.3.orig/samples/gdf/README.md MIVisionX-rocm-5.1.3/samples/gdf/README.md
 --- MIVisionX-rocm-5.1.3.orig/samples/gdf/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/samples/gdf/README.md	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/samples/gdf/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -7,8 +7,8 @@ MIVisionX samples using [RunVX](https://
  * To run the samples we need to put MIVisionX executables and libraries into the system path
  
@@ -1461,7 +1458,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/samples/gdf/README.md MIVisionX-rocm-5.1.3/s
  * To get help on RunVX, use `-h` option
 diff -urp MIVisionX-rocm-5.1.3.orig/samples/inference/mv_objdetect/CMakeLists.txt MIVisionX-rocm-5.1.3/samples/inference/mv_objdetect/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/samples/inference/mv_objdetect/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/samples/inference/mv_objdetect/CMakeLists.txt	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/samples/inference/mv_objdetect/CMakeLists.txt	2023-10-01 18:40:15.251037389 -0700
 @@ -31,7 +31,7 @@ set (CMAKE_CXX_STANDARD 11)
  list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
  find_package(OpenCV QUIET)
@@ -1482,7 +1479,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/samples/inference/mv_objdetect/CMakeLists.tx
  add_executable(mvobjdetect ${SOURCES})
 diff -urp MIVisionX-rocm-5.1.3.orig/samples/inference/mv_objdetect/README.md MIVisionX-rocm-5.1.3/samples/inference/mv_objdetect/README.md
 --- MIVisionX-rocm-5.1.3.orig/samples/inference/mv_objdetect/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/samples/inference/mv_objdetect/README.md	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/samples/inference/mv_objdetect/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -12,8 +12,8 @@ The sample has two .cpp files, ``mvobjde
  	* AMD Radeon GPU or APU required
  * [ROCm](https://github.com/RadeonOpenCompute/ROCm#installing-from-amd-rocm-repositories)
@@ -1505,7 +1502,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/samples/inference/mv_objdetect/README.md MIV
  
 diff -urp MIVisionX-rocm-5.1.3.orig/samples/loom_360_stitch/README.md MIVisionX-rocm-5.1.3/samples/loom_360_stitch/README.md
 --- MIVisionX-rocm-5.1.3.orig/samples/loom_360_stitch/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/samples/loom_360_stitch/README.md	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/samples/loom_360_stitch/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -9,8 +9,8 @@ MIVisionX samples using [LoomShell](http
  * To run the samples we need to put MIVisionX executables and libraries into the system path
  
@@ -1519,7 +1516,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/samples/loom_360_stitch/README.md MIVisionX-
  * To get help on loom_shell, use `-help` option
 diff -urp MIVisionX-rocm-5.1.3.orig/samples/model_compiler_samples/cmake/FindOpenCL.cmake MIVisionX-rocm-5.1.3/samples/model_compiler_samples/cmake/FindOpenCL.cmake
 --- MIVisionX-rocm-5.1.3.orig/samples/model_compiler_samples/cmake/FindOpenCL.cmake	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/samples/model_compiler_samples/cmake/FindOpenCL.cmake	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/samples/model_compiler_samples/cmake/FindOpenCL.cmake	2023-10-01 18:40:15.251037389 -0700
 @@ -34,36 +34,27 @@ find_path(OPENCL_INCLUDE_DIRS
      PATHS
      /usr/include
@@ -1575,7 +1572,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/samples/model_compiler_samples/cmake/FindOpe
  include( FindPackageHandleStandardArgs )
 diff -urp MIVisionX-rocm-5.1.3.orig/samples/model_compiler_samples/CMakeLists.txt MIVisionX-rocm-5.1.3/samples/model_compiler_samples/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/samples/model_compiler_samples/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/samples/model_compiler_samples/CMakeLists.txt	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/samples/model_compiler_samples/CMakeLists.txt	2023-10-01 18:40:15.251037389 -0700
 @@ -32,7 +32,7 @@ set (CMAKE_CXX_STANDARD 11)
  list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
  find_package(OpenCV REQUIRED)
@@ -1596,7 +1593,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/samples/model_compiler_samples/CMakeLists.tx
  list(APPEND SOURCES
 diff -urp MIVisionX-rocm-5.1.3.orig/samples/model_compiler_samples/README.md MIVisionX-rocm-5.1.3/samples/model_compiler_samples/README.md
 --- MIVisionX-rocm-5.1.3.orig/samples/model_compiler_samples/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/samples/model_compiler_samples/README.md	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/samples/model_compiler_samples/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -48,9 +48,9 @@ MIVisionX provides developers with [dock
  ````
  * Test display with MIVisionX sample
@@ -1753,7 +1750,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/samples/model_compiler_samples/README.md MIV
  	* annmodule.cpp & annmodule.h generated in vgg16-openvx folder
 diff -urp MIVisionX-rocm-5.1.3.orig/samples/README.md MIVisionX-rocm-5.1.3/samples/README.md
 --- MIVisionX-rocm-5.1.3.orig/samples/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/samples/README.md	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/samples/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -16,8 +16,8 @@ MIVisionX samples using [RunVX](../utili
  * To run the samples we need to put MIVisionX executables and libraries into the system path
  
@@ -1778,7 +1775,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/samples/README.md MIVisionX-rocm-5.1.3/sampl
  * To get help on loom_shell, use `-help` option
 diff -urp MIVisionX-rocm-5.1.3.orig/tests/amd_migraphx_test/gdf/README.md MIVisionX-rocm-5.1.3/tests/amd_migraphx_test/gdf/README.md
 --- MIVisionX-rocm-5.1.3.orig/tests/amd_migraphx_test/gdf/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/tests/amd_migraphx_test/gdf/README.md	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/tests/amd_migraphx_test/gdf/README.md	2023-10-01 18:40:15.251037389 -0700
 @@ -2,7 +2,7 @@
  * Download the mnist model to this directory, then run the sample.
  ```
@@ -1790,7 +1787,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/tests/amd_migraphx_test/gdf/README.md MIVisi
  * To change the input image, use either image_0.jpg, image_1.jpg or image_4.jpg each corresponding to digits 0, 1 and 4 respectively.
 diff -urp MIVisionX-rocm-5.1.3.orig/tests/amd_migraphx_test/mnist/CMakeLists.txt MIVisionX-rocm-5.1.3/tests/amd_migraphx_test/mnist/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/tests/amd_migraphx_test/mnist/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/tests/amd_migraphx_test/mnist/CMakeLists.txt	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/tests/amd_migraphx_test/mnist/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -27,10 +27,10 @@
  cmake_minimum_required (VERSION 3.0)
  project(migraphx_node_test)
@@ -1806,7 +1803,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/tests/amd_migraphx_test/mnist/CMakeLists.txt
  if(migraphx_FOUND)
 diff -urp MIVisionX-rocm-5.1.3.orig/tests/amd_migraphx_test/resnet50/CMakeLists.txt MIVisionX-rocm-5.1.3/tests/amd_migraphx_test/resnet50/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/tests/amd_migraphx_test/resnet50/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/tests/amd_migraphx_test/resnet50/CMakeLists.txt	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/tests/amd_migraphx_test/resnet50/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -27,10 +27,10 @@
  cmake_minimum_required (VERSION 3.0)
  project(migraphx_node_test)
@@ -1822,7 +1819,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/tests/amd_migraphx_test/resnet50/CMakeLists.
  find_package(migraphx QUIET)
 diff -urp MIVisionX-rocm-5.1.3.orig/tests/conformance_tests/runConformanceTests.py MIVisionX-rocm-5.1.3/tests/conformance_tests/runConformanceTests.py
 --- MIVisionX-rocm-5.1.3.orig/tests/conformance_tests/runConformanceTests.py	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/tests/conformance_tests/runConformanceTests.py	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/tests/conformance_tests/runConformanceTests.py	2023-10-01 18:40:15.255037389 -0700
 @@ -109,9 +109,9 @@ if backendType in ('ALL', 'HIP'):
  
  
@@ -1891,7 +1888,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/tests/conformance_tests/runConformanceTests.
      with open(reportFileDir) as fp:
 diff -urp MIVisionX-rocm-5.1.3.orig/tests/library_tests/runLibraryTests.py MIVisionX-rocm-5.1.3/tests/library_tests/runLibraryTests.py
 --- MIVisionX-rocm-5.1.3.orig/tests/library_tests/runLibraryTests.py	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/tests/library_tests/runLibraryTests.py	2023-09-04 11:24:35.167723608 -0700
++++ MIVisionX-rocm-5.1.3/tests/library_tests/runLibraryTests.py	2023-10-01 18:40:15.255037389 -0700
 @@ -47,7 +47,7 @@ def write_formatted(output, f):
  
  # Import arguments
@@ -1930,7 +1927,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/tests/library_tests/runLibraryTests.py MIVis
  runvx_exe = shell('ldd '+MIVisionXAbsPath+'/bin/runvx')
 diff -urp MIVisionX-rocm-5.1.3.orig/tests/neural_network_tests/runNeuralNetworkTests.py MIVisionX-rocm-5.1.3/tests/neural_network_tests/runNeuralNetworkTests.py
 --- MIVisionX-rocm-5.1.3.orig/tests/neural_network_tests/runNeuralNetworkTests.py	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/tests/neural_network_tests/runNeuralNetworkTests.py	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/tests/neural_network_tests/runNeuralNetworkTests.py	2023-10-01 18:40:15.255037389 -0700
 @@ -130,7 +130,7 @@ parser.add_argument('--test_info',
                      help='Show test info - optional (default:no [options:no/yes])')
  parser.add_argument('--backend_type',       type=str, default='OCL',
@@ -1958,7 +1955,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/tests/neural_network_tests/runNeuralNetworkT
  rocm_packages = rocm_packages.splitlines()
 diff -urp MIVisionX-rocm-5.1.3.orig/tests/openvx_node_tests/runvxTestAllScript.sh MIVisionX-rocm-5.1.3/tests/openvx_node_tests/runvxTestAllScript.sh
 --- MIVisionX-rocm-5.1.3.orig/tests/openvx_node_tests/runvxTestAllScript.sh	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/tests/openvx_node_tests/runvxTestAllScript.sh	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/tests/openvx_node_tests/runvxTestAllScript.sh	2023-10-01 18:40:15.255037389 -0700
 @@ -534,16 +534,16 @@ if [ "$BACKEND_TYPE" = "HOST" ]; then
          cd build_host
          cmake ..
@@ -2033,7 +2030,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/tests/openvx_node_tests/runvxTestAllScript.s
 +############# Need not edit #############
 diff -urp MIVisionX-rocm-5.1.3.orig/tests/smoke_tests/RALI/RALI-UNITTEST-CPU.sh MIVisionX-rocm-5.1.3/tests/smoke_tests/RALI/RALI-UNITTEST-CPU.sh
 --- MIVisionX-rocm-5.1.3.orig/tests/smoke_tests/RALI/RALI-UNITTEST-CPU.sh	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/tests/smoke_tests/RALI/RALI-UNITTEST-CPU.sh	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/tests/smoke_tests/RALI/RALI-UNITTEST-CPU.sh	2023-10-01 18:40:15.255037389 -0700
 @@ -1,4 +1,4 @@
 -export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/rocm/lib:/opt/rocm/rpp/lib
 +export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:@ESYSROOT_ROCM_PATH@/@LIBDIR@:@ESYSROOT_ROCM_PATH@/rpp/@LIBDIR@
@@ -2042,7 +2039,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/tests/smoke_tests/RALI/RALI-UNITTEST-CPU.sh 
  
 diff -urp MIVisionX-rocm-5.1.3.orig/tests/smoke_tests/RALI/RALI-UNITTEST-GPU.sh MIVisionX-rocm-5.1.3/tests/smoke_tests/RALI/RALI-UNITTEST-GPU.sh
 --- MIVisionX-rocm-5.1.3.orig/tests/smoke_tests/RALI/RALI-UNITTEST-GPU.sh	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/tests/smoke_tests/RALI/RALI-UNITTEST-GPU.sh	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/tests/smoke_tests/RALI/RALI-UNITTEST-GPU.sh	2023-10-01 18:40:15.255037389 -0700
 @@ -1,4 +1,4 @@
 -export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/rocm/lib:/opt/rocm/rpp/lib
 +export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:@ESYSROOT_ROCM_PATH@/@LIBDIR@:@ESYSROOT_ROCM_PATH@/rpp/@LIBDIR@
@@ -2051,7 +2048,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/tests/smoke_tests/RALI/RALI-UNITTEST-GPU.sh 
  
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/CMakeLists.txt	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -22,7 +22,7 @@ cmake_minimum_required(VERSION 3.0)
  project(utilities)
  
@@ -2072,7 +2069,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/CMakeLists.txt MIVisionX-rocm-5.1.
      endif()
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/inference_generator/README.md MIVisionX-rocm-5.1.3/utilities/inference_generator/README.md
 --- MIVisionX-rocm-5.1.3.orig/utilities/inference_generator/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/inference_generator/README.md	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/inference_generator/README.md	2023-10-01 18:40:15.255037389 -0700
 @@ -83,8 +83,8 @@ vx_graph annCreateGraphWithInputImageWit
  Make sure that all executables and libraries are in `PATH` and `LD_LIBRARY_PATH` environment variables.
  
@@ -2086,7 +2083,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/inference_generator/README.md MIVi
  Below log outlines a simple use-case with inference generator.
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/inference_generator/src/caffe2openvx.cpp MIVisionX-rocm-5.1.3/utilities/inference_generator/src/caffe2openvx.cpp
 --- MIVisionX-rocm-5.1.3.orig/utilities/inference_generator/src/caffe2openvx.cpp	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/inference_generator/src/caffe2openvx.cpp	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/inference_generator/src/caffe2openvx.cpp	2023-10-01 18:40:15.255037389 -0700
 @@ -2329,8 +2329,8 @@ void generateCode(
      ofsCodeM << "list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)" << std::endl;
      ofsCodeM << "find_package(OpenCL     REQUIRED)" << std::endl;
@@ -2149,7 +2146,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/inference_generator/src/caffe2open
      ofsCodeD << "find_package_handle_standard_args( OPENCL DEFAULT_MSG OPENCL_LIBRARIES OPENCL_INCLUDE_DIRS )" << std::endl;
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/inference_generator/src/nnef2openvx.cpp MIVisionX-rocm-5.1.3/utilities/inference_generator/src/nnef2openvx.cpp
 --- MIVisionX-rocm-5.1.3.orig/utilities/inference_generator/src/nnef2openvx.cpp	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/inference_generator/src/nnef2openvx.cpp	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/inference_generator/src/nnef2openvx.cpp	2023-10-01 18:40:15.255037389 -0700
 @@ -1746,8 +1746,8 @@ protected:
               << "find_package(OpenCL REQUIRED)" << std::endl
               << "find_package(OpenCV QUIET)" << std::endl
@@ -2163,7 +2160,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/inference_generator/src/nnef2openv
               << "set(CMAKE_CXX_FLAGS \"${CMAKE_CXX_FLAGS} -msse4.2 -std=c++11\")" << std::endl
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/loom_io_media/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/loom_io_media/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/loom_io_media/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/loom_io_media/CMakeLists.txt	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/loom_io_media/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -48,8 +48,8 @@ list(APPEND SOURCES decoder.cpp encoder.
  
  add_library(${PROJECT_NAME} SHARED ${SOURCES})
@@ -2177,7 +2174,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/loom_io_media/CMakeLists.txt MIVis
  	set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /MT")
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/mv_deploy/mv_compile.cpp MIVisionX-rocm-5.1.3/utilities/mv_deploy/mv_compile.cpp
 --- MIVisionX-rocm-5.1.3.orig/utilities/mv_deploy/mv_compile.cpp	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/mv_deploy/mv_compile.cpp	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/mv_deploy/mv_compile.cpp	2023-10-01 18:40:15.255037389 -0700
 @@ -75,7 +75,7 @@ static mv_status MIVID_API_CALL mvLoadUp
  
      if (backend == OpenVX_Rocm_GPU) {
@@ -2189,7 +2186,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/mv_deploy/mv_compile.cpp MIVisionX
          if (model_compiler_path != nullptr) {
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/mv_deploy/README.md MIVisionX-rocm-5.1.3/utilities/mv_deploy/README.md
 --- MIVisionX-rocm-5.1.3.orig/utilities/mv_deploy/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/mv_deploy/README.md	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/mv_deploy/README.md	2023-10-01 18:40:15.255037389 -0700
 @@ -16,8 +16,8 @@ The sample demonstrates the use of mv_co
  	* AMD Radeon GPU or APU required
  * [ROCm](https://github.com/RadeonOpenCompute/ROCm#installing-from-amd-rocm-repositories)
@@ -2203,7 +2200,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/mv_deploy/README.md MIVisionX-rocm
  ### Usage
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_basic_test/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/rali/rali_basic_test/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_basic_test/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_basic_test/CMakeLists.txt	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_basic_test/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -29,14 +29,14 @@ cmake_minimum_required (VERSION 3.0)
  project (rali_basic_test)
  
@@ -2223,7 +2220,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_basic_test/CMakeLists.tx
  target_compile_definitions(${PROJECT_NAME} PUBLIC ENABLE_OPENCV=1)
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader/CMakeLists.txt	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -29,14 +29,14 @@ cmake_minimum_required (VERSION 3.0)
  project (rali_dataloader)
  
@@ -2243,7 +2240,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader/CMakeLists.tx
  target_compile_definitions(${PROJECT_NAME} PUBLIC ENABLE_OPENCV=1)
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader/README.md MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader/README.md
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader/README.md	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader/README.md	2023-10-01 18:40:15.255037389 -0700
 @@ -12,8 +12,8 @@ This application demonstrates a basic us
  
  ### build
@@ -2257,7 +2254,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader/README.md MIV
    cmake ../
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_mt/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_mt/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_mt/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_mt/CMakeLists.txt	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_mt/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -29,14 +29,14 @@ cmake_minimum_required (VERSION 3.0)
  project (rali_dataloader_mt)
  
@@ -2277,7 +2274,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_mt/CMakeLists
  target_compile_definitions(${PROJECT_NAME} PUBLIC ENABLE_OPENCV=1)
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_mt/README.md MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_mt/README.md
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_mt/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_mt/README.md	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_mt/README.md	2023-10-01 18:40:15.255037389 -0700
 @@ -12,8 +12,8 @@ This application demonstrates a basic us
  
  ### build
@@ -2291,7 +2288,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_mt/README.md 
    cmake ../
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_tf/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_tf/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_tf/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_tf/CMakeLists.txt	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_tf/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -29,14 +29,14 @@ cmake_minimum_required (VERSION 3.0)
  project (rali_dataloader_tf)
  
@@ -2311,7 +2308,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_tf/CMakeLists
  target_compile_definitions(${PROJECT_NAME} PUBLIC ENABLE_OPENCV=1)
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_tf/README.md MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_tf/README.md
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_tf/README.md	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_tf/README.md	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_dataloader_tf/README.md	2023-10-01 18:40:15.255037389 -0700
 @@ -12,8 +12,8 @@ This application demonstrates a basic us
  
  ### build
@@ -2325,7 +2322,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_dataloader_tf/README.md 
    cmake ../
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_performance_tests/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/rali/rali_performance_tests/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_performance_tests/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_performance_tests/CMakeLists.txt	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_performance_tests/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -29,14 +29,14 @@ cmake_minimum_required (VERSION 3.0)
  project (rali_performance_tests)
  
@@ -2345,7 +2342,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_performance_tests/CMakeL
  target_compile_definitions(${PROJECT_NAME} PUBLIC ENABLE_OPENCV=1)
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_performance_tests_with_depth/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/rali/rali_performance_tests_with_depth/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_performance_tests_with_depth/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_performance_tests_with_depth/CMakeLists.txt	2023-09-04 11:24:35.171723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_performance_tests_with_depth/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -29,14 +29,14 @@ cmake_minimum_required (VERSION 3.0)
  project (rali_performance_tests_with_depth)
  
@@ -2365,7 +2362,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_performance_tests_with_d
  target_compile_definitions(${PROJECT_NAME} PUBLIC ENABLE_OPENCV=1)
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_unittests/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/rali/rali_unittests/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_unittests/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_unittests/CMakeLists.txt	2023-09-04 11:24:35.175723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_unittests/CMakeLists.txt	2023-10-01 18:40:15.255037389 -0700
 @@ -29,14 +29,14 @@ cmake_minimum_required (VERSION 3.0)
  project (rali_unittests)
  
@@ -2385,7 +2382,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_unittests/CMakeLists.txt
  target_compile_definitions(${PROJECT_NAME} PUBLIC ENABLE_OPENCV=1)
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_video_unittests/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/rali/rali_video_unittests/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_video_unittests/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rali_video_unittests/CMakeLists.txt	2023-09-04 11:24:35.175723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rali_video_unittests/CMakeLists.txt	2023-10-01 18:40:15.259037389 -0700
 @@ -29,14 +29,14 @@ cmake_minimum_required (VERSION 3.0)
  project (rali_video_unittests)
  
@@ -2412,7 +2409,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rali_video_unittests/CMakeLis
 +install (TARGETS ${PROJECT_NAME} DESTINATION bin)
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rocal_unittests/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/rali/rocal_unittests/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/rali/rocal_unittests/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/rali/rocal_unittests/CMakeLists.txt	2023-09-04 11:24:35.175723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/rali/rocal_unittests/CMakeLists.txt	2023-10-01 18:40:15.259037389 -0700
 @@ -29,14 +29,14 @@ cmake_minimum_required (VERSION 3.0)
  project (rocal_unittests)
  
@@ -2432,7 +2429,7 @@ diff -urp MIVisionX-rocm-5.1.3.orig/utilities/rali/rocal_unittests/CMakeLists.tx
  target_compile_definitions(${PROJECT_NAME} PUBLIC ENABLE_OPENCV=1)
 diff -urp MIVisionX-rocm-5.1.3.orig/utilities/runvx/CMakeLists.txt MIVisionX-rocm-5.1.3/utilities/runvx/CMakeLists.txt
 --- MIVisionX-rocm-5.1.3.orig/utilities/runvx/CMakeLists.txt	2022-05-19 14:27:37.000000000 -0700
-+++ MIVisionX-rocm-5.1.3/utilities/runvx/CMakeLists.txt	2023-09-04 11:24:35.175723608 -0700
++++ MIVisionX-rocm-5.1.3/utilities/runvx/CMakeLists.txt	2023-10-01 18:40:15.259037389 -0700
 @@ -74,7 +74,7 @@ elseif (GPU_SUPPORT AND "${BACKEND}" STR
          SET(HSA_PATH $ENV{HSA_PATH})
      endif()
