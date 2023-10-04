@@ -37,6 +37,7 @@ RDEPEND="
 	${PYTHON_DEPS}
 	>=dev-db/sqlite-3:3
 	>=dev-python/pybind11-2.8[${PYTHON_USEDEP}]
+	dev-util/rocm-compiler[system-llvm=]
 	media-libs/vulkan-loader
 	virtual/libc
 	|| (
@@ -45,8 +46,8 @@ RDEPEND="
 			~sci-libs/rocBLAS-${PV}:${ROCM_SLOT}
 		)
 		(
-			=dev-util/hip-5.6*:0/5.6
-			=sci-libs/rocBLAS-5.6*:0/5.6
+			>=dev-util/hip-${PV}:${ROCM_SLOT}
+			>=sci-libs/rocBLAS-${PV}:${ROCM_SLOT}
 		)
 	)
 "
