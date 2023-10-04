@@ -82,7 +82,7 @@ BDEPEND="
 	mlir? (
 		|| (
 			~sci-libs/rocMLIR-${PV}:${ROCM_SLOT}
-			=sci-libs/rocMLIR-${PV%.*}*:${ROCM_SLOT}
+			=sci-libs/rocMLIR-${ROCM_SLOT}*:${ROCM_SLOT}
 		)
 	)
 	rocm? (
