@@ -55,7 +55,7 @@ LICENSE="
 #
 KEYWORDS="~amd64 ~arm64 ~x86"
 SLOT="0/$(ver_cut 1-2 ${PV})"
-IUSE=" database debugger-gdb nunit versioncontrol"
+IUSE=" database nunit versioncontrol"
 REQUIRED_USE=" "
 BIN_DEPEND="
 	>=media-libs/fontconfig-2.12
@@ -72,10 +72,7 @@ CDEPEND="
 RDEPEND="
 	${CDEPEND}
 	database? (
-		~dev-dotnet/monodevelop-database-bin-${PV}
-	)
-	debugger-gdb? (
-		~dev-dotnet/monodevelop-debugger-gdb-bin-${PV}
+		dev-dotnet/monodevelop-database-bin
 	)
 	nunit? (
 		~dev-dotnet/monodevelop-nunit-bin-${PV}
