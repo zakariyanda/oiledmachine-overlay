@@ -180,7 +180,7 @@ PATCHES=(
 	"${FILESDIR}/${PN}-19.3.0-v8-oflags.patch"
 )
 S="${WORKDIR}/node-v${PV}"
-NPM_PV="10.1.0" # See https://github.com/nodejs/node/blob/v20.8.1/deps/npm/package.json
+NPM_PV="10.1.0" # See https://github.com/nodejs/node/blob/v20.9.0/deps/npm/package.json
 
 # The following are locked for deterministic builds.  Bump if vulnerability encountered.
 AUTOCANNON_PV="7.4.0"
