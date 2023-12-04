@@ -5,8 +5,25 @@
 EAPI=8
 
 PYTHON_COMPAT=( python3_{8..11} )
-inherit flag-o-matic git-r3 multilib-minimal python-r1 \
-toolchain-funcs
+inherit flag-o-matic git-r3 multilib-minimal python-r1 toolchain-funcs
+
+EGIT_BRANCH="surf-webkit2"
+EGIT_COMMIT="761ea9e4c6c4d8aba4a4d39da9c9b4db8ac471b1" # 2021-05-20 22:16
+EGIT_REPO_URI="https://git.suckless.org/surf"
+AUTOOPEN_FN="surf-0.3-autoopen.diff"
+LINK_HINTS_FN="surf-9999-link-hints.diff"
+SEARCHENGINES_FN="surf-git-20170323-webkit2-searchengines.diff"
+SRC_URI="
+	mod_autoopen? (
+		${AUTOOPEN_FN}
+	)
+	mod_link_hints? (
+		${LINK_HINTS_FN}
+	)
+	mod_searchengines? (
+		${SEARCHENGINES_FN}
+	)
+"
 
 DESCRIPTION="a simple web browser based on WebKit/GTK+"
 HOMEPAGE="https://surf.suckless.org/"
@@ -164,24 +181,9 @@ BDEPEND+="
 		${PYTHON_DEPS}
 	)
 "
-EGIT_BRANCH="surf-webkit2"
-EGIT_COMMIT="761ea9e4c6c4d8aba4a4d39da9c9b4db8ac471b1"
-EGIT_REPO_URI="https://git.suckless.org/surf"
-AUTOOPEN_FN="surf-0.3-autoopen.diff"
-LINK_HINTS_FN="surf-9999-link-hints.diff"
-SEARCHENGINES_FN="surf-git-20170323-webkit2-searchengines.diff"
-SRC_URI="
-	mod_autoopen? (
-		${AUTOOPEN_FN}
-	)
-	mod_link_hints? (
-		${LINK_HINTS_FN}
-	)
-	mod_searchengines? (
-		${SEARCHENGINES_FN}
-	)
-"
-PATCHES=( "${FILESDIR}/${PN}-2.1-gentoo.patch" )
+PATCHES=(
+	"${FILESDIR}/${PN}-2.1-gentoo.patch"
+)
 DOCS=( README )
 
 _boilerplate_dl() {
@@ -224,15 +226,6 @@ ewarn
 }
 
 pkg_setup() {
-	if use savedconfig ; then
-		if [[ -z "${SAVEDCONFIG_PATH}" ]] ; then
-eerror
-eerror "You need to define SAVEDCONFIG_PATH to the path of your settings."
-eerror
-			die
-		fi
-	fi
-
 	if use mod_autoopen ; then
 		_boilerplate_dl "${AUTOOPEN_FN}" "${AUTOOPEN_FN}" \
 			"https://surf.suckless.org/patches/autoopen/"
@@ -253,25 +246,42 @@ eerror
 	check_geolocation
 }
 
+check_savedconfig_path() {
+	if [[ -z "${SAVEDCONFIG_PATH}" || ! -e "${SAVEDCONFIG_PATH}" ]] ; then
+		SAVEDCONFIG_PATH="/etc/portage/savedconfig/www-client/${PN}-${PV}"
+eerror
+eerror "Please run"
+eerror
+eerror "  mkdir -p \"/etc/portage/savedconfig/www-client\""
+eerror "  cp \"${S}/config.def.h\" \"${SAVEDCONFIG_PATH}\""
+eerror
+eerror
+eerror "Also, make sure to define an environment variable SAVEDCONFIG_PATH."
+eerror
+eerror "Contents of /etc/portage/env/surf.conf:"
+eerror
+eerror "  SAVEDCONFIG_PATH=\"${SAVEDCONFIG_PATH}\""
+eerror
+eerror "Contents of /etc/portage/package.env:"
+eerror
+eerror "  ${CATEGORY}/${PN} surf.conf"
+eerror
+eerror
+eerror "Also, make sure to enable the savedconfig USE flag."
+eerror
+		die
+	fi
+}
+
 src_prepare() {
 	default
 
 	cd "${S}" || die
 
+	grep -q -e "VERSION = $(ver_cut 1-2 ${PV})" "config.mk" || die "Bump version"
+
 	if use savedconfig ; then
-		if [ ! -e "${SAVEDCONFIG_PATH}" ] ; then
-eerror
-eerror "Please run"
-eerror
-eerror "  mkdir -p \"${EPREFIX}/etc/portage/savedconfig/www-client\" ; \ "
-eerror "    cp \"${S}/config.def.h\" \"${SAVEDCONFIG_PATH}\""
-eerror
-eerror "or provide your edited config.h saved as"
-eerror
-eerror "  ${SAVEDCONFIG_PATH}"
-eerror
-			die
-		fi
+		check_savedconfig_path
 	else
 einfo
 einfo "The default config.h assumes you have"
@@ -280,16 +290,15 @@ einfo "  net-misc/curl"
 einfo "  x11-terms/st"
 einfo
 einfo "installed to support the download function.  Without those, downloads"
-einfo "will fail (gracefully).  You can fix this by:"
+einfo "will fail (gracefully).  You can fix this by doing one of the following:"
 einfo
-einfo "  1) Installing these packages, or"
-einfo "  2) Setting USE=savedconfig and running"
-einfo
-einfo "\`cp ${S}/config.def.h ${SAVEDCONFIG_PATH}\` and changing it accordingly."
+einfo "  1) Installing these packages"
+einfo "  2) Setting USE=savedconfig with changes to the savedconfig"
 einfo
 	fi
 
 	if use mod_simple_bookmarking_redux ; then
+		check_savedconfig_path
 		if ! grep -F -q -e "define BM_PICK" \
 			"${SAVEDCONFIG_PATH}" ; \
 		then
@@ -313,6 +322,7 @@ eerror
 	fi
 
 	if use mod_adblock ; then
+		check_savedconfig_path
 		eapply "${FILESDIR}/${PN}-9999-adblock.patch"
 		if ! grep -q -F -e "PAGE_LOAD_COMMITTED" \
 			"${SAVEDCONFIG_PATH}" ; then
@@ -328,6 +338,7 @@ eerror
 	fi
 
 	if use mod_searchengines ; then
+		check_savedconfig_path
 einfo "${SEARCHENGINES_FN} patch may break.  Will triage immediately."
 		patch -p1 -i "${DISTDIR}/${SEARCHENGINES_FN}"
 		eapply "${FILESDIR}/surf-9999-webkit2-searchengines-compat.patch"
@@ -405,20 +416,24 @@ ewarn
 		  && die "AccessWebcam was replaced by one row of AccessMediaStream in ${config_file}"
 	fi
 
-	if grep -q -e "AcceleratedCanvas" "${config_file}" ; then
+	if use savedconfig ; then
+		if grep -q -e "AcceleratedCanvas" "${config_file}" ; then
 eerror
 eerror "The [AcceleratedCanvas] row was removed and is no longer supported in"
 eerror "${SAVEDCONFIG_PATH}"
 eerror
-		die
+			die
+		fi
 	fi
 
-	if grep -q -e "Plugins" "${config_file}" ; then
+	if use savedconfig ; then
+		if grep -q -e "Plugins" "${config_file}" ; then
 eerror
 eerror "The [Plugins] and \".i = Plugins\" rows have been removed and are no"
 eerror "longer supported in ${SAVEDCONFIG_PATH}"
 eerror
-		die
+			die
+		fi
 	fi
 
 	if use savedconfig && use pointer-lock ; then
