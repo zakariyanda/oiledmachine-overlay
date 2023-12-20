@@ -187,6 +187,7 @@ FFMPEG_FLAG_MAP=(
 	vmaf:libvmaf
 	fribidi:libfribidi
 	fontconfig
+	glslang:libglslang
 	ladspa
 	libass
 	libtesseract
@@ -855,6 +856,9 @@ REQUIRED_USE+="
 		cuda
 		cuda-nvcc
 	)
+	glslang? (
+		vulkan
+	)
 	gnutls? (
 		!openssl
 	)
@@ -863,6 +867,9 @@ REQUIRED_USE+="
 	)
 	fftools_cws2fws? (
 		zlib
+	)
+	glslang? (
+		vulkan
 	)
 	mold? (
 		!nonfree
@@ -1097,6 +1104,9 @@ RDEPEND+="
 	)
 	gcrypt? (
 		>=dev-libs/libgcrypt-1.6:0=[${MULTILIB_USEDEP}]
+	)
+	glslang? (
+		dev-util/glslang:=[${MULTILIB_USEDEP}]
 	)
 	gme? (
 		>=media-libs/game-music-emu-0.6.0[${MULTILIB_USEDEP}]
@@ -1355,13 +1365,15 @@ https://github.com/FFmpeg/FFmpeg/commit/c6fdbe26ef30fff817581e5ed6e078d96111248a
 PATCHES=(
 	"${FILESDIR}/chromium-r1.patch"
 	"${FILESDIR}/${PN}-5.0-backport-ranlib-build-fix.patch"
-	"${DISTDIR}/${PN}-c6fdbe2.patch"
-	"${FILESDIR}/extra-patches/${PN}-5.1.2-allow-7regs.patch"				# Added by oiledmachine-overlay
 	"${FILESDIR}/${PN}-4.4.3-clang-14-ff_seek_frame_binary-crash.patch"
-	"${FILESDIR}/extra-patches/${PN}-5.1.2-configure-non-free-options.patch"		# Added by oiledmachine-overlay
+	"${FILESDIR}/${PN}-4.4.3-get_cabac_inline_x86-32-bit.patch"
 	"${FILESDIR}/${PN}-4.4.4-wint-conversion-vulkan.patch"
 	"${FILESDIR}/${PN}-4.4.4-fix-build-svt-av1-1.5.0.patch"
-	"${FILESDIR}/${PN}-4.4.4-no-m32-or-m64-for-nvcc.patch"
+	"${FILESDIR}/${PN}-5.1.3-binutils-2.41.patch"
+	"${DISTDIR}/${PN}-c6fdbe2.patch"
+	"${FILESDIR}/extra-patches/${PN}-5.1.2-allow-7regs.patch"				# Added by oiledmachine-overlay
+	"${FILESDIR}/extra-patches/${PN}-5.1.2-configure-non-free-options.patch"		# Added by oiledmachine-overlay
+	"${FILESDIR}/extra-patches/${PN}-4.4.4-no-m32-or-m64-for-nvcc.patch"
 )
 
 MULTILIB_WRAPPED_HEADERS=(
@@ -2144,6 +2156,9 @@ eerror
 	done
 
 	# Disabling LTO is a security risk.  It disables Clang CFI.
+	# LTO support, bug #566282, bug #754654, bug #772854
+	#[[ ${ABI} != x86 ]] && is-flagq "-flto*" && myconf+=( "--enable-lto" )
+	#filter-lto
 
 	# Mandatory configuration
 	myconf=(
