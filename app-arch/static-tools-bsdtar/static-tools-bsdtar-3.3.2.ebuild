@@ -13,9 +13,7 @@ SRC_URI="
 "
 
 KEYWORDS="~amd64 ~arm ~arm64 ~x86"
-DESCRIPTION="
-bsdtar for static-tools
-"
+DESCRIPTION="bsdtar for static-tools"
 HOMEPAGE="
 	https://github.com/probonopd/static-tools
 	https://github.com/libarchive/libarchive
