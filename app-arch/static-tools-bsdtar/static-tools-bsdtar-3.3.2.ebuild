@@ -129,7 +129,7 @@ ewarn "Upstream intends that artifacts be built from a musl chroot or container.
 src_install() {
 	local ARCHITECTURE=$(get_arch)
 	exeinto /usr/share/static-tools
-	doexe out/runtime-fuse2-${ARCHITECTURE}
+	doexe out/bsdtar-${ARCHITECTURE}
 }
 
 # OILEDMACHINE-OVERLAY-META:  CREATED-EBUILD
