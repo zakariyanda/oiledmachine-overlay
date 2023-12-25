@@ -74,7 +74,7 @@ zeroconf zlib
 # Upstream enables uinput by default.  Disabled because ebuild exists.
 # Upstream enables drm by default.  Disabled because unfinished.
 
-# See https://github.com/Xpra-org/xpra/blob/v4.4.3/docs/Build/Dependencies.md
+# See https://github.com/Xpra-org/xpra/blob/v4.4.6/docs/Build/Dependencies.md
 CLIENT_OPTIONS="
 	ffmpeg? (
 		client
