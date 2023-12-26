@@ -15,6 +15,7 @@ android dedicated-server headless-server ios ios-plugins javascript linux32
 IUSE=" ${IUSE_EXPORT_TEMPLATES} +demos -export-templates"
 REQUIRED_USE="
 	!dedicated-server
+	!demos
 	!headless-server
 	!ios-plugins
 "
