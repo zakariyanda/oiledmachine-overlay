@@ -5,13 +5,17 @@ EAPI=8
 
 inherit multilib-minimal
 
+SRC_URI="
+https://github.com/AbiWord/enchant/releases/download/v${PV}/${P}.tar.gz
+"
+
 DESCRIPTION="Generic spell checking library"
 HOMEPAGE="https://abiword.github.io/enchant/"
 LICENSE="LGPL-2.1+"
 SLOT="2/${PV}"
 KEYWORDS="
-~alpha ~amd64 ~arm ~arm64 ~hppa ~ia64 ~loong ~mips ~ppc ~ppc64 ~riscv ~s390
-~sparc ~x86 ~amd64-linux ~x86-linux ~ppc-macos ~x86-solaris
+~alpha amd64 arm arm64 ~hppa ~ia64 ~loong ~mips ppc ppc64 ~riscv ~s390 sparc x86
+~amd64-linux ~x86-linux ~ppc-macos
 "
 # Default enabled is based on CI.
 # test is enabled in CI.
@@ -52,9 +56,9 @@ DEPEND+="
 BDEPEND+="
 	>=dev-util/pkgconf-1.8.0[${MULTILIB_USEDEP},pkg-config(+)]
 "
-SRC_URI="
-https://github.com/AbiWord/enchant/releases/download/v${PV}/${P}.tar.gz
-"
+QA_CONFIG_IMPL_DECL_SKIP=(
+	alignof
+)
 
 src_prepare() {
 	default
