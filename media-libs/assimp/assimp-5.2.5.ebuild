@@ -5,14 +5,31 @@ EAPI=8
 
 inherit cmake-multilib
 
+SRC_URI="https://github.com/${PN}/${PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz"
+
 DESCRIPTION="Importer library to import assets from 3D files"
 HOMEPAGE="https://github.com/assimp/assimp"
-SRC_URI="https://github.com/${PN}/${PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz"
-LICENSE="BSD"
+THIRD_PARTY_LICENSES="
+	Apache-2.0
+	BSD
+	Boost-1.0
+	JSON
+	LGPL-3
+	MIT
+	Unlicense
+"
+LICENSE="
+	${THIRD_PARTY_LICENSES}
+	BSD
+"
+RESTRICT="
+	!test? (
+		test
+	)
+"
 SLOT="0/$(ver_cut 1-2 ${PV})"
 KEYWORDS="~amd64 ~arm ~arm64 ~riscv ~x86"
 IUSE="samples static-libs test"
-RESTRICT="!test? ( test )"
 RDEPEND="
 	dev-libs/boost:=[${MULTILIB_USEDEP}]
 	sys-libs/zlib[${MULTILIB_USEDEP},minizip]
@@ -22,19 +39,24 @@ RDEPEND="
 		x11-libs/libX11[${MULTILIB_USEDEP}]
 	)
 "
-DEPEND="${RDEPEND}"
-BDEPEND="
-	test? ( dev-cpp/gtest )
+DEPEND="
+	${RDEPEND}
 "
-DOCS=( CodeConventions.md Readme.md )
+BDEPEND="
+	>=dev-util/cmake-3.12
+	test? (
+		dev-cpp/gtest
+	)
+"
 PATCHES=(
 	"${FILESDIR}/${PN}-5.2.2-disable-failing-tests.patch"
 	"${FILESDIR}/${PN}-5.2.5-fix-version.patch"
 )
+DOCS=( CodeConventions.md Readme.md )
 
 src_prepare() {
 	if use x86 ; then
-		eapply "${FILESDIR}/${PN}-5.2.5-drop-failing-tests-for-abi_x86_32.patch"
+		eapply "${FILESDIR}/${PN}-5.2.4-drop-failing-tests-for-abi_x86_32.patch"
 	fi
 	cmake_src_prepare
 }
