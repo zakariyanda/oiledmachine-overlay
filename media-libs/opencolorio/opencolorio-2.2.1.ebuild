@@ -127,7 +127,7 @@ RESTRICT="test"
 CMAKE_BUILD_TYPE=RelWithDebInfo
 
 PATCHES=(
-	"${FILESDIR}/${PN}-2.2.1-python-exact.patch"
+	"${FILESDIR}/${PN}-2.2.1-adjust-python-installation.patch"
 )
 
 pkg_setup() {
