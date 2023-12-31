@@ -81,8 +81,12 @@ PDEPEND="
 	)
 "
 
+pkg_setup() {
+einfo "This is the live snapshot version."
+}
+
 src_unpack() {
-	cp -a "${FILESDIR}"/* "${WORKDIR}" || die
+	cp -a "${FILESDIR}/${PV}/"* "${WORKDIR}" || die
 	local libdir=$(get_libdir)
 	sed -i \
 		-e "s|lib64|${libdir}|g" \
@@ -135,7 +139,6 @@ src_install() {
 }
 
 pkg_postinst() {
-einfo "This package is always in development or live."
 einfo "Send issues/requests to oiledmachine-overlay instead."
 }
 
