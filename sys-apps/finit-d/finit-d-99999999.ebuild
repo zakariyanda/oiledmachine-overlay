@@ -236,10 +236,10 @@ src_install() {
 
 check_daemon_configs() {
 	if use actkbd && [ ! -e "${EROOT}/etc/actkbd.conf" ] ; then
-ewarn
-ewarn "Missing /etc/actkbd.conf which can list actkbd in initctl as crashed."
 		local pv=$(best_version "app-misc/actkbd" \
 			| sed -i -e "s|app-misc/actkbd-||g")
+ewarn
+ewarn "Missing /etc/actkbd.conf which can list actkbd in initctl as crashed."
 ewarn "Use the following to generate it:"
 ewarn
 ewarn "  bzcat /usr/share/doc/actkbd-${pv}/samples/actkbd.conf.bz2 > /etc/actkbd.conf"
@@ -285,7 +285,7 @@ ewarn
 # coolercontrol - passed
 # cupsd - passed
 # distccd - fail
-# elogind - fail
+# elogind - passed
 # fancontrol - passed
 # getty - passed
 # lm_sensors - passed
