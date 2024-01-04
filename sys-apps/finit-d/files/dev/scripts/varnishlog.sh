@@ -7,7 +7,7 @@
 
 start() {
 	set -- -D -P "${VARNISHLOG_PID}" ${VARNISHLOG_OPTS}
-	exec "${command}" $@
+	exec "${command}" "$@"
 }
 
 start

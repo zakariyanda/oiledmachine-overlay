@@ -7,7 +7,7 @@
 
 start() {
 	set -- -D -P "${VARNISHNCSA_PID}" ${VARNISHNCSA_OPTS}
-	exec "${command}" $@
+	exec "${command}" "$@"
 }
 
 start
