@@ -10,8 +10,8 @@ start_pre() {
 }
 
 start() {
-	declare -a "args=(${command_args})"
-	"${command}" "${args[@]}"
+	set -- -j "unix,user=varnish" -P "${VARNISHD_PID}" -f "${CONFIGFILE}" ${VARNISHD_OPTS}
+	exec "${command}" $@
 }
 
 start_pre
