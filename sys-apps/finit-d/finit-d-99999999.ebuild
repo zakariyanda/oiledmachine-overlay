@@ -367,7 +367,7 @@ ewarn
 }
 
 # OILEDMACHINE-OVERLAY-META:  CREATED-EBUILD
-# networkmanager - fail
+# networkmanager - passed
 # netifrc (autoconnect) - passed
 # netifrc (manually connect) - passed
 # logger (sysklogd) - passed

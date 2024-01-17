@@ -17,6 +17,23 @@ die() {
 	exit 1
 }
 
+is_instance_svc() {
+	local svc="$1"
+
+	local instance_svcs=(
+		"net@" # Try symlink to net@<interface>.conf ; no pidfile instance suffix required since oneshot
+		"openvpn@"
+		"vsftpd@"
+		"wg-quick@"
+	)
+
+	local x
+	for x in ${instance_svcs[@]} ; do
+		[[ "${svc}" == "${x}" ]] && return 0
+	done
+	return 1
+}
+
 convert_openrc() {
 	rm -rf confs || die "ERR:  line number - $LINENO"
 	mkdir -p confs || die "ERR:  line number - $LINENO"
@@ -447,22 +464,6 @@ fi
 
 			# Only systemd style of instancing with @ is supported by finit.
 
-			is_instance_svc() {
-				local svc="$1"
-
-				local instance_svcs=(
-					"net@" # Try symlink to net@<interface>.conf ; no pidfile instance suffix required since oneshot
-					"openvpn@"
-					"vsftpd@"
-					"wg-quick@"
-				)
-
-				local x
-				for x in ${instance_svcs[@]} ; do
-					[[ "${svc}" == "${x}" ]] && return 0
-				done
-				return 1
-			}
 
 			# .conf doesn't support variable expansion in pid:
 
