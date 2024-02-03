@@ -10328,8 +10328,8 @@ diff -urpN keepassxc-9999.orig/src/core/UrlTools.cpp keepassxc-9999/src/core/Url
          return host;
      }
  
-+    QString baseDomain;
 +#if defined(WITH_XC_NSL)
++    QString baseDomain;
 +    if (TopLevelDomain::isLeftToRight(host)) {
 +        // Support https://s0.s1.s2.
 +#warning "Support for Hebrew domain names are incomplete."
