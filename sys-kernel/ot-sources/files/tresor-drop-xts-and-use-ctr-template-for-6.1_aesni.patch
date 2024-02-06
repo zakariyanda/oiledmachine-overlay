@@ -1,5 +1,5 @@
---- a/arch/x86/crypto/tresor_glue.c.orig	2024-02-04 20:20:06.926376469 -0800
-+++ b/arch/x86/crypto/tresor_glue.c	2024-02-04 20:23:37.019442335 -0800
+--- a/arch/x86/crypto/tresor_glue.c.orig	2024-02-06 08:10:05.437015033 -0800
++++ b/arch/x86/crypto/tresor_glue.c	2024-02-06 08:12:30.699641811 -0800
 @@ -9,11 +9,6 @@
   *   Copyright (C) 2008, Intel Corp.
   *      Author: Huang Ying <ying.huang@intel.com>
@@ -68,7 +68,7 @@
  static int tresor_skcipher_setkey(struct crypto_skcipher *tfm, const u8 *key, unsigned int keylen)
  {
  	tresor_setdummykey(crypto_skcipher_tfm(tfm), key, keylen);
-@@ -240,57 +218,6 @@ static int cbc_decrypt(struct skcipher_r
+@@ -240,277 +218,6 @@ static int cbc_decrypt(struct skcipher_r
  	CBC_WALK_END();
  }
  
@@ -123,13 +123,37 @@
 -static void tresor_xts_enc(const void *ctx, u8 *dst, const u8 *src, le128 *iv);
 -static void tresor_xts_dec(const void *ctx, u8 *dst, const u8 *src, le128 *iv);
 -
- // From glue_helper.h
- static inline bool glue_fpu_begin(unsigned int bsize, int fpu_blocks_limit,
- 				  struct skcipher_walk *walk,
-@@ -322,195 +249,6 @@ static inline void glue_fpu_end(bool fpu
- 		kernel_fpu_end();
- }
- 
+-// From glue_helper.h
+-static inline bool glue_fpu_begin(unsigned int bsize, int fpu_blocks_limit,
+-				  struct skcipher_walk *walk,
+-				  bool fpu_enabled, unsigned int nbytes)
+-{
+-	if (likely(fpu_blocks_limit < 0))
+-		return false;
+-
+-	if (fpu_enabled)
+-		return true;
+-
+-	/*
+-	 * Vector-registers are only used when chunk to be processed is large
+-	 * enough, so do not enable FPU until it is necessary.
+-	 */
+-	if (nbytes < bsize * (unsigned int)fpu_blocks_limit)
+-		return false;
+-
+-	/* prevent sleeping if FPU is in use */
+-	skcipher_walk_atomise(walk);
+-
+-	kernel_fpu_begin();
+-	return true;
+-}
+-
+-static inline void glue_fpu_end(bool fpu_enabled)
+-{
+-	if (fpu_enabled)
+-		kernel_fpu_end();
+-}
+-
 -// From glue_helper.c with changes
 -static unsigned int __glue_xts_req_128bit(void *ctx,
 -					  struct skcipher_walk *walk,
@@ -322,7 +346,7 @@
  /*
   * Crypto API algorithm
   */
-@@ -567,24 +305,6 @@ static struct skcipher_alg tresor_skciph
+@@ -567,24 +274,6 @@ static struct skcipher_alg tresor_skciph
  		.setkey		= tresor_skcipher_setkey,
  		.encrypt	= cbc_encrypt,
  		.decrypt	= cbc_decrypt,
@@ -347,8 +371,8 @@
  	}
  };
  
---- a/crypto/Kconfig.orig	2024-02-04 20:21:30.357176820 -0800
-+++ b/crypto/Kconfig	2024-02-04 20:24:10.251002039 -0800
+--- a/crypto/Kconfig.orig	2024-02-06 08:10:05.437015033 -0800
++++ b/crypto/Kconfig	2024-02-06 08:11:57.679954046 -0800
 @@ -381,7 +381,7 @@ config CRYPTO_TRESOR
  	select CRYPTO_ALGAPI
  	select CRYPTO_MANAGER
@@ -358,8 +382,8 @@
  	default n
  	help
  	  TRESOR Runs Encryption Securely Outside RAM
---- a/crypto/testmgr.c.orig	2024-02-04 20:20:06.870377292 -0800
-+++ b/crypto/testmgr.c	2024-02-04 20:25:09.390231627 -0800
+--- a/crypto/testmgr.c.orig	2024-02-06 08:10:05.389015486 -0800
++++ b/crypto/testmgr.c	2024-02-06 08:11:57.683954007 -0800
 @@ -2864,17 +2864,9 @@ static int test_skcipher_vec_cfg(int enc
  					    CRYPTO_TFM_REQ_FORBID_WEAK_KEYS);
  #ifdef CONFIG_CRYPTO_TRESOR
@@ -395,8 +419,8 @@
  		.alg = "xts(twofish)",
  		.generic_driver = "xts(ecb(twofish-generic))",
  		.test = alg_test_skcipher,
---- a/include/crypto/tresor.h.orig	2024-02-04 20:20:06.762378879 -0800
-+++ b/include/crypto/tresor.h	2024-02-04 20:21:30.365176708 -0800
+--- a/include/crypto/tresor.h.orig	2024-02-06 08:10:05.261016695 -0800
++++ b/include/crypto/tresor.h	2024-02-06 08:11:57.683954007 -0800
 @@ -18,7 +18,6 @@ struct tresor_ctx {
  void tresor_encrypt(struct crypto_tfm *tfm, u8 *dst, const u8 *src);
  void tresor_decrypt(struct crypto_tfm *tfm, u8 *dst, const u8 *src);
