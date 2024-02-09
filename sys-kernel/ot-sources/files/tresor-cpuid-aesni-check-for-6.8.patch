@@ -4,7 +4,7 @@
   * Copyright © 2012-2013 Jussi Kivilinna <jussi.kivilinna@iki.fi>
   */
  
-+#include <asm/cpuid.h>
++#include <asm/processor.h>
  #include <crypto/algapi.h>
  #include <crypto/internal/simd.h>
  #include <crypto/internal/skcipher.h>
