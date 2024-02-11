@@ -22,7 +22,7 @@ if [[ ${PV} =~ 9999 ]] ; then
 	IUSE+=" fallback-commit"
 else
 # Initially generated from:
-#   grep "resolved" /var/tmp/portage/media-gfx/upscayl-2.9.9/work/upscayl-2.9.9/package-lock.json | cut -f 4 -d '"' | cut -f 1 -d "#" | sort | uniq
+#   grep "resolved" /var/tmp/portage/media-gfx/upscayl-2.8.6/work/upscayl-2.8.6/package-lock.json | cut -f 4 -d '"' | cut -f 1 -d "#" | sort | uniq
 # For the generator script, see the typescript/transform-uris.sh ebuild-package.
 # UPDATER_START_NPM_EXTERNAL_URIS
 NPM_EXTERNAL_URIS="
