@@ -15,8 +15,6 @@ ELECTRON_APP_SHARP_PV="0.32.6"
 ELECTRON_APP_VIPS_PV="8.14.5"
 NODE_ENV="development"
 NODE_VERSION="16"
-NPM_LOCKFILE_SOURCE="upstream"
-NPM_AUDIT_FIX=0
 
 inherit desktop electron-app git-r3 lcnr npm
 if [[ ${PV} =~ 9999 ]] ; then
@@ -387,7 +385,7 @@ https://registry.npmjs.org/has-flag/-/has-flag-4.0.0.tgz -> npmpkg-has-flag-4.0.
 https://registry.npmjs.org/has-property-descriptors/-/has-property-descriptors-1.0.1.tgz -> npmpkg-has-property-descriptors-1.0.1.tgz
 https://registry.npmjs.org/has-proto/-/has-proto-1.0.1.tgz -> npmpkg-has-proto-1.0.1.tgz
 https://registry.npmjs.org/has-symbols/-/has-symbols-1.0.3.tgz -> npmpkg-has-symbols-1.0.3.tgz
-https://registry.npmjs.org/hasown/-/hasown-2.0.0.tgz -> npmpkg-hasown-2.0.0.tgz
+https://registry.npmjs.org/hasown/-/hasown-2.0.1.tgz -> npmpkg-hasown-2.0.1.tgz
 https://registry.npmjs.org/hast-util-to-jsx-runtime/-/hast-util-to-jsx-runtime-2.3.0.tgz -> npmpkg-hast-util-to-jsx-runtime-2.3.0.tgz
 https://registry.npmjs.org/hast-util-whitespace/-/hast-util-whitespace-3.0.0.tgz -> npmpkg-hast-util-whitespace-3.0.0.tgz
 https://registry.npmjs.org/hoist-non-react-statics/-/hoist-non-react-statics-3.3.2.tgz -> npmpkg-hoist-non-react-statics-3.3.2.tgz
