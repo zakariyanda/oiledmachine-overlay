@@ -1,4 +1,4 @@
-# Copyright 1999-2023 Gentoo Authors
+# Copyright 1999-2024 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -75,7 +75,7 @@ unset -f _llvm_set_globals
 
 PYTHON_COMPAT=( python3_{10..12} )
 
-inherit flag-o-matic cmake-multilib linux-info llvm llvm.org python-single-r1
+inherit flag-o-matic cmake-multilib linux-info llvm.org llvm-utils python-single-r1
 inherit rocm toolchain-funcs
 
 DESCRIPTION="OpenMP runtime library for LLVM/clang compiler"
@@ -318,13 +318,13 @@ pkg_pretend() {
 
 pkg_setup() {
 ewarn "You may need to uninstall =libomp-${PV} first if merge is unsuccessful."
-	if use offload ; then
-		LLVM_MAX_SLOT="${PV%%.*}"
-		llvm_pkg_setup
-	else
-		LLVM_MAX_SLOT=$((${PV%%.*} + 1))
-		llvm_pkg_setup
-	fi
+#	if use offload ; then
+#		LLVM_MAX_SLOT="${PV%%.*}"
+#		llvm_pkg_setup
+#	else
+#		LLVM_MAX_SLOT=$((${PV%%.*} + 1))
+#		llvm_pkg_setup
+#	fi
 	if use gdb-plugin || use test; then
 		python-single-r1_pkg_setup
 	fi
@@ -361,6 +361,8 @@ gen_nvptx_list() {
 }
 
 multilib_src_configure() {
+	use offload && llvm_prepend_path "${LLVM_MAJOR}"
+
 	# LTO causes issues in other packages building, #870127
 	filter-lto
 

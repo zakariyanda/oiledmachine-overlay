@@ -1,5 +1,5 @@
 # Copyright 2022-2023 Orson Teodoro <orsonteodoro@hotmail.com>
-# Copyright 1999-2023 Gentoo Authors
+# Copyright 1999-2024 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -299,6 +299,9 @@ check_distribution_components() {
 					# TableGen/mlir lib + deps
 					LLVMCodeGenTypes|LLVMDemangle|LLVMSupport|LLVMTableGen)
 						;;
+					# used by lldb
+					LLVMDebuginfod)
+						;;
 					# testing libraries
 					LLVMTestingAnnotations|LLVMTestingSupport)
 						;;
@@ -414,6 +417,9 @@ get_distribution_components() {
 
 	if multilib_is_native_abi; then
 		out+=(
+			# library used by lldb
+			LLVMDebuginfod
+
 			# utilities
 			llvm-tblgen
 			FileCheck
@@ -555,16 +561,6 @@ _src_configure() {
 	if use libffi; then
 		ffi_cflags=$($(tc-getPKG_CONFIG) --cflags-only-I libffi)
 		ffi_ldflags=$($(tc-getPKG_CONFIG) --libs-only-L libffi)
-	fi
-
-	# workaround BMI bug in gcc-7 (fixed in 7.4)
-	# https://bugs.gentoo.org/649880
-	# apply only to x86, https://bugs.gentoo.org/650506
-	if tc-is-gcc && [[ ${MULTILIB_ABI_FLAG} == abi_x86* ]] &&
-			[[ $(gcc-major-version) -eq 7 && $(gcc-minor-version) -lt 4 ]]
-	then
-		local CFLAGS="${CFLAGS} -mno-bmi"
-		local CXXFLAGS="${CXXFLAGS} -mno-bmi"
 	fi
 
 	# LLVM can have very high memory consumption while linking,

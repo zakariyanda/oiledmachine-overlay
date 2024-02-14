@@ -1,5 +1,5 @@
 # Copyright 2022-2023 Orson Teodoro <orsonteodoro@hotmail.com>
-# Copyright 1999-2023 Gentoo Authors
+# Copyright 1999-2024 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -24,7 +24,7 @@ unset -f _llvm_set_globals
 GCC_SLOT=13
 CMAKE_ECLASS="cmake"
 PYTHON_COMPAT=( python3_{10..12} )
-inherit cmake-multilib llvm llvm.org python-any-r1 toolchain-funcs
+inherit cmake-multilib llvm.org llvm-utils python-any-r1 toolchain-funcs
 LLVM_MAX_SLOT=${LLVM_MAJOR}
 
 DESCRIPTION="Low level support for a standard C++ library"
@@ -108,11 +108,6 @@ eerror
 }
 
 pkg_setup() {
-	# darwin prefix builds do not have llvm installed yet, so rely on bootstrap-prefix
-	# to set the appropriate path vars to LLVM instead of using llvm_pkg_setup.
-	if [[ ${CHOST} != *-darwin* ]] || has_version sys-devel/llvm; then
-		LLVM_MAX_SLOT=${LLVM_MAJOR} llvm_pkg_setup
-	fi
 	python-any-r1_pkg_setup
 	check_libstdcxx
 }
@@ -137,6 +132,7 @@ is_hardened_gcc() {
 }
 
 src_configure() {
+	llvm_prepend_path "${LLVM_MAJOR}"
 	is-flagq '-flto*' && HAVE_FLAG_LTO="1"
 	has_sanitizer_option "cfi-icall" && HAVE_FLAG_CFI_ICALL="1"
 	has_sanitizer_option "cfi-vcall" && HAVE_FLAG_CFI_VCALL="1"

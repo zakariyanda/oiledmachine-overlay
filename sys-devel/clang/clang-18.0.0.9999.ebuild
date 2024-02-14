@@ -1,5 +1,5 @@
 # Copyright 2022-2023 Orson Teodoro <orsonteodoro@hotmail.com>
-# Copyright 1999-2023 Gentoo Authors
+# Copyright 1999-2024 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
@@ -25,7 +25,7 @@ PYTHON_COMPAT=( python3_{10..12} )
 UOPTS_BOLT_DISABLE_BDEPEND=1
 UOPTS_SUPPORT_TBOLT=0
 UOPTS_SUPPORT_TPGO=0
-inherit cmake llvm llvm.org multilib multilib-minimal prefix python-single-r1
+inherit cmake llvm.org llvm-utils multilib multilib-minimal prefix python-single-r1
 inherit toolchain-funcs
 inherit flag-o-matic git-r3 ninja-utils uopts
 
@@ -205,7 +205,6 @@ PDEPEND+=" "$(gen_pdepend)
 # multilib clang* libraries (not runtime, not wrappers).
 
 pkg_setup() {
-	LLVM_MAX_SLOT=${LLVM_MAJOR} llvm_pkg_setup
 	python-single-r1_pkg_setup
 	if tc-is-gcc ; then
 		local gcc_slot=$(best_version "sys-devel/gcc" \
@@ -599,6 +598,7 @@ _gcc_fullversion() {
 }
 
 _src_configure() {
+	llvm_prepend_path "${LLVM_MAJOR}"
 	llvm-ebuilds_fix_toolchain
 	uopts_src_configure
 
