@@ -10,7 +10,7 @@ if [[ ${PV} == *9999 ]]; then
 	EGIT_REPO_URI="https://github.com/gabime/${PN}"
 else
 	SRC_URI="
-https://github.com/gabime/${PN}/archive/v${PV}.tar.gz -> ${P}.tar.gz
+https://github.com/gabime/spdlog/archive/v${PV}.tar.gz -> ${P}.tar.gz
 	"
 	KEYWORDS="~amd64 ~arm ~arm64 ~ppc ~ppc64 ~riscv ~x86"
 fi
@@ -27,6 +27,7 @@ RDEPEND="
 	${DEPEND}
 "
 BDEPEND="
+	>=dev-build/cmake-3.10
 	>=dev-util/pkgconf-1.3.7[${MULTILIB_USEDEP},pkg-config(+)]
 "
 PATCHES=(
