@@ -16,16 +16,22 @@ https://github.com/Farama-Foundation/Shimmy
 LICENSE="MIT"
 KEYWORDS="~amd64 ~arm ~arm64 ~mips ~mips64 ~ppc ~ppc64 ~x86"
 SLOT="0/$(ver_cut 1-2 ${PV})"
-IUSE+=" atari dm-control dm-control-multi-agent doc gym openspiel test"
+IUSE+=" atari bsuite dm-control dm-control-multi-agent doc gym meltingpot openspiel test"
 PETTINGZOO_PV="1.23"
-DEPEND+="
+RDEPEND+="
 	>=dev-python/numpy-1.18.0[${PYTHON_USEDEP}]
 	>=dev-python/gymnasium-0.27.0[${PYTHON_USEDEP}]
 	atari? (
 		>=dev-python/ale-py-0.8.1[${PYTHON_USEDEP}]
 	)
+	bsuite? (
+		>=dev-python/bsuite-0.3.5[${PYTHON_USEDEP}]
+	)
 	gym? (
 		>=dev-python/gym-0.26.2[${PYTHON_USEDEP}]
+	)
+	meltingpot? (
+		>=dev-python/pettingzoo-${PETTINGZOO_PV}[${PYTHON_USEDEP}]
 	)
 	dm-control? (
 		>=dev-python/dm-control-1.0.10[${PYTHON_USEDEP}]
@@ -43,8 +49,8 @@ DEPEND+="
 		>=dev-python/pettingzoo-${PETTINGZOO_PV}[${PYTHON_USEDEP}]
 	)
 "
-RDEPEND+="
-	${DEPEND}
+DEPEND+="
+	${RDEPEND}
 "
 # TODO:  package
 # sphinx-autobuild
