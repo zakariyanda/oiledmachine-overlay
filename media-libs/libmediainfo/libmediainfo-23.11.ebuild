@@ -21,14 +21,15 @@ KEYWORDS="~amd64 ~x86"
 RESTRICT="test"
 SLOT="0/$(ver_cut 1-2 ${PV})"
 IUSE+=" curl doc mms static-libs"
-# D 9-12
+# U 22.04
 # See MediaInfoLib/Project/GNU/libmediainfo.dsc
 DEPEND+="
-	>=dev-libs/libxml2-2.9.14:=[${MULTILIB_USEDEP}]
+	>=dev-libs/glib-2.72.1[${MULTILIB_USEDEP}]
+	>=dev-libs/libxml2-2.9.13:=[${MULTILIB_USEDEP}]
 	>=media-libs/libzen-0.4.41:=[${MULTILIB_USEDEP},static-libs=]
-	>=sys-libs/zlib-1.2.13[${MULTILIB_USEDEP}]
+	>=sys-libs/zlib-1.2.11[${MULTILIB_USEDEP}]
 	curl? (
-		>=net-misc/curl-7.88.1[${MULTILIB_USEDEP}]
+		>=net-misc/curl-7.81.0[${MULTILIB_USEDEP}]
 	)
 	mms? (
 		>=media-libs/libmms-0.6.4:=[${MULTILIB_USEDEP},static-libs=]
@@ -39,9 +40,9 @@ RDEPEND+="
 "
 BDEPEND+="
 	>=app-text/tofrodos-1.7.13
-	>=dev-util/pkgconf-1.8.1[${MULTILIB_USEDEP},pkg-config(+)]
+	>=dev-util/pkgconf-1.8.0[${MULTILIB_USEDEP},pkg-config(+)]
 	doc? (
-		>=app-text/doxygen-1.9.4
+		>=app-text/doxygen-1.9.1
 	)
 "
 
