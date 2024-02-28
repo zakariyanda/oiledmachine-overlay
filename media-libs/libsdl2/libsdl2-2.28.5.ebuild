@@ -3,7 +3,7 @@
 
 EAPI=8
 
-MY_P="SDL2-${PV}"
+MY_P="SDL2-${PV/_pre}"
 
 inherit autotools flag-o-matic linux-info toolchain-funcs multilib-minimal
 
