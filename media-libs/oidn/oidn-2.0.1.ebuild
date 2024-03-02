@@ -3,6 +3,10 @@
 
 EAPI=8
 
+# SSE4.1 hardware was released in 2008.
+# See scripts/build.py for release versioning.
+# Clang is more smoother multitask-wise.
+
 AMDGPU_TARGETS_COMPAT=(
 	gfx1030
 	gfx1031
@@ -17,8 +21,56 @@ AMDGPU_TARGETS_COMPAT=(
 #	gfx1103
 )
 CMAKE_BUILD_TYPE=Release
+CUDA_TARGETS_COMPAT=(
+	sm_70
+	sm_75
+	sm_80
+	sm_90
+)
+HIP_VERSIONS=(
+	"5.5.1"
+	"5.6.1"
+) # 5.3.0 fails
+ROCM_SLOTS=(
+	rocm_5_5
+	rocm_5_6
+)
+LEGACY_TBB_SLOT="2"
+LLVM_SLOTS=( 16 15 14 13 12 11 10 )
+MIN_CLANG_PV="3.3"
+MIN_GCC_PV="4.8.1"
+ONETBB_SLOT="0"
 PYTHON_COMPAT=( python3_{10..11} )
+ROCM_VERSION="5.5.1"
+
 inherit cmake cuda flag-o-matic llvm python-single-r1 rocm toolchain-funcs
+
+COMPOSABLE_KERNEL_COMMIT="e85178b4ca892a78344271ae64103c9d4d1bfc40"
+CUTLASS_COMMIT="66d9cddc832c1cdc2b30a8755274f7f74640cfe6"
+MKL_DNN_COMMIT="9bea36e6b8e341953f922ce5c6f5dbaca9179a86"
+OIDN_WEIGHTS_COMMIT="4322c25e25a05584f65da1a4be5cef40a4b2e90b"
+ORG_GH="https://github.com/OpenImageDenoise"
+
+if [[ ${PV} = *9999 ]]; then
+	inherit git-r3
+	EGIT_REPO_URI="${ORG_GH}/oidn.git"
+	EGIT_BRANCH="master"
+else
+	SRC_URI="
+${ORG_GH}/${PN}/releases/download/v${PV}/${P}.src.tar.gz
+	-> ${P}.tar.gz
+${ORG_GH}/mkl-dnn/archive/${MKL_DNN_COMMIT}.tar.gz
+	-> ${PN}-mkl-dnn-${MKL_DNN_COMMIT:0:7}.tar.gz
+	built-in-weights? (
+${ORG_GH}/oidn-weights/archive/${OIDN_WEIGHTS_COMMIT}.tar.gz
+	-> ${PN}-weights-${OIDN_WEIGHTS_COMMIT:0:7}.tar.gz
+	)
+https://github.com/ROCmSoftwarePlatform/composable_kernel/archive/${COMPOSABLE_KERNEL_COMMIT}.tar.gz
+	-> composable_kernel-${COMPOSABLE_KERNEL_COMMIT:0:7}.tar.gz
+https://github.com/NVIDIA/cutlass/archive/${CUTLASS_COMMIT}.tar.gz
+	-> cutlass-${CUTLASS_COMMIT:0:7}.tar.gz
+	"
+fi
 
 DESCRIPTION="Intel(R) Open Image Denoise library"
 HOMEPAGE="http://www.openimagedenoise.org/"
@@ -31,31 +83,12 @@ LICENSE="
 # MIT - composable_kernel
 # BSD - cutlass
 # MKL_DNN is oneDNN 2.2.4 with additional custom commits.
-COMPOSABLE_KERNEL_COMMIT="e85178b4ca892a78344271ae64103c9d4d1bfc40"
-CUTLASS_COMMIT="66d9cddc832c1cdc2b30a8755274f7f74640cfe6"
-MKL_DNN_COMMIT="9bea36e6b8e341953f922ce5c6f5dbaca9179a86"
-OIDN_WEIGHTS_COMMIT="4322c25e25a05584f65da1a4be5cef40a4b2e90b"
-ORG_GH="https://github.com/OpenImageDenoise"
-# SSE4.1 hardware was released in 2008.
-# See scripts/build.py for release versioning.
-# Clang is more smoother multitask-wise.
-ROCM_VERSION="5.5.0"
-MIN_CLANG_PV="3.3"
-MIN_GCC_PV="4.8.1"
-ONETBB_SLOT="0"
-LEGACY_TBB_SLOT="2"
 SLOT="0/$(ver_cut 1-2 ${PV})"
-LLVM_SLOTS=( 16 15 14 13 12 11 10 )
-CUDA_TARGETS_COMPAT=(
-	sm_70
-	sm_75
-	sm_80
-	sm_90
-)
 IUSE+="
 ${CUDA_TARGETS_COMPAT[@]/#/cuda_targets_}
 ${LLVM_SLOTS[@]/#/llvm-}
-+apps +built-in-weights +clang cpu cuda doc gcc rocm openimageio
+${ROCM_SLOTS[@]}
++apps +built-in-weights +clang cpu cuda doc gcc openimageio rocm sycl
 r1
 "
 
@@ -69,7 +102,6 @@ gen_required_use_cuda_targets() {
 		"
 	done
 }
-
 gen_required_use_hip_targets() {
 	local x
 	for x in ${AMDGPU_TARGETS_COMPAT[@]} ; do
@@ -80,8 +112,6 @@ gen_required_use_hip_targets() {
 		"
 	done
 }
-
-
 REQUIRED_USE+="
 	$(gen_required_use_cuda_targets)
 	$(gen_required_use_hip_targets)
@@ -94,6 +124,9 @@ REQUIRED_USE+="
 	rocm? (
 		${ROCM_REQUIRED_USE}
 		llvm-16
+		|| (
+			${ROCM_SLOTS[@]}
+		)
 	)
 	^^ (
 		${LLVM_SLOTS[@]/#/llvm-}
@@ -116,11 +149,6 @@ gen_clang_depends() {
 		"
 	done
 }
-
-HIP_VERSIONS=(
-	"5.5.1"
-	"5.6.1"
-) # 5.3.0 fails
 gen_hip_depends() {
 	local hip_version
 	for hip_version in ${HIP_VERSIONS[@]} ; do
@@ -138,7 +166,6 @@ gen_hip_depends() {
 		"
 	done
 }
-
 # See https://github.com/OpenImageDenoise/oidn/blob/v1.4.3/scripts/build.py
 RDEPEND+="
 	${PYTHON_DEPS}
@@ -151,6 +178,10 @@ RDEPEND+="
 			$(gen_hip_depends)
 		)
 		dev-util/hip:=[rocm]
+	)
+	sycl? (
+		>=sys-devel/DPC++-2022.12.15:0/6
+		sys-devel/DPC++:=
 	)
 	|| (
 		(
@@ -185,26 +216,6 @@ BDEPEND+="
 		)
 	)
 "
-if [[ ${PV} = *9999 ]]; then
-	inherit git-r3
-	EGIT_REPO_URI="${ORG_GH}/oidn.git"
-	EGIT_BRANCH="master"
-else
-	SRC_URI="
-${ORG_GH}/${PN}/releases/download/v${PV}/${P}.src.tar.gz
-	-> ${P}.tar.gz
-${ORG_GH}/mkl-dnn/archive/${MKL_DNN_COMMIT}.tar.gz
-	-> ${PN}-mkl-dnn-${MKL_DNN_COMMIT:0:7}.tar.gz
-	built-in-weights? (
-${ORG_GH}/oidn-weights/archive/${OIDN_WEIGHTS_COMMIT}.tar.gz
-	-> ${PN}-weights-${OIDN_WEIGHTS_COMMIT:0:7}.tar.gz
-	)
-https://github.com/ROCmSoftwarePlatform/composable_kernel/archive/${COMPOSABLE_KERNEL_COMMIT}.tar.gz
-	-> composable_kernel-${COMPOSABLE_KERNEL_COMMIT:0:7}.tar.gz
-https://github.com/NVIDIA/cutlass/archive/${CUTLASS_COMMIT}.tar.gz
-	-> cutlass-${CUTLASS_COMMIT:0:7}.tar.gz
-	"
-fi
 RESTRICT="mirror"
 DOCS=( CHANGELOG.md README.md readme.pdf )
 PATCHES=(
@@ -234,23 +245,28 @@ pkg_setup() {
 	if tc-is-clang || use clang ; then
 		local s
 		for s in ${LLVM_SLOTS[@]} ; do
-			if use llvm-${s} ; then
-				LLVM_MAX_SLOT=${s}
+			if use "llvm-${s}" ; then
+				LLVM_MAX_SLOT="${s}"
 				llvm_pkg_setup
 				break
 			fi
 		done
 	fi
 
-	python-single-r1_pkg_setup
-	if has_version "dev-util/hip:5.6" ; then
+	if use rocm_5_6 ; then
 		ROCM_SLOT="5.6"
 		LLVM_MAX_SLOT=16
-	elif has_version "dev-util/hip:5.5" ; then
+	elif use rocm_5_5 ; then
 		ROCM_SLOT="5.5"
 		LLVM_MAX_SLOT=16
 	fi
-	rocm_pkg_setup
+	if use rocm ; then
+		rocm_pkg_setup
+	fi
+
+	# This needs to be placed here to avoid this error:
+	# python: no python-exec wrapped executable found in /usr/lib64/rocm/5.5/lib/python-exec.
+	python-single-r1_pkg_setup
 }
 
 src_unpack() {
@@ -303,6 +319,14 @@ get_cuda_targets() {
 src_configure() {
 	mycmakeargs=()
 
+	if use sycl ; then
+		local LLVM_INTEL_DIR="/usr/lib/llvm/intel"
+		PATH="${EPREFIX}${LLVM_INTEL_DIR}/bin"
+		ROOTPATH="${EPREFIX}${LLVM_INTEL_DIR}/bin"
+		MANPATH="${EPREFIX}${LLVM_INTEL_DIR}/share/man"
+		LDPATH="${EPREFIX}${LLVM_INTEL_DIR}/lib:${EPREFIX}${LLVM_INTEL_DIR}/lib64"
+	fi
+
 	if use gcc ; then
 		export CC="${CHOST}-gcc"
 		export CXX="${CHOST}-g++"
@@ -339,7 +363,7 @@ einfo
 		-DOIDN_DEVICE_CPU=$(usex cpu)
 		-DOIDN_DEVICE_CUDA=$(usex cuda)
 		-DOIDN_DEVICE_HIP=$(usex rocm)
-		-DOIDN_DEVICE_SYCL=OFF # no packages
+		-DOIDN_DEVICE_SYCL=$(usex sycl)
 	)
 
 	if use rocm ; then
@@ -347,20 +371,21 @@ ewarn
 ewarn "All APU + GPU HIP targets on the device must be built/installed to avoid"
 ewarn "a crash."
 ewarn
-		local llvm_slot=$(grep -e "HIP_CLANG_ROOT.*/lib/llvm" \
-				"/usr/$(get_libdir)/cmake/hip/hip-config.cmake" \
-			| grep -E -o -e  "[0-9]+")
-		[[ -n "${llvm_slot}" ]] && "HIP_CLANG_ROOT is missing.  emerge hip."
-		einfo "${ESYSROOT}/usr/lib/llvm/${llvm_slot}"
-		export CC="${CHOST}-clang-${llvm_slot}"
-		export CXX="${CHOST}-clang++-${llvm_slot}"
-		use llvm-${llvm_slot} || die "llvm-${llvm_slot} required for hip"
+		einfo "${ESYSROOT}/usr/lib/llvm/${LLVM_MAX_SLOT}"
+		if has_version "dev-util/hip[system-llvm]" ; then
+			export CC="${CHOST}-clang-${LLVM_MAX_SLOT}"
+			export CXX="${CHOST}-clang++-${LLVM_MAX_SLOT}"
+		else
+			export CC="clang"
+			export CXX="clang++"
+		fi
 		mycmakeargs+=(
 			-DHIP_COMPILER_PATH="${ESYSROOT}${EROCM_LLVM_PATH}"
 		)
 
+		local targets="$(get_amdgpu_flags)"
 		mycmakeargs+=(
-			-DGPU_TARGETS="$(get_amdgpu_flags)"
+			-DGPU_TARGETS="${targets}"
 		)
 einfo "AMDGPU_TARGETS:  ${targets}"
 	fi
