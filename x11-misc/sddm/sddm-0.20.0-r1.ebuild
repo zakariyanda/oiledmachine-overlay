@@ -4,17 +4,18 @@
 
 EAPI=8
 
-QT5_PV="5.15.8"
+QT5_PV="5.15.3"
 QT6_PV="6.4.2"
 
 inherit cmake linux-info optfeature systemd tmpfiles
 
 if [[ ${PV} == *9999* ]]; then
 	inherit git-r3
-	EGIT_REPO_URI="https://github.com/${PN}/${PN}.git"
+	EGIT_REPO_URI="https://github.com/sddm/sddm.git"
+	EGIT_BRANCH="develop"
 else
 	SRC_URI="
-https://github.com/${PN}/${PN}/archive/refs/tags/v${PV}.tar.gz
+https://github.com/sddm/sddm/archive/refs/tags/v${PV}.tar.gz
 	-> ${P}.tar.gz
 	"
 	KEYWORDS="amd64 ~arm arm64 ~loong ~ppc64 ~riscv x86"
@@ -54,12 +55,12 @@ RESTRICT="
 		test
 	)
 "
-# U 23.04
+# U 22.04.4
 COMMON_DEPEND="
 	!systemd? (
-		sys-power/upower
+		>=sys-power/upower-0.99.17
 	)
-	>=sys-libs/pam-1.5.2
+	>=sys-libs/pam-1.4.0
 	acct-group/sddm
 	acct-user/sddm
 	elogind? (
@@ -81,18 +82,18 @@ COMMON_DEPEND="
 		)
 	)
 	systemd? (
-		>=sys-apps/systemd-252.5:=[pam]
+		>=sys-apps/systemd-249.11:=[pam]
 	)
 	wayland? (
-		>=x11-misc/xkeyboard-config-2.38
+		>=x11-misc/xkeyboard-config-2.33
 	)
 	weston? (
-		>=dev-libs/weston-10.0.1[fullscreen,gles2,wayland-compositor]
+		>=dev-libs/weston-9.0.0[fullscreen,gles2,wayland-compositor]
 	)
 	X? (
 		>=x11-libs/libXau-1.0.9
-		>=x11-libs/libxcb-1.15:=
-		>=x11-libs/libxkbcommon-1.5.0
+		>=x11-libs/libxcb-1.14:=
+		>=x11-libs/libxkbcommon-1.4.0
 	)
 "
 DEPEND="
@@ -111,12 +112,12 @@ RDEPEND="
 	!systemd? (
 		gui-libs/display-manager-init
 	)
-	>=x11-base/xorg-server-21.1.7
+	>=x11-base/xorg-server-21.1.4
 "
 BDEPEND="
 	>=dev-build/cmake-3.4
-	>=kde-frameworks/extra-cmake-modules-1.4.0:5
-	>=dev-python/docutils-0.19
+	>=kde-frameworks/extra-cmake-modules-5.92.0:5
+	>=dev-python/docutils-0.17.1
 	virtual/pkgconfig
 	qt5? (
 		>=dev-qt/linguist-tools-${QT5_PV}:5
