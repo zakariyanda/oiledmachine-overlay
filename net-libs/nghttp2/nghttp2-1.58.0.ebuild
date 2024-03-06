@@ -3,10 +3,18 @@
 
 EAPI=8
 
-inherit cmake-multilib
+# U22.04
+
+PYTHON_COMPAT=( python3_{10..12} )
+
+inherit cmake-multilib python-r1
 
 SRC_URI="
 https://github.com/nghttp2/nghttp2/releases/download/v${PV}/${P}.tar.xz
+"
+KEYWORDS="
+~alpha ~amd64 ~arm ~arm64 ~hppa ~ia64 ~loong ~m68k ~mips ~ppc ~ppc64 ~riscv
+~s390 ~sparc ~x86 ~amd64-linux ~arm64-macos ~ppc-macos ~x64-macos ~x64-solaris
 "
 
 DESCRIPTION="HTTP/2 C Library"
@@ -17,16 +25,28 @@ RESTRICT="
 		test
 	)
 "
-SLOT="0/1.14" # 1.<SONAME>
-KEYWORDS="
-~alpha ~amd64 ~arm ~arm64 ~hppa ~ia64 ~loong ~m68k ~mips ~ppc ~ppc64 ~riscv
-~s390 ~sparc ~x86 ~amd64-linux ~arm64-macos ~ppc-macos ~x64-macos ~x64-solaris
+SO_CURRENT="39"
+SO_AGE="25"
+SLOT="0/$((${SO_CURRENT} - ${SO_AGE}))"
+IUSE="bpf debug doc hpack-tools http3 jemalloc static-libs systemd test utils xml"
+REQUIRED_USE="
+	doc? (
+		${PYTHON_REQUIRED_USE}
+	)
 "
-IUSE="bpf debug hpack-tools http3 jemalloc static-libs systemd test utils xml"
 SSL_DEPEND="
 	>=dev-libs/libevent-2.0.8[${MULTILIB_USEDEP},ssl]
-	>=dev-libs/openssl-1.0.1:0=[${MULTILIB_USEDEP},-bindist(-)]
-	net-libs/ngtcp2[${MULTILIB_USEDEP},openssl]
+	>=net-libs/ngtcp2-1.0.1[${MULTILIB_USEDEP},openssl]
+	|| (
+		(
+			>=dev-libs/openssl-1.1.1w:0[${MULTILIB_USEDEP},-bindist(-)]
+			=dev-libs/openssl-1*:=[${MULTILIB_USEDEP},-bindist(-)]
+		)
+		(
+			>=dev-libs/openssl-3.1.2:0[${MULTILIB_USEDEP},-bindist(-)]
+			=dev-libs/openssl-3*:=[${MULTILIB_USEDEP},-bindist(-)]
+		)
+	)
 "
 RDEPEND="
 	bpf? (
@@ -36,7 +56,7 @@ RDEPEND="
 		>=dev-libs/jansson-2.5:=
 	)
 	http3? (
-		net-libs/nghttp3[${MULTILIB_USEDEP}]
+		>=net-libs/nghttp3-1.0.0[${MULTILIB_USEDEP}]
 	)
 	jemalloc? (
 		dev-libs/jemalloc:=[${MULTILIB_USEDEP}]
@@ -63,7 +83,20 @@ DEPEND="
 BDEPEND="
 	>dev-build/cmake-3.0
 	virtual/pkgconfig
+	doc? (
+		${PYTHON_DEPS}
+		dev-python/sphinx[${PYTHON_USEDEP}]
+		dev-python/sphinx-rtd-theme[${PYTHON_USEDEP}]
+	)
+	|| (
+		>=sys-devel/gcc-12
+		>=sys-devel/clang-14
+	)
 "
+
+pkg_setup() {
+	use doc && python_setup
+}
 
 multilib_src_configure() {
 	local so_c=$(grep -F "set(LT_CURRENT" "${S}/CMakeLists.txt" \
@@ -91,6 +124,7 @@ eerror
 		$(cmake_use_find_package test CUnit)
 		-DENABLE_APP=$(multilib_native_usex utils)
 		-DENABLE_DEBUG=$(usex debug)
+		-DENABLE_DOC=$(usex doc)
 		-DENABLE_EXAMPLES=OFF
 		-DENABLE_FAILMALLOC=OFF
 		-DENABLE_HPACK_TOOLS=$(multilib_native_usex hpack-tools)
