@@ -38,7 +38,7 @@ DISTUTILS_USE_PEP517="setuptools"
 PYTHON_COMPAT=( python3_10 ) # Upstream only allows <= 3.10
 DISTUTILS_SINGLE_IMPL=1
 
-inherit distutils-r1 rocm
+inherit distutils-r1 multibuild rocm
 
 SRC_URI="
 https://github.com/pytorch/${PN}/archive/refs/tags/v${PV}.tar.gz
@@ -188,7 +188,7 @@ src_prepare() {
 	# Set build dir for pytorch's setup
 	sed -i \
 		-e "/BUILD_DIR/s|build|/var/lib/caffe2/|" \
-		tools/setup_helpers/env.py \
+		"tools/setup_helpers/env.py" \
 		|| die
 	distutils-r1_src_prepare
 }
