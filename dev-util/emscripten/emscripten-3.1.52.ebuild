@@ -216,7 +216,7 @@ RESTRICT="mirror"
 DEST="/usr/share/"
 TEST="${WORKDIR}/test/"
 _PATCHES=(
-	"${DISTDIR}/emscripten-commit-72dd53c.patch"
+#	"${DISTDIR}/emscripten-commit-72dd53c.patch"
 	"${FILESDIR}/${PN}-3.1.51-set-wrappers-path.patch"
 	"${FILESDIR}/${PN}-3.1.51-includes.patch"
 	"${FILESDIR}/${PN}-3.1.28-libcxxabi_no_exceptions-already-defined.patch"
