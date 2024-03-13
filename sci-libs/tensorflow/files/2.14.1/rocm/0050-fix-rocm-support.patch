@@ -1,10 +1,8 @@
 Forward port of https://gist.github.com/raw/ed891528aacf0c5baf3a789e5e9aaead
 Context:  https://bugs.gentoo.org/705712#c29
-diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-2.13.0/third_party/gpus/rocm_configure.bzl
---- tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl	2023-06-28 11:38:35.000000000 -0700
-+++ tensorflow-2.13.0/third_party/gpus/rocm_configure.bzl	2023-08-16 09:09:44.661742915 -0700
-@@ -34,8 +34,8 @@ _GCC_HOST_COMPILER_PREFIX = "GCC_HOST_CO
- _ROCM_TOOLKIT_PATH = "ROCM_PATH"
+--- a/third_party/gpus/rocm_configure.bzl.orig	2023-11-10 13:47:47.000000000 -0800
++++ b/third_party/gpus/rocm_configure.bzl	2024-03-13 13:23:06.308803972 -0700
+@@ -35,7 +35,7 @@ _ROCM_TOOLKIT_PATH = "ROCM_PATH"
  _TF_ROCM_AMDGPU_TARGETS = "TF_ROCM_AMDGPU_TARGETS"
  _TF_ROCM_CONFIG_REPO = "TF_ROCM_CONFIG_REPO"
  
@@ -13,7 +11,7 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
  
  def verify_build_defines(params):
      """Verify all variables that crosstool/BUILD.rocm.tpl expects are substituted.
-@@ -175,34 +177,29 @@ def _rocm_include_path(repository_ctx, r
+@@ -175,36 +175,28 @@ def _rocm_include_path(repository_ctx, r
      inc_dirs = []
  
      # Add HSA headers (needs to match $HSA_PATH)
@@ -42,8 +40,9 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
 -    inc_dirs.append(rocm_toolkit_path + "/llvm/lib/clang/13.0.0/include")
 -    inc_dirs.append(rocm_toolkit_path + "/llvm/lib/clang/14.0.0/include")
 -    inc_dirs.append(rocm_toolkit_path + "/llvm/lib/clang/15.0.0/include")
+-    inc_dirs.append(rocm_toolkit_path + "/llvm/lib/clang/16.0.0/include")
+-    inc_dirs.append(rocm_toolkit_path + "/llvm/lib/clang/17.0.0/include")
 +    inc_dirs.append("@ESYSROOT_CLANG_PATH@/include")     # oteodoro:  changed for distro
-+
  
      # Support hcc based off clang 10.0.0 (for ROCm 3.3)
      inc_dirs.append(rocm_toolkit_path + "/hcc/compiler/lib/clang/10.0.0/include/")
@@ -55,7 +54,7 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
  
      return inc_dirs
  
-@@ -335,15 +354,16 @@ def _find_libs(repository_ctx, rocm_conf
+@@ -345,15 +337,16 @@ def _find_libs(repository_ctx, rocm_conf
      libs_paths = [
          (name, _rocm_lib_paths(repository_ctx, name, path))
          for name, path in [
@@ -77,7 +76,7 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
          ]
      ]
      if int(rocm_config.rocm_version_number) >= 40500:
-@@ -466,17 +486,18 @@ def _create_dummy_repository(repository_
+@@ -481,18 +474,19 @@ def _create_dummy_repository(repository_
          "rocm:BUILD",
          {
              "%{hip_lib}": _lib_name("hip"),
@@ -87,6 +86,7 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
 -            "%{rccl_lib}": _lib_name("rccl"),
              "%{hipfft_or_rocfft}": _lib_name("hipfft"),
              "%{hipfft_or_rocfft_lib}": _lib_name("hipfft"),
++            "%{hipblaslt_lib}": _lib_name("hipblaslt"),        # oteodoro:  sorted for distro
              "%{hiprand_lib}": _lib_name("hiprand"),
 +            "%{hipsolver_lib}": _lib_name("hipsolver"),        # oteodoro:  sorted for distro
              "%{hipsparse_lib}": _lib_name("hipsparse"),
@@ -97,11 +97,12 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
 +            "%{rocrand_lib}": _lib_name("rocrand"),            # oteodoro:  sorted for distro
              "%{rocsolver_lib}": _lib_name("rocsolver"),
 -            "%{hipsolver_lib}": _lib_name("hipsolver"),
+-            "%{hipblaslt_lib}": _lib_name("hipblaslt"),
 +            "%{roctracer_lib}": _lib_name("roctracer64"),      # oteodoro:  sorted for distro
              "%{copy_rules}": "",
              "%{rocm_headers}": "",
          },
-@@ -567,43 +588,116 @@ def _create_local_rocm_repository(reposi
+@@ -584,43 +578,116 @@ def _create_local_rocm_repository(reposi
      copy_rules = [
          make_copy_dir_rule(
              repository_ctx,
@@ -252,7 +253,7 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
  
      rocm_libs = _find_libs(repository_ctx, rocm_config, hipfft_or_rocfft, miopen_path, rccl_path, bash_bin)
      rocm_lib_srcs = []
-@@ -618,7 +712,7 @@ def _create_local_rocm_repository(reposi
+@@ -636,7 +703,7 @@ def _create_local_rocm_repository(reposi
          outs = rocm_lib_outs,
      ))
  
@@ -261,7 +262,7 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
  
      # copy files mentioned in third_party/gpus/rocm/BUILD
      copy_rules.append(make_copy_files_rule(
-@@ -649,23 +749,36 @@ def _create_local_rocm_repository(reposi
+@@ -670,26 +737,39 @@ def _create_local_rocm_repository(reposi
  
      repository_dict = {
          "%{hip_lib}": rocm_libs["amdhip64"].file_name,
@@ -298,6 +299,9 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
 +                            '":rocsolver-include",\n' +
 +                            '":roctracer-include"'),
      }
+     if rocm_libs["hipblaslt"] != None:
+         repository_dict["%{hipblaslt_lib}"] = rocm_libs["hipblaslt"].file_name
+ 
      if rocm_version_number >= 40500:
 -        repository_dict["%{hipsolver_lib}"] = rocm_libs["hipsolver"].file_name
          repository_dict["%{hipblas_lib}"] = rocm_libs["hipblas"].file_name
@@ -305,7 +309,7 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
  
      repository_ctx.template(
          "rocm/BUILD",
-@@ -703,7 +816,7 @@ def _create_local_rocm_repository(reposi
+@@ -727,7 +807,7 @@ def _create_local_rocm_repository(reposi
      rocm_defines["%{host_compiler_path}"] = "clang/bin/crosstool_wrapper_driver_is_not_gcc"
  
      rocm_defines["%{cxx_builtin_include_directories}"] = to_list_of_strings(
@@ -314,7 +318,9 @@ diff -urp tensorflow-2.13.0.orig/third_party/gpus/rocm_configure.bzl tensorflow-
      )
  
      verify_build_defines(rocm_defines)
-@@ -729,9 +842,9 @@ def _create_local_rocm_repository(reposi
+@@ -751,11 +831,11 @@ def _create_local_rocm_repository(reposi
+         tpl_paths["crosstool:clang/bin/crosstool_wrapper_driver_rocm"],
+         {
              "%{cpu_compiler}": str(cc),
 -            "%{hipcc_path}": rocm_config.rocm_toolkit_path + "/hip/bin/hipcc",
 +            "%{hipcc_path}": rocm_config.rocm_toolkit_path + "/bin/hipcc",        # oteodoro:  changed for distro
