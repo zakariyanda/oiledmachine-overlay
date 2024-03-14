@@ -28,7 +28,7 @@ RDEPEND="
 	>=dev-cpp/nlohmann_json-3.11.2
 	>=dev-libs/crc32c-1.1.2
 	>=dev-libs/openssl-1.1.1:=
-	>=dev-libs/re2-0.2020.11.01:=
+	>=dev-libs/re2-0.2022.06.01:=
 	>=net-libs/grpc-1.48.1:=
 	>=net-misc/curl-7.69.1
 	>=sys-libs/zlib-1.2.11
@@ -60,8 +60,10 @@ src_configure() {
 	)
 	cmake_src_configure
 	mkdir -p "${BUILD_DIR}/external/googleapis/src/" || die
-	cp "${DISTDIR}/googleapis-${GOOGLEAPIS_COMMIT}.tar.gz" \
-		"${BUILD_DIR}/external/googleapis/src/${GOOGLEAPIS_COMMIT}.tar.gz" || die
+	cp \
+		"${DISTDIR}/googleapis-${GOOGLEAPIS_COMMIT}.tar.gz" \
+		"${BUILD_DIR}/external/googleapis/src/${GOOGLEAPIS_COMMIT}.tar.gz" \
+		|| die
 }
 
 src_test() {
