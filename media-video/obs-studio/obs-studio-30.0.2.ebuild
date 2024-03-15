@@ -77,9 +77,9 @@ SLOT="0"
 IUSE+="
 +alsa aja amf +browser +browser-panels coreaudio-encoder
 -decklink -fdk +freetype ftl +ipv6 jack libaom +lua +new-mpegts-output nvafx
-nvenc nvvfx oss +pipewire +pulseaudio +python qt6 +rtmps +speexdsp -test
+nvenc nvvfx oss +pipewire +pulseaudio +python +qt6 +rtmps +speexdsp -test
 +hevc mac-syphon qsv +rnnoise +service-updates -sndio +speexdsp svt-av1
-+v4l2 vaapi +vlc +virtualcam +vst +wayland win-dshow +websocket -win-mf
++v4l2 vaapi +vlc +virtualcam +vst +wayland +webrtc win-dshow +websocket -win-mf
 +whatsnew x264
 
 r6
@@ -132,6 +132,9 @@ REQUIRED_USE+="
 	)
 	python? (
 		${PYTHON_REQUIRED_USE}
+	)
+	qsv? (
+		vaapi
 	)
 "
 
@@ -385,6 +388,14 @@ DEPEND_PLUGINS_WEBSOCKET="
 	)
 "
 
+DEPEND_PLUGINS_WEBRTC="
+	webrtc? (
+		${DEPEND_CURL}
+		${DEPEND_LIBOBS}
+		dev-libs/libdatachannel
+	)
+"
+
 # See
 # plugins/linux-alsa/CMakeLists.txt
 # plugins/linux-jack/CMakeLists.txt
@@ -417,6 +428,7 @@ DEPEND_PLUGINS="
 	${DEPEND_PLUGINS_RTMP}
 	${DEPEND_PLUGINS_RNNOISE}
 	${DEPEND_PLUGINS_VST}
+	${DEPEND_PLUGINS_WEBRTC}
 	>=media-video/ffmpeg-${FFMPEG_PV}:=[x264]
 	alsa? (
 		>=media-libs/alsa-lib-1.2.6.1
@@ -839,7 +851,7 @@ einfo
 		-DENABLE_VLC=$(usex vlc)
 		-DENABLE_VST=$(usex vst)
 		-DENABLE_WAYLAND=$(usex wayland)
-		-DENABLE_WEBRTC=OFF # Requires libdatachannel.
+		-DENABLE_WEBRTC=$(usex webrtc)
 		-DENABLE_WEBSOCKET=$(usex websocket)
 		-DENABLE_WINMF=$(usex win-mf)
 		-DENABLE_WHATSNEW=$(usex whatsnew)
