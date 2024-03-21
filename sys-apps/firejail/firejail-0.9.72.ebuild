@@ -4,29 +4,10 @@
 
 EAPI=8
 
-# GEN_EBUILD=1 # Uncomment to regen ebuild parts
-TEST_SET="distro" # distro or full
-PYTHON_COMPAT=( python3_{9..11} )
-inherit flag-o-matic linux-info python-single-r1 \
-toolchain-funcs virtualx
-
-if [[ ${PV} != 9999 ]]; then
-	KEYWORDS="amd64 ~arm ~arm64 ~x86"
-	SRC_URI="https://github.com/netblue30/${PN}/releases/download/${PV}/${P}.tar.xz"
-else
-	inherit git-r3
-	EGIT_REPO_URI="https://github.com/netblue30/firejail.git"
-	EGIT_BRANCH="master"
-fi
-
-DESCRIPTION="Security sandbox for any type of processes"
-HOMEPAGE="https://firejail.wordpress.com/"
-LICENSE="GPL-2"
-SLOT="0"
-
 # FIREJAIL_PROFILES last update 0.9.68
 
 # This is done for modular install.
+FIREJAIL_MAX_ENVS=${FIREJAIL_MAX_ENVS:-512}
 FIREJAIL_PROFILES=(
 0ad 1password 2048-qt 7z 7za 7zr Books Builder Cheese Cryptocat Cyberfox
 Discord DiscordCanary Documents FossaMail Fritzing Gitter JDownloader Logs
@@ -201,33 +182,17 @@ youtube-viewer youtube-viewers-common youtubemusic-nativefier yt-dlp ytmdesktop
 zaproxy zart zathura zcat zcmp zdiff zeal zegrep zfgrep zforce zgrep zim zless
 zmore znew zoom zpaq zstd zstdcat zstdgrep zstdless zstdmt zulip
 )
-
 FIREJAIL_PROFILES_IUSE="${FIREJAIL_PROFILES[@]/#/firejail_profiles_}"
+# GEN_EBUILD=1 # Uncomment to regen ebuild parts
+LLVM_COMPAT=(14)
+PYTHON_COMPAT=( python3_{9..11} )
+TEST_SET="distro" # distro or full
 
-IUSE+="
-${FIREJAIL_PROFILES_IUSE[@]}
-X apparmor +chroot contrib +dbusproxy
-+file-transfer +globalcfg +network +private-home selinux +suid test-profiles
-test-x11 +userns vanilla xpra
-"
-IUSE+=" +firejail_profiles_default +firejail_profiles_server"
-RDEPEND+="
-	!sys-apps/firejail-lts
-	apparmor? ( >=sys-libs/libapparmor-2.13.3 )
-	contrib? ( ${PYTHON_DEPS} )
-	dbusproxy? ( >=sys-apps/xdg-dbus-proxy-0.1.2 )
-	selinux? ( >=sys-libs/libselinux-8.1.0 )
-	xpra? ( >=x11-wm/xpra-3.0.6[firejail] )
-"
-DEPEND+="
-	${RDEPEND}
-	>=sys-libs/libseccomp-2.4.3
-"
+inherit flag-o-matic linux-info python-single-r1 toolchain-funcs virtualx
 
-SLOTS=(14)
 gen_clang_bdepend() {
 	local s
-	for s in ${SLOTS[@]} ; do
+	for s in ${LLVM_COMPAT[@]} ; do
 		echo "
 		(
 			sys-devel/clang:${s}
@@ -237,6 +202,49 @@ gen_clang_bdepend() {
 	done
 }
 
+if [[ "${PV}" != "9999" ]]; then
+	KEYWORDS="amd64 ~arm ~arm64 ~x86"
+	SRC_URI="https://github.com/netblue30/${PN}/releases/download/${PV}/${P}.tar.xz"
+else
+	inherit git-r3
+	EGIT_REPO_URI="https://github.com/netblue30/firejail.git"
+	EGIT_BRANCH="master"
+	IUSE+=" fallback-commit"
+fi
+
+DESCRIPTION="Security sandbox for any type of processes"
+HOMEPAGE="https://firejail.wordpress.com/"
+LICENSE="GPL-2"
+SLOT="0"
+IUSE+="
+${FIREJAIL_PROFILES_IUSE[@]}
+X apparmor +chroot contrib +dbusproxy
++file-transfer +globalcfg +network +private-home selinux +suid test-profiles
+test-x11 +userns vanilla xpra
+"
+IUSE+=" +firejail_profiles_default +firejail_profiles_server"
+RDEPEND+="
+	!sys-apps/firejail-lts
+	apparmor? (
+		>=sys-libs/libapparmor-2.13.3
+	)
+	contrib? (
+		${PYTHON_DEPS}
+	)
+	dbusproxy? (
+		>=sys-apps/xdg-dbus-proxy-0.1.2
+	)
+	selinux? (
+		>=sys-libs/libselinux-8.1.0
+	)
+	xpra? (
+		>=x11-wm/xpra-3.0.6[firejail]
+	)
+"
+DEPEND+="
+	${RDEPEND}
+	>=sys-libs/libseccomp-2.4.3
+"
 BDEPEND+="
 	|| (
 		>=sys-devel/gcc-12
@@ -253,9 +261,15 @@ BDEPEND+="
 "
 REQUIRED_USE+="
 	!test
-	contrib? ( ${PYTHON_REQUIRED_USE} )
-	test-x11? ( test )
-	test-profiles? ( test )
+	contrib? (
+		${PYTHON_REQUIRED_USE}
+	)
+	test-x11? (
+		test
+	)
+	test-profiles? (
+		test
+	)
 "
 
 #	Not required until uncommented
@@ -831,7 +845,6 @@ PATCHES=(
 	"${FILESDIR}/${PN}-0.9.70-envlimits.patch"
 	"${FILESDIR}/${PN}-0.9.70-firecfg.config.patch"
 )
-EFIREJAIL_MAX_ENVS=${EFIREJAIL_MAX_ENVS:=512}
 
 get_impls() {
 	echo "release"
@@ -839,9 +852,7 @@ get_impls() {
 }
 
 gen_profile_array() {
-einfo
 einfo "Replace FIREJAIL_PROFILES with the following:"
-einfo
 
 	cd "${S}" ; \
 	find "etc"/{profile-m-z,profile-a-l} -name "*.profile" \
@@ -861,9 +872,7 @@ gen_required_use() {
 	# #1 identify and find all the nodes (aka points)
 	# #2 connect the edges via conditional dependency
 
-einfo
 einfo "Replace REQUIRED_USE with the following:"
-einfo
 
 	local etc_folder="${S}/etc"
 
@@ -939,13 +948,9 @@ _src_prepare_test_full() {
 	# the already installed version which is what we do not want.
 	# We prefer the test the one that will be installed.
 	#
-einfo
 einfo "Redirecting paths to isolated image (from \${ROOT} to \${ED})"
-einfo
 	for f in $(grep -l -r -e "/etc/firejail" "${S}/test") ; do
-einfo
 einfo "Editing ${f}:  /etc/firejail -> ${ED}/etc/firejail"
-einfo
 		sed -i -e "s| /etc/firejail| ${ED}/etc/firejail|g" \
 			-e "s|--netfilter=/etc/firejail|--netfilter=${ED}/etc/firejail|g" \
 			-e "s|--output=/etc/firejail|--output=${ED}/etc/firejail|g" \
@@ -953,30 +958,22 @@ einfo
 			"${f}" || die
 	done
 	for f in $(grep -l -r -e "/usr/bin/firejail" "${S}/test") ; do
-einfo
 einfo "Editing ${f}:  /usr/bin/firejail -> ${ED}/usr/bin/firejail"
-einfo
 		sed -i -e "s|/usr/bin/firejail|${ED}/usr/bin/firejail|g" \
 			"${f}" || die
 	done
 	for f in $(grep -l -r -e "PATH:/usr/lib/firejail:/usr/lib64/firejail" "${S}/test") ; do
-einfo
 einfo "Editing ${f}:  \$PATH:/usr/lib/firejail:/usr/lib64/firejail -> \$PATH:${ED}/usr/lib/firejail:${ED}/usr/lib64/firejail"
-einfo
 		sed -i -e "s|PATH:/usr/lib/firejail:/usr/lib64/firejail|PATH:${ED}/usr/lib/firejail:${ED}/usr/lib64/firejail|g" \
 			"${f}" || die
 	done
 	for f in $(grep -l -r -e "/usr/share/doc/firejail" "${S}/test") ; do
-einfo
 einfo "Editing ${f}:  /usr/share/doc/firejail -> ${ED}/usr/share/doc/firejail-${PVR}"
-einfo
 		sed -i -e "s|/usr/share/doc/firejail|${ED}/usr/share/doc/firejail-${PVR}|g" \
 			"${f}" || die
 	done
 #	for f in $(grep -l -r -e "PREFIX=/usr" "${S}") ; do
-#einfo
 #einfo "Editing ${f}:  PREFIX=/usr -> PREFIX=${ED}/usr"
-#einfo
 #		sed -i -e "s|PREFIX=/usr|PREFIX=${ED}/usr|g" \
 #			"${f}" || die
 #	done
@@ -1059,24 +1056,20 @@ src_prepare() {
 }
 
 _src_configure_test_full() {
-#	sed -i -e "s|MAX_ENVS 256|MAX_ENVS ${EFIREJAIL_MAX_ENVS}|g" \
+#	sed -i -e "s|MAX_ENVS 256|MAX_ENVS ${FIREJAIL_MAX_ENVS}|g" \
 #		"src/firejail/firejail.h" || die
-#	grep -q -r -e "MAX_ENVS ${EFIREJAIL_MAX_ENVS}" "src/firejail/firejail.h" \
+#	grep -q -r -e "MAX_ENVS ${FIREJAIL_MAX_ENVS}" "src/firejail/firejail.h" \
 #		|| die
 #ewarn
-#ewarn "Max envvars lifted to ${EFIREJAIL_MAX_ENVS} for test build."
-#ewarn "Setting changable by setting per-package envvar EFIREJAIL_MAX_ENVS"
+#ewarn "Max envvars lifted to ${FIREJAIL_MAX_ENVS} for test build."
+#ewarn "Setting changable by setting per-package envvar FIREJAIL_MAX_ENVS"
 #ewarn
-#einfo
 #einfo "Current envvar count: "$(env | wc -l)
-#einfo
 
 	# firejail deprecated --profile-dir= so must be hardwired this way
 	sed -i -e "s|\$(sysconfdir)|${ED}/etc|g" "src/common.mk.in" || die
 #	test_opts+=(--prefix="${ED}/usr")
-einfo
 einfo "Editing ${BUILD_DIR}/test/filters/memwrexe.exp:  ./memwrexe -> ${BUILD_DIR}/test/filters/memwrexe"
-einfo
 	sed -i -e "s|\./memwrexe|${BUILD_DIR}/test/filters/memwrexe|g" \
 		"${BUILD_DIR}/test/filters/memwrexe.exp" || die
 #	:;
@@ -1090,25 +1083,31 @@ _src_configure() {
 		test_opts=()
 	fi
 
-	econf \
-		--disable-firetunnel \
-		--disable-lts \
-		$(use_enable apparmor) \
-		$(use_enable chroot) \
-		$(use_enable dbusproxy) \
-		$(use_enable file-transfer) \
-		$(use_enable globalcfg) \
-		$(use_enable network) \
-		$(use_enable private-home) \
-		$(use_enable selinux) \
-		$(use_enable suid) \
-		$(use_enable userns) \
-		$(use_enable X x11) \
-		${test_opts}
+	local myconf=(
+		--disable-firetunnel
+		--disable-lts
+		$(use_enable apparmor)
+		$(use_enable chroot)
+		$(use_enable dbusproxy)
+		$(use_enable file-transfer)
+		$(use_enable globalcfg)
+		$(use_enable network)
+		$(use_enable private-home)
+		$(use_enable selinux)
+		$(use_enable suid)
+		$(use_enable userns)
+		$(use_enable X x11)
+		${test_opts[@]}
+	)
+
+	econf ${myconf[@]}
 }
 
 src_configure()
 {
+	# Make _FORTIFY_SOURCE work properly
+	replace-flags '-O0' '-O1'
+
 	local impl
 	for impl in $(get_impls) ; do
 		export BUILD_DIR="${S}_${impl}"
@@ -1263,10 +1262,8 @@ _src_test_full()
 	# Setting these to test against the to be installed version not the one to be replaced.
 	export PATH="${ED}/usr/bin:${PATH}"
 	export LD_LIBRARY_PATH="${ED}/usr/$(get_libdir)/firejail:${LD_LIBRARY_PATH}"
-einfo
 einfo "PATH=\"${PATH}\""
 einfo "LD_LIBRARY_PATH=\"${LD_LIBRARY_PATH}\""
-einfo
 
 	export SANDBOX_ON=0
 
@@ -1333,17 +1330,13 @@ einfo
 
 if true ; then
 	for x in ${profile_tests[@]} ${basic_tests[@]} ${misc_tests[@]} ; do
-einfo
 einfo "Testing ${x}"
-einfo
 		wipe_env
 		make ${x} 2>&1 >"${T}/test.log"
 		local retcode=$?
 		restore_env
 		if (( ${retcode} == 0 )) ; then
-einfo
 einfo "${x} passed"
-einfo
 		else
 eerror
 eerror "Test failed for ${x}.  Return code: ${retcode}.  For details see"
@@ -1376,9 +1369,7 @@ fi
 		)
 		for x in ${x11_tests[@]} ; do
 			cd "${BUILD_DIR}" || die
-einfo
 einfo "Testing ${x}"
-einfo
 			cat <<EOF > "${BUILD_DIR}/run.sh"
 #!/bin/bash
 cat /dev/null > "${T}/test-retcode.log"
@@ -1419,9 +1410,7 @@ eerror
 	fi
 	export SANDBOX_ON=1
 
-einfo
 einfo "FIXME:  Error results:"
-einfo
 	grep -o -E -r \
 		-e "TESTING ERROR [0-9.]+" "${T}/test-all.log" \
 		-e "TESTING ERROR - grsecurity detection" \
@@ -1546,9 +1535,7 @@ einfo "Rejecting ${u} profile"
 
 	for pf in $(find "${T}/profiles" | sed -e "1d") ; do
 		local u=$(basename "${pf}" | sed -e "s|.profile||g")
-ewarn
 ewarn "Q/A: Missing ${u} in IUSE flags."
-ewarn
 	done
 	if (( $(find "${T}/profiles" | sed -e "1d" | wc -l) != 0 )) ; then
 eerror
@@ -1557,9 +1544,7 @@ eerror
 		die
 	fi
 
-einfo
 einfo "Verifying release build"
-einfo
 	if grep -r -e "/image/" "${ED}/usr/bin" ; then
 eerror
 eerror "Detected test binaries"
@@ -1648,9 +1633,7 @@ einfo "  firejail_profiles_firefox-common? ( firejail_profiles_firefox-common-ad
 einfo "  firejail_profiles_rtv? ( firejail_profiles_rtv-addons )"
 einfo
 	if ! use firejail_profiles_server ; then
-ewarn
 ewarn "Disabling firejail_profiles_server disables default sandboxing for the root user"
-ewarn
 	fi
 }
 
