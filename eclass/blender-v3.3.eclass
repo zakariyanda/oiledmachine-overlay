@@ -38,7 +38,7 @@ FFMPEG_IUSE+="
 "
 
 # FAIL!  Distro only has >= 14.
-LLVM_COMPAT=( {14..11} ) # Upstream says 13 inclusive is max
+LLVM_COMPAT=( {13..11} ) # Upstream says 13 inclusive is max
 LLVM_MAX_SLOT="${LLVM_COMPAT[0]}"
 LLVM_MAX_UPSTREAM=13 # (inclusive)
 
@@ -62,12 +62,27 @@ LEGACY_TBB_SLOT="2"
 LIBOGG_PV="1.3.5"
 LIBSNDFILE_PV="1.2.2"
 ONETBB_SLOT="0"
-OPENEXR_V3_PV="3.1.9 3.1.8 3.1.7 3.1.5"
+OPENEXR_V3_PV=(
+	"3.2.4"
+	"3.2.3"
+	"3.2.1"
+	"3.2.0"
+	"3.1.13"
+	"3.1.12"
+	"3.1.11"
+	"3.1.10"
+	"3.1.9"
+	"3.1.8"
+	"3.1.7"
+	"3.1.6"
+	"3.1.5"
+)
 OSL_PV="1.11.17.0"
 PUGIXML_PV="1.10"
 THEORA_PV="1.1.1"
 
 CUDA_TARGETS_COMPAT=(
+	compute_75
 	sm_30
 	sm_35
 	sm_37
@@ -78,7 +93,6 @@ CUDA_TARGETS_COMPAT=(
 	sm_70
 	sm_75
 	sm_86
-	compute_75
 )
 
 AMDGPU_TARGETS_COMPAT=(
@@ -99,8 +113,16 @@ AMDGPU_TARGETS_COMPAT=(
 	gfx1102
 )
 ROCM_SLOTS=(
-	rocm_5_2
-	rocm_5_1
+	rocm_4_5
+	rocm_4_3
+	rocm_4_2
+	rocm_4_1
+	rocm_4_0
+	rocm_3_10
+	rocm_3_9
+	rocm_3_8
+	rocm_3_7
+	rocm_3_5
 )
 
 IUSE+="
@@ -306,12 +328,44 @@ REQUIRED_USE+="
 			${ROCM_SLOTS[@]}
 		)
 	)
-	rocm_5_2? (
-		llvm_slot_14
+	rocm_4_5? (
+		llvm_slot_13
 		rocm
 	)
-	rocm_5_1? (
-		llvm_slot_14
+	rocm_4_3? (
+		llvm_slot_13
+		rocm
+	)
+	rocm_4_2? (
+		llvm_slot_12
+		rocm
+	)
+	rocm_4_1? (
+		llvm_slot_12
+		rocm
+	)
+	rocm_4_0? (
+		llvm_slot_12
+		rocm
+	)
+	rocm_3_10? (
+		llvm_slot_12
+		rocm
+	)
+	rocm_3_9? (
+		llvm_slot_12
+		rocm
+	)
+	rocm_3_8? (
+		llvm_slot_11
+		rocm
+	)
+	rocm_3_7? (
+		llvm_slot_11
+		rocm
+	)
+	rocm_3_5? (
+		llvm_slot_11
 		rocm
 	)
 	theora? (
@@ -423,7 +477,7 @@ gen_oiio_depends() {
 
 gen_openexr_pairs() {
 	local pv
-	for pv in ${OPENEXR_V3_PV} ; do
+	for pv in ${OPENEXR_V3_PV[@]} ; do
 		echo "
 			(
 				~media-libs/openexr-${pv}:=
@@ -878,18 +932,74 @@ cpu_flags_x86_avx?,cpu_flags_x86_avx2?,filter-function(+),raymask,static-libs,tb
 		>=media-libs/freetype-${FREETYPE_PV}[brotli,bzip2,harfbuzz,png]
 	)
 	rocm? (
-		rocm_5_2? (
-			~dev-util/hip-${HIP_5_2_VERSION}:5.2[rocm,system-llvm=]
+		rocm_4_5? (
+			~dev-util/hip-${HIP_4_5_VERSION}:4.5[rocm,system-llvm=]
 			!system-llvm? (
-				~dev-libs/rocm-opencl-runtime-${HIP_5_2_VERSION}:5.2
-				~sys-libs/llvm-roc-libomp-${HIP_5_2_VERSION}:5.2
+				~dev-libs/rocm-opencl-runtime-${HIP_4_5_VERSION}:4.5
+				~sys-libs/llvm-roc-libomp-${HIP_4_5_VERSION}:4.5
 			)
 		)
-		rocm_5_1? (
-			~dev-util/hip-${HIP_5_1_VERSION}:5.1[rocm,system-llvm=]
+		rocm_4_3? (
+			~dev-util/hip-${HIP_4_3_VERSION}:4.3[rocm,system-llvm=]
 			!system-llvm? (
-				~dev-libs/rocm-opencl-runtime-${HIP_5_1_VERSION}:5.1
-				~sys-libs/llvm-roc-libomp-${HIP_5_1_VERSION}:5.1
+				~dev-libs/rocm-opencl-runtime-${HIP_4_3_VERSION}:4.3
+				~sys-libs/llvm-roc-libomp-${HIP_4_3_VERSION}:4.3
+			)
+		)
+		rocm_4_2? (
+			~dev-util/hip-${HIP_4_2_VERSION}:4.2[rocm,system-llvm=]
+			!system-llvm? (
+				~dev-libs/rocm-opencl-runtime-${HIP_4_2_VERSION}:4.2
+				~sys-libs/llvm-roc-libomp-${HIP_4_2_VERSION}:4.2
+			)
+		)
+		rocm_4_1? (
+			~dev-util/hip-${HIP_4_1_VERSION}:4.1[rocm,system-llvm=]
+			!system-llvm? (
+				~dev-libs/rocm-opencl-runtime-${HIP_4_1_VERSION}:4.1
+				~sys-libs/llvm-roc-libomp-${HIP_4_1_VERSION}:4.1
+			)
+		)
+		rocm_4_0? (
+			~dev-util/hip-${HIP_4_0_VERSION}:4.0[rocm,system-llvm=]
+			!system-llvm? (
+				~dev-libs/rocm-opencl-runtime-${HIP_4_0_VERSION}:4.0
+				~sys-libs/llvm-roc-libomp-${HIP_4_0_VERSION}:4.0
+			)
+		)
+		rocm_3_10? (
+			~dev-util/hip-${HIP_3_10_VERSION}:3.10[rocm,system-llvm=]
+			!system-llvm? (
+				~dev-libs/rocm-opencl-runtime-${HIP_3_10_VERSION}:3.10
+				~sys-libs/llvm-roc-libomp-${HIP_3_10_VERSION}:3.10
+			)
+		)
+		rocm_3_9? (
+			~dev-util/hip-${HIP_3_9_VERSION}:3.9[rocm,system-llvm=]
+			!system-llvm? (
+				~dev-libs/rocm-opencl-runtime-${HIP_3_9_VERSION}:3.9
+				~sys-libs/llvm-roc-libomp-${HIP_3_9_VERSION}:3.9
+			)
+		)
+		rocm_3_8? (
+			~dev-util/hip-${HIP_3_8_VERSION}:3.8[rocm,system-llvm=]
+			!system-llvm? (
+				~dev-libs/rocm-opencl-runtime-${HIP_3_8_VERSION}:3.8
+				~sys-libs/llvm-roc-libomp-${HIP_3_8_VERSION}:3.8
+			)
+		)
+		rocm_3_7? (
+			~dev-util/hip-${HIP_3_7_VERSION}:3.7[rocm,system-llvm=]
+			!system-llvm? (
+				~dev-libs/rocm-opencl-runtime-${HIP_3_7_VERSION}:3.7
+				~sys-libs/llvm-roc-libomp-${HIP_3_7_VERSION}:3.7
+			)
+		)
+		rocm_3_5? (
+			~dev-util/hip-${HIP_3_5_VERSION}:3.5[rocm,system-llvm=]
+			!system-llvm? (
+				~dev-libs/rocm-opencl-runtime-${HIP_3_5_VERSION}:3.5
+				~sys-libs/llvm-roc-libomp-${HIP_3_5_VERSION}:3.5
 			)
 		)
 		dev-util/hip:=
@@ -1113,14 +1223,46 @@ ewarn
 	fi
 
 	if use rocm ; then
-		if use rocm_5_2 ; then
-			export LLVM_SLOT=14
-			export ROCM_SLOT="5.2"
-			export ROCM_VERSION="${HIP_5_2_VERSION}"
-		elif use rocm_5_1 ; then
-			export LLVM_SLOT=14
-			export ROCM_SLOT="5.1"
-			export ROCM_VERSION="${HIP_5_1_VERSION}"
+		if use rocm_4_5 ; then
+			export LLVM_SLOT=13
+			export ROCM_SLOT="4.5"
+			export ROCM_VERSION="${HIP_4_5_VERSION}"
+		elif use rocm_4_3 ; then
+			export LLVM_SLOT=13
+			export ROCM_SLOT="4.3"
+			export ROCM_VERSION="${HIP_4_3_VERSION}"
+		elif use rocm_4_2 ; then
+			export LLVM_SLOT=12
+			export ROCM_SLOT="4.2"
+			export ROCM_VERSION="${HIP_4_2_VERSION}"
+		elif use rocm_4_1 ; then
+			export LLVM_SLOT=12
+			export ROCM_SLOT="4.1"
+			export ROCM_VERSION="${HIP_4_1_VERSION}"
+		elif use rocm_4_0 ; then
+			export LLVM_SLOT=12
+			export ROCM_SLOT="4.0"
+			export ROCM_VERSION="${HIP_4_0_VERSION}"
+		elif use rocm_3_10 ; then
+			export LLVM_SLOT=12
+			export ROCM_SLOT="3.10"
+			export ROCM_VERSION="${HIP_3_10_VERSION}"
+		elif use rocm_3_9 ; then
+			export LLVM_SLOT=12
+			export ROCM_SLOT="3.9"
+			export ROCM_VERSION="${HIP_3_9_VERSION}"
+		elif use rocm_3_8 ; then
+			export LLVM_SLOT=11
+			export ROCM_SLOT="3.8"
+			export ROCM_VERSION="${HIP_3_8_VERSION}"
+		elif use rocm_3_7 ; then
+			export LLVM_SLOT=11
+			export ROCM_SLOT="3.7"
+			export ROCM_VERSION="${HIP_3_7_VERSION}"
+		elif use rocm_3_5 ; then
+			export LLVM_SLOT=11
+			export ROCM_SLOT="3.5"
+			export ROCM_VERSION="${HIP_3_5_VERSION}"
 		elif use llvm-13 || use llvm-12 || use llvm-11 ; then
 eerror
 eerror "ROCm < 5.1 is not supported on the distro."
