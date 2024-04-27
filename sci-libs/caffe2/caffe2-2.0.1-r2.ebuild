@@ -5,6 +5,10 @@ EAPI=8
 
 # This package is a misnomer.  This is the non-python portions of pytorch.
 
+# For requirements, see
+# https://github.com/pytorch/pytorch/blob/v2.0.1/RELEASE.md?plain=1#L44
+# https://github.com/pytorch/pytorch/tree/v2.0.1/third_party
+
 AMDGPU_TARGETS_COMPAT=(
 	gfx900
 	gfx906
@@ -233,7 +237,7 @@ RDEPEND="
 		=dev-util/nvidia-cuda-toolkit-${CUDA_PV}*[profiler]
 	)
 	fbgemm? (
-		dev-libs/FBGEMM
+		>=dev-libs/FBGEMM-2023.02.10
 	)
 	ffmpeg? (
 		$(gen_ffmpeg_depends)
@@ -287,12 +291,12 @@ DEPEND="
 	')
 	${RDEPEND}
 	>=dev-cpp/eigen-3.4
+	>=sci-libs/kineto-0.4.1_p20230202
 	dev-libs/psimd
 	dev-libs/FP16
 	dev-libs/FXdiv
 	dev-libs/pocketfft
 	dev-libs/flatbuffers
-	sci-libs/kineto
 	cuda? (
 		dev-libs/cutlass
 	)
