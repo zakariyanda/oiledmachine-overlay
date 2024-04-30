@@ -3,15 +3,24 @@
 
 EAPI=8
 
+# Requirements:
+# https://github.com/AcademySoftwareFoundation/OpenImageIO/blob/v2.3.21.0/INSTALL.md
+
 CXX_STD_MIN="14"
 FONT_PN="OpenImageIO"
 LEGACY_TBB_SLOT="2"
 LLVM_COMPAT=( {15..13} )
 LLVM_MAX_SLOT="${LLVM_COMPAT[0]}"
 ONETBB_SLOT="0"
-OPENEXR_V2_PV="2.5.8"
-OPENEXR_V3_PV="3.1.7 3.1.6 3.1.5 3.1.4"
+OPENEXR_V2_PV="2.5.9 2.5.8"
+OPENEXR_V3_PV="3.1.13 3.1.12 3.1.11 3.1.10 3.1.9 3.1.8 3.1.7 3.1.6 3.1.5 3.1.4"
+OPENVDB_APIS=( {9..5} )
+OPENVDB_APIS_=( ${OPENVDB_APIS[@]/#/abi} )
+OPENVDB_APIS_=( ${OPENVDB_APIS_[@]/%/-compat} )
 PYTHON_COMPAT=( python3_10 )
+QT5_PV="5.15"
+TEST_OEXR_IMAGE_COMMIT="f17e353fbfcde3406fe02675f4d92aeae422a560" # committer-date:<=2022-10-31
+TEST_OIIO_IMAGE_COMMIT="aae37a54e31c0e719edcec852994d052ecf6541e" # committer-date:<=2022-10-31
 X86_CPU_FEATURES=(
 	avx:avx
 	avx2:avx2
@@ -23,20 +32,22 @@ X86_CPU_FEATURES=(
 	sse4_2:sse4.2
 	ssse3:ssse3
 )
-CPU_FEATURES=( ${X86_CPU_FEATURES[@]/#/cpu_flags_x86_} )
-OPENVDB_APIS=( {9..5} )
-OPENVDB_APIS_=( ${OPENVDB_APIS[@]/#/abi} )
-OPENVDB_APIS_=( ${OPENVDB_APIS_[@]/%/-compat} )
-QT5_PV="5.6"
+CPU_FEATURES=( ${X86_CPU_FEATURES[@]/#/cpu_flags_x86_} ) # Place after X86_CPU_FEATURES
 
-inherit cmake font llvm python-single-r1
+inherit cmake flag-o-matic font llvm python-single-r1 virtualx
 
+KEYWORDS="~amd64 ~ppc64 ~x86"
+S="${WORKDIR}/oiio-${PV}"
 SRC_URI="
 https://github.com/OpenImageIO/oiio/archive/refs/tags/v${PV}.tar.gz
 	-> ${P}.tar.gz
+test? (
+	https://github.com/AcademySoftwareFoundation/openexr-images/archive/${TEST_OEXR_IMAGE_COMMIT}.tar.gz
+		-> ${PN}-oexr-test-image-${TEST_OEXR_IMAGE_COMMIT}.tar.gz
+	https://github.com/OpenImageIO/oiio-images/archive/${TEST_OIIO_IMAGE_COMMIT}.tar.gz
+		-> ${PN}-oiio-test-image-${TEST_OIIO_IMAGE_COMMIT}.tar.gz
+)
 "
-S="${WORKDIR}/oiio-${PV}"
-KEYWORDS="~amd64 ~ppc64 ~x86"
 
 DESCRIPTION="A library for reading and writing images"
 HOMEPAGE="
@@ -44,7 +55,7 @@ https://sites.google.com/site/openimageio/
 https://github.com/OpenImageIO
 "
 LICENSE="BSD"
-RESTRICT="test" # bug 431412
+RESTRICT="test" # Untested
 RESTRICT+=" mirror"
 SLOT="0/$(ver_cut 1-2 ${PV})"
 # font install is enabled upstream
@@ -53,11 +64,11 @@ IUSE+="
 ${CPU_FEATURES[@]%:*}
 ${LLVM_COMPAT[@]/#/llvm_slot_}
 ${OPENVDB_APIS_[@]}
-aom avif clang color-management cxx17 dds dicom +doc ffmpeg field3d gif heif icc
-jpeg2k opencv opengl openvdb png ptex +python +qt5 raw rav1e tbb +truetype
-wayland webp X
+aom avif clang color-management cxx17 dds dicom +doc ffmpeg field3d fits gif gui
+heif icc jpeg2k opencv opengl openvdb png ptex +python +qt5 raw rav1e tbb tools
++truetype wayland webp X
 
-r4
+ebuild-revision-5
 "
 gen_abi_compat_required_use() {
 	local s
@@ -112,7 +123,6 @@ REQUIRED_USE="
 		openvdb
 	)
 "
-# See https://github.com/OpenImageIO/oiio/blob/v2.3.21.0/INSTALL.md
 gen_openvdb_depends() {
 	local s
 	for s in ${OPENVDB_APIS[@]} ; do
@@ -172,6 +182,9 @@ RDEPEND+="
 	)
 	field3d? (
 		>=media-libs/Field3D-1.7.3:=
+	)
+	fits? (
+		sci-libs/cfitsio:=
 	)
 	gif? (
 		>=media-libs/giflib-4.1:0=
@@ -293,6 +306,9 @@ BDEPEND+="
 	icc? (
 		${BDEPEND_ICC}
 	)
+	jpeg2k? (
+		app-arch/unzip
+	)
 	|| (
 		${BDEPEND_CLANG}
 		${BDEPEND_ICC}
@@ -300,6 +316,16 @@ BDEPEND+="
 	)
 "
 DOCS=( CHANGES.md CREDITS.md README.md )
+
+_oiio_use() {
+	local value=$(usex "${1}")
+	local prod_name="${2}"
+	local test_name="${3}"
+	if use test ; then
+		echo -DENABLE_${test_name}="${value}"
+	fi
+	echo -DUSE_${prod_name}="${value}"
+}
 
 pkg_setup() {
 	if use clang && [[ -z "${CC}" || -z "${CXX}" ]] ; then
@@ -325,6 +351,11 @@ pkg_setup() {
 }
 
 src_prepare() {
+	if ! use dicom; then
+		rm -r \
+			"${S}/src/dicom.imageio/" \
+			|| die
+	fi
 	cmake_src_prepare
 	cmake_comment_add_subdirectory src/fonts
 }
@@ -344,52 +375,99 @@ get_tbb_slot() {
 }
 
 src_configure() {
-	# Build with SIMD support
 	local cpufeature
 	local mysimd=()
 	for cpufeature in "${CPU_FEATURES[@]}"; do
 		use "${cpufeature%:*}" && mysimd+=("${cpufeature#*:}")
 	done
 
+	#
+	# This is currently needed on arm64 to get the NEON SIMD wrapper to
+	# compile the code successfully.
+	#
+	# Even if there are no SIMD features selected, it seems like the code
+	# will turn on NEON support if it is available.
+	#
+	use arm64 && append-flags -flax-vector-conversions
+
 	# If no CPU SIMDs were used, completely disable them
 	[[ -z ${mysimd} ]] && mysimd=("0")
 
 	local mycmakeargs=(
 		-DBUILD_DOCS=$(usex doc)
-		-DVERBOSE=ON
-		-DENABLE_FIELD3D=$(usex field3d)
 		-DINSTALL_DOCS=$(usex doc)
-		-DINSTALL_FONTS=OFF
-		-DOIIO_BUILD_TESTS=OFF # as they are RESTRICTed
-		-DSTOP_ON_WARNING=OFF
-		-DUSE_CCACHE=OFF
-		-DUSE_EXTERNAL_PUGIXML=ON
+		-DINSTALL_FONTS="OFF"
+		-DOIIO_BUILD_TESTS="OFF" # as they are RESTRICTed
+		-DOIIO_BUILD_TOOLS=$(usex tools)
+		-DUSE_CCACHE="OFF"
+		-DUSE_EXTERNAL_PUGIXML="ON"
 		-DUSE_PYTHON=$(usex python)
 		-DUSE_SIMD=$(local IFS=','; echo "${mysimd[*]}")
 		-DUSE_QT=$(usex qt5)
 
-		# No option() but uses custom enablement.
+	# Config update Jan 2, 2022
+	# See https://github.com/AcademySoftwareFoundation/OpenImageIO/blob/v2.3.21.0/src/cmake/externalpackages.cmake
+
+	# You must use ENABLE_ for oiio_add_tests in testing.cmake.
+
+		$(_oiio_use gif GIF GIF)
+		$(_oiio_use fits FITS FITS)
+		$(_oiio_use heif LIBHEIF Libheif)
+		$(_oiio_use raw LIBRAW LIBRAW)
+		$(_oiio_use openvdb OPENVDB OpenVDB)
+		$(_oiio_use png PNG PNG)
+		$(_oiio_use ptex PTEX PTEX)
+		$(_oiio_use webp WEBP WEBP)
+
 		-DUSE_DCMTK=$(usex dicom)
-		-DUSE_JPEGTURBO=ON
 		-DUSE_FIELD3D=$(usex field3d)
 		-DUSE_FFMPEG=$(usex ffmpeg)
 		-DUSE_FREETYPE=$(usex truetype)
-		-DUSE_GIF=$(usex gif)
-		-DUSE_LIBRAW=$(usex raw)
+		-DUSE_JPEGTURBO="ON"
 		-DUSE_LIBSQUISH=$(usex dds)
-		-DUSE_NUKE=OFF # not in Gentoo
+		-DUSE_NUKE="OFF" # Ebuild not in distro ebuild ecosystem
 		-DUSE_OCIO=$(usex color-management)
 		-DUSE_OPENCOLORIO=$(usex color-management)
 		-DUSE_OPENCV=$(usex opencv)
 		-DUSE_OPENGL=$(usex opengl)
 		-DUSE_OPENJPEG=$(usex jpeg2k)
-		-DUSE_OPENVDB=$(usex openvdb)
-		-DUSE_PNG=$(usex png)
 		-DUSE_PTEX=$(usex ptex)
 		-DUSE_PYTHON=$(usex python)
 		-DUSE_TBB=$(usex tbb)
-		-DUSE_WEBP=$(usex webp)
+
+		-DSTOP_ON_WARNING="OFF"
+		-DVERBOSE="ON"
 	)
+
+	if is-flagq '-Ofast' || is-flagq '-ffast-math' ; then
+		mycmakeargs+=(
+			-DUSE_FAST_MATH="ON"
+		)
+	fi
+
+	if use gui ; then
+		mycmakeargs+=(
+			-DUSE_IV="ON"
+			-DUSE_OPENGL="ON"
+			-DUSE_QT="ON"
+		)
+		if ! use qt6 ; then
+			mycmakeargs+=(
+				-DCMAKE_DISABLE_FIND_PACKAGE_Qt6="ON"
+			)
+		fi
+	else
+		mycmakeargs+=(
+			-DUSE_QT="OFF"
+		)
+	fi
+
+	if use python ; then
+		mycmakeargs+=(
+			-DPYTHON_VERSION="${EPYTHON#python}"
+			-DPYTHON_SITE_DIR="$(python_get_sitedir)"
+		)
+	fi
 
 	local set_cxx17=0
 
@@ -436,6 +514,33 @@ src_configure() {
 	fi
 
 	cmake_src_configure
+}
+
+src_test() {
+	# TODO: investigate failures
+	DISABLED_TESTS=(
+		"openexr-damaged"
+		"openvdb-broken"
+		"psd"
+		"ptex-broken"
+		"raw-broken"
+		"rla"
+		"targa"
+		"texture-texture3d-broken"
+		"texture-texture3d-broken.batch"
+		"tiff-depths"
+		"unit_simd"
+		"zfile"
+	)
+	local list=$(echo ${DISABLED_TESTS[@]} \
+		| tr " " "\n" \
+		| sort \
+		| tr "\n" "|" \
+		| sed -e "s|\|$||g")
+	local myctestargs=(
+		-E "("$(echo ${list})")"
+	)
+	cmake_src_test
 }
 
 src_install() {
