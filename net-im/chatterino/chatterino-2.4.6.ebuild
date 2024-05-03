@@ -4,6 +4,8 @@
 
 EAPI=8
 
+# D12, U20, U22
+
 CHECKREQS_DISK_BUILD="483M"
 CHECKREQS_DISK_USR="33M"
 
@@ -54,7 +56,7 @@ IUSE+="
 -benchmarks -coverage -crashpad -lto -plugins -system-libcommuni
 -system-qtkeychain -test +qt5 -qt6 +qtkeychain wayland X
 
-r4
+ebuild-revision-4
 "
 # Building benchmarks is broken
 REQUIRED_USE="
@@ -85,10 +87,11 @@ QT5_PV="5.12.12" # Based on CI
 QT6_PV="6.2.4" # Based on CI
 # Upstream uses a live version for qtkeychain but downgraded in this ebuild with
 # the system-qtkeychain USE flag to test if it works.
+# qtwayland needs opengl
 RDEPEND="
 	>=dev-libs/openssl-1.1.1f:=
 	benchmarks? (
-		dev-cpp/benchmark
+		>=dev-cpp/benchmark-1.5.0
 	)
 	qt5? (
 		>=dev-qt/qtconcurrent-${QT5_PV}:5
@@ -111,11 +114,14 @@ RDEPEND="
 		>=dev-qt/qt5compat-${QT6_PV}:6
 		>=dev-qt/qtbase-${QT6_PV}:6[concurrent,dbus,gui,network,wayland?,widgets,X?]
 		>=dev-qt/qtimageformats-${QT6_PV}:6
-		>=dev-qt/qtmultimedia-${QT6_PV}:6
+		>=dev-qt/qtmultimedia-${QT6_PV}:6[X?]
 		>=dev-qt/qtsvg-${QT6_PV}:6
 		wayland? (
-			>=dev-qt/qtwayland-${QT6_PV}:6
+			>=dev-qt/qtbase-${QT6_PV}:6[opengl]
 			>=dev-qt/qtdeclarative-${QT6_PV}:6[opengl]
+			>=dev-qt/qtmultimedia-${QT6_PV}:6[opengl]
+			>=dev-qt/qtquick3d-${QT6_PV}:6[opengl]
+			>=dev-qt/qtwayland-${QT6_PV}:6
 		)
 	)
 "
