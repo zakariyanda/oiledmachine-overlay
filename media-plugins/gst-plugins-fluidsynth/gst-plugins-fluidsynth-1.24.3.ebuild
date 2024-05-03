@@ -8,8 +8,7 @@ GST_ORG_MODULE="gst-plugins-bad"
 inherit gstreamer-meson
 
 DESCRIPTION="FluidSynth plugin for GStreamer"
-KEYWORDS="~amd64 ~x86"
-
+#KEYWORDS="~amd64 ~x86" # Missing gstreamer 1.24 from distro repo
 # See ext/fluidsynth/meson.build
 RDEPEND="
 	>=media-sound/fluidsynth-2.1:=[${MULTILIB_USEDEP}]

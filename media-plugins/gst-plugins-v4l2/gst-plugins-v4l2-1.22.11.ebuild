@@ -3,7 +3,8 @@
 
 EAPI=8
 
-GST_ORG_MODULE=gst-plugins-good
+GST_ORG_MODULE="gst-plugins-good"
+GST_PLUGINS_ENABLED="v4l2"
 
 inherit gstreamer-meson
 
@@ -18,11 +19,10 @@ RDEPEND="
 		>=dev-libs/libgudev-208:=[${MULTILIB_USEDEP}]
 	)
 "
-DEPEND="${RDEPEND}
+DEPEND="
+	${RDEPEND}
 	virtual/os-headers
 "
-
-GST_PLUGINS_ENABLED="v4l2"
 
 multilib_src_configure() {
 	local emesonargs=(
