@@ -142,7 +142,7 @@ REQUIRED_USE+="
 "
 # Keep versions in sync with deps folder
 # nodejs uses Chromium's zlib not vanilla zlib
-# Last deps commit date:  Apr 2, 2024
+# Last deps commit date:  Apr 22, 2024
 RDEPEND+="
 	!net-libs/nodejs:0
 	>=app-arch/brotli-1.1.0
