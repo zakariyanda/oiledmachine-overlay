@@ -3,17 +3,11 @@
 
 EAPI=8
 
+ARM_CPU_FLAGS=(
+	neon:neon
+	neon2x:neon2x
+)
 PYTHON_COMPAT=( python3_{8..11} )
-inherit cmake flag-o-matic python-any-r1 toolchain-funcs
-
-DESCRIPTION="Generated headers and sources for OpenXR loader."
-LICENSE="
-	Apache-2.0
-	BSD
-"
-KEYWORDS="~amd64"
-HOMEPAGE="http://www.openpgl.org/"
-SLOT="0/$(ver_cut 1-2 ${PV})"
 X86_CPU_FLAGS=(
 	sse4_1:sse4_1
 	sse4_2:sse4_2
@@ -24,27 +18,33 @@ X86_CPU_FLAGS=(
 	avx512vl:avx512vl
 
 )
-ARM_CPU_FLAGS=(
-	neon:neon
-	neon2x:neon2x
-)
 CPU_FLAGS=(
 	${X86_CPU_FLAGS[@]/#/+cpu_flags_x86_}
 	${ARM_CPU_FLAGS[@]/#/+cpu_flags_arm_}
 )
 
+inherit cmake flag-o-matic python-any-r1 toolchain-funcs
+
+KEYWORDS="-* amd64 ~arm64"
+S="${WORKDIR}/${PN}-${PV/_/-}"
+SRC_URI="
+https://github.com/OpenPathGuidingLibrary/openpgl/archive/refs/tags/v${PV/_/-}.tar.gz
+	-> ${P}.tar.gz
+"
+
+DESCRIPTION="Generated headers and sources for OpenXR loader."
+LICENSE="
+	Apache-2.0
+	BSD
+"
+HOMEPAGE="http://www.openpgl.org/"
+RESTRICT="mirror"
+SLOT="0/$(ver_cut 1-2 ${PV})"
 IUSE+="
 ${CPU_FLAGS[@]%:*}
 debug doc tbb
 "
 REQUIRED_USE+="
-	|| (
-		cpu_flags_arm_neon
-		cpu_flags_arm_neon2x
-		cpu_flags_x86_sse4_1
-		cpu_flags_x86_avx2
-		cpu_flags_x86_avx512f
-	)
 	tbb
 	cpu_flags_x86_avx2? (
 		cpu_flags_x86_sse4_1
@@ -64,8 +64,15 @@ REQUIRED_USE+="
 		cpu_flags_x86_avx2
 		cpu_flags_x86_avx512f
 	)
+	|| (
+		cpu_flags_arm_neon
+		cpu_flags_arm_neon2x
+		cpu_flags_x86_sse4_1
+		cpu_flags_x86_avx2
+		cpu_flags_x86_avx512f
+	)
 "
-DEPEND+="
+RDEPEND+="
 	!tbb? (
 		|| (
 			sys-devel/gcc[openmp]
@@ -76,21 +83,22 @@ DEPEND+="
 		>=dev-cpp/tbb-2017
 	)
 "
-RDEPEND+="
-	${DEPEND}
+DEPEND+="
+	${RDEPEND}
 "
 BDEPEND+="
 	>=dev-build/cmake-3.1
 "
-RESTRICT="mirror"
-SRC_URI="
-https://github.com/OpenPathGuidingLibrary/openpgl/archive/refs/tags/v${PV/_/-}.tar.gz
-	-> ${P}.tar.gz
-"
-S="${WORKDIR}/${PN}-${PV/_/-}"
 DOCS=( CHANGELOG.md README.md )
 
 src_configure() {
+	# -Werror=strict-aliasing
+	# https://bugs.gentoo.org/926890
+	#
+	# Do not trust with LTO either.
+	append-flags -fno-strict-aliasing
+	filter-lto
+
 	local has_sse4="OFF"
 
 	if use cpu_flags_x86_sse4_1 \
@@ -98,6 +106,9 @@ src_configure() {
 	then
 		has_sse4="ON"
 	fi
+
+	# This is currently needed on arm64 to get the NEON SIMD wrapper to compile the code successfully
+	use cpu_flags_arm_neon && append-flags -flax-vector-conversions
 
 	# Disable asserts
 	append-cppflags $(usex debug '' '-DNDEBUG')
