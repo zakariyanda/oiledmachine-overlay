@@ -5,14 +5,14 @@ EAPI=8
 
 inherit toolchain-funcs
 
-SRC_URI="https://coreboot.org/releases/coreboot-${PV}.tar.xz"
+KEYWORDS="~amd64"
 S="${WORKDIR}/coreboot-${PV}"
+SRC_URI="https://coreboot.org/releases/coreboot-${PV}.tar.xz"
 
 DESCRIPTION="A selection from coreboot/utils useful in general"
 HOMEPAGE="https://www.coreboot.org/"
 LICENSE="GPL-2+ GPL-2"
 SLOT="0"
-KEYWORDS="~amd64"
 DEPEND="
 	sys-apps/pciutils
 	sys-libs/zlib
