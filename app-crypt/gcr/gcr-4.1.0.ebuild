@@ -2,18 +2,20 @@
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
-VALA_USE_DEPEND="vapigen"
+
 PYTHON_COMPAT=( python3_{10..11} )
+VALA_USE_DEPEND="vapigen"
 
 inherit gnome.org gnome2-utils meson python-any-r1 vala xdg
 inherit multilib-minimal
 
-DESCRIPTION="Libraries for cryptographic UIs and accessing PKCS#11 modules"
-LICENSE="GPL-2+ LGPL-2+"
 KEYWORDS="
 ~alpha ~amd64 ~arm ~arm64 ~ia64 ~loong ~mips ~ppc ~ppc64 ~riscv ~sparc ~x86
 ~amd64-linux ~x86-linux ~sparc-solaris ~x86-solaris
 "
+
+DESCRIPTION="Libraries for cryptographic UIs and accessing PKCS#11 modules"
+LICENSE="GPL-2+ LGPL-2+"
 HOMEPAGE="https://gitlab.gnome.org/GNOME/gcr"
 SLOT="4/gcr-4.4-gck-2.2" # subslot = soname and soversion of libgcr and libgck
 IUSE+=" gtk gtk-doc +introspection systemd +vala"
