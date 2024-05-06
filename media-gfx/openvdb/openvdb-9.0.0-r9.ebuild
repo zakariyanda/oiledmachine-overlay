@@ -2,16 +2,17 @@
 # Distributed under the terms of the GNU General Public License v2
 
 # Based on openvdb-7.1.0-r1.ebuild from the gentoo overlay
+# For deps versioning, see https://github.com/AcademySoftwareFoundation/openvdb/blob/v9.0.0/doc/dependencies.txt
 
 EAPI=8
 
 LEGACY_TBB_SLOT="2"
-LLVM_COMPAT=( {15..3} ) # Max limit for Blender
-LLVM_COMPAT_AX=( {14..3} )
+LLVM_COMPAT=( {15..6} ) # Max limit for Blender
+LLVM_COMPAT_AX=( {14..6} )
 LLVM_MAX_SLOT="${LLVM_COMPAT[0]}"
 ONETBB_SLOT="0"
-OPENEXR_V2_PV="2.5.8 2.5.7"
-OPENEXR_V3_PV="3.1.7 3.1.5 3.1.4"
+OPENEXR_V2_PV="2.5.11 2.5.10 2.5.9 2.5.8 2.5.7 2.5.6 2.5.5 2.5.4 2.5.3 2.5.2 2.5.0 2.4.3 2.4.2 2.4.1 2.4.0"
+OPENEXR_V3_PV="3.1.11 3.1.10 3.1.9 3.1.8 3.1.7 3.1.6 3.1.5 3.1.4 3.1.3 3.1.2 3.1.0"
 OPENVDB_ABIS=( 10 9 8 7 6 )
 OPENVDB_ABIS_=( ${OPENVDB_ABIS[@]/#/abi} )
 OPENVDB_ABIS_=( ${OPENVDB_ABIS_[@]/%/-compat} )
@@ -35,7 +36,7 @@ ${LLVM_COMPAT[@]/#/llvm_slot_}
 ${OPENVDB_ABIS_[@]} +abi$(ver_cut 1 ${PV})-compat
 ${X86_CPU_FLAGS[@]/#/cpu_flags_x86_}
 ax +blosc cuda doc -imath-half +jemalloc -log4cplus -numpy -python +static-libs
--tbbmalloc nanovdb -no-concurrent-malloc -openexr test -vdb_lod +vdb_print
+-tbbmalloc nanovdb -no-concurrent-malloc -openexr -png test -vdb_lod +vdb_print
 -vdb_render -vdb_view
 "
 VDB_UTILS="
@@ -128,31 +129,13 @@ gen_ax_depend() {
 }
 
 RDEPEND+="
-	|| (
-                $(gen_openexr_pairs)
-                !openexr? (
-			!imath-half? (
-				virtual/libc
-			)
-		)
-        )
-	|| (
-		(
-			!<dev-cpp/tbb-2021:0=
-			<dev-cpp/tbb-2021:${LEGACY_TBB_SLOT}=
-			>=dev-cpp/tbb-2018.0:${LEGACY_TBB_SLOT}=
-		)
-		(
-			>=dev-cpp/tbb-2021:${ONETBB_SLOT}=
-		)
-	)
 	>=dev-libs/boost-1.66:=
 	>=sys-libs/zlib-1.2.7:=
 	ax? (
 		$(gen_ax_depend)
 	)
 	blosc? (
-		>=dev-libs/c-blosc-1.17:=
+		>=dev-libs/c-blosc-1.17.0:=
 	)
 	jemalloc? (
 		dev-libs/jemalloc:=
@@ -181,6 +164,27 @@ RDEPEND+="
 		x11-libs/libXinerama
 		x11-libs/libXrandr
 		x11-libs/libXxf86vm
+		png? (
+			media-libs/libpng
+		)
+	)
+	|| (
+                $(gen_openexr_pairs)
+                !openexr? (
+			!imath-half? (
+				virtual/libc
+			)
+		)
+        )
+	|| (
+		(
+			!<dev-cpp/tbb-2021:0=
+			<dev-cpp/tbb-2021:${LEGACY_TBB_SLOT}=
+			>=dev-cpp/tbb-2018.0:${LEGACY_TBB_SLOT}=
+		)
+		(
+			>=dev-cpp/tbb-2021:${ONETBB_SLOT}=
+		)
 	)
 "
 DEPEND+="
@@ -208,9 +212,9 @@ gen_llvm_bdepend() {
 	done
 }
 BDEPEND+="
-	>=dev-build/cmake-3.16.2-r1
-	>=sys-devel/bison-3
-	>=sys-devel/flex-2.6
+	>=dev-build/cmake-3.12
+	>=sys-devel/bison-3.0.0
+	>=sys-devel/flex-2.6.0
 	dev-util/patchelf
 	virtual/pkgconfig
 	doc? (
@@ -337,6 +341,12 @@ src_configure() {
 		-DOPENVDB_CORE_SHARED=ON
 		-DOPENVDB_CORE_STATIC=$(usex static-libs)
 		-DOPENVDB_ENABLE_RPATH=OFF
+		-DOPENVDB_TOOL_NANO_USE_BLOSC=$(usex blosc)
+		-DOPENVDB_TOOL_USE_ABC=$(usex alembic)
+		-DOPENVDB_TOOL_USE_EXR=$(usex openexr)
+		-DOPENVDB_TOOL_USE_JPG=$(usex jpeg)
+		-DOPENVDB_TOOL_USE_NANO=$(usex nanovdb)
+		-DOPENVDB_TOOL_USE_PNG=$(usex png)
 		-DUSE_BLOSC=$(usex blosc)
 		-DUSE_CCACHE=OFF
 		-DUSE_COLORED_OUTPUT=ON
