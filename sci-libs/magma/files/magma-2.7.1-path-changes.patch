@@ -495,7 +495,7 @@ diff -urp magma-2.7.2.orig/make.inc-examples/make.inc.hip-gcc-mkl magma-2.7.2/ma
 -    INC    += -I$(HIPDIR)/../include
 -    LIBDIR += -L$(HIPDIR)/../aomp/lib -L$(HIPDIR)/../hipblas/lib -L$(HIPDIR)/../hipsparse/lib -L$(MKLROOT)/lib/intel64
 +    INC    += -I$(HIPDIR)/include
-+    LIBDIR += -L/opt/aomp/@AOMP_SLOT@/@LIBDIR@ -L/usr/@LIBDIR@ -L/usr/@LIBDIR@ -L$(MKLROOT)/lib/intel64
++    LIBDIR += -L/opt/aomp/@AOMP_SLOT@/@LIBDIR@ -L@ESYSROOT_ROCM_PATH@/@LIBDIR@ -L$(MKLROOT)/lib/intel64
  endif
  
  
@@ -554,7 +554,7 @@ diff -urp magma-2.7.2.orig/make.inc-examples/make.inc.hip-gcc-openblas magma-2.7
 -    INC    += -I$(HIPDIR)/../include
 -    LIBDIR += -L$(HIPDIR)/../aomp/lib -L$(HIPDIR)/../hipblas/lib -L$(HIPDIR)/../hipsparse/lib
 +    INC    += -I$(HIPDIR)/include
-+    LIBDIR += -L/opt/aomp/@AOMP_SLOT@/@LIBDIR@ -L/usr/@LIBDIR@
++    LIBDIR += -L/opt/aomp/@AOMP_SLOT@/@LIBDIR@ -L@ESYSROOT_ROCM_PATH@/@LIBDIR@
  endif
  
  
@@ -832,7 +832,7 @@ diff -urp magma-2.7.2.orig/make.inc-examples/make.inc.openblas magma-2.7.2/make.
 -    INC    += -I$(HIPDIR)/../include
 -    LIBDIR += -L$(HIPDIR)/../aomp/lib -L$(HIPDIR)/../hipblas/lib -L$(HIPDIR)/../hipsparse/lib
 +    INC    += -I$(HIPDIR)/include
-+    LIBDIR += -L/opt/aomp/@AOMP_SLOT@/@LIBDIR@ -L/usr/@LIBDIR@
++    LIBDIR += -L/opt/aomp/@AOMP_SLOT@/@LIBDIR@ -L@ESYSROOT_ROCM_PATH@/@LIBDIR@
      LIB    += -lhipblas -lhipsparse
  endif
  

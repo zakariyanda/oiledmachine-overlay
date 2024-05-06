@@ -427,10 +427,10 @@ einfo "Using LLVM proper"
 einfo "Removing AOMP references"
 		sed -i -e "s|-I/opt/aomp/@AOMP_SLOT@/include||g" \
 			$(grep -r -l -e "@AOMP_SLOT@/include" "${WORKDIR}") \
-			|| true
+			|| die
 		sed -i -e "s|-L/opt/aomp/@AOMP_SLOT@/@LIBDIR@||g" \
 			$(grep -r -l -e "@AOMP_SLOT@/@LIBDIR@" "${WORKDIR}") \
-			|| true
+			|| die
 	fi
 
 	sed -i -e "s|@LIBDIR@|$(get_libdir)|g" \
