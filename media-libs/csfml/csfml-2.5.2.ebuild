@@ -1,22 +1,24 @@
 # Copyright 1999-2023 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-# TODO delete exlibs and replace with external libraries
-
 EAPI=8
+
+# U22
+
+# TODO delete exlibs and replace with external libraries
 
 inherit cmake multilib-build
 
+KEYWORDS="~arm ~arm64 ~amd64 ~x86"
+S="${WORKDIR}/CSFML-${PV}"
 SRC_URI="
 https://github.com/SFML/CSFML/archive/refs/tags/${PV}.tar.gz
 	-> ${P}.tar.gz
 "
-S="${WORKDIR}/CSFML-${PV}"
 
 DESCRIPTION="Official binding of SFML for C"
 HOMEPAGE="https://www.sfml-dev.org/ https://github.com/SFML/CSFML/"
 LICENSE="ZLIB"
-KEYWORDS="~arm ~arm64 ~amd64 ~x86"
 SLOT="0/$(ver_cut 1-2 ${PV})"
 IUSE+="
 static-libs
