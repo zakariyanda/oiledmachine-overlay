@@ -9,9 +9,16 @@ EAPI=8
 
 DISTUTILS_USE_PEP517="standalone"
 PYTHON_COMPAT=( python3_10 )
+X86_CPU_FLAGS=(
+	avx
+)
 
 inherit cmake python-r1
 
+# For commits, see
+# https://github.com/google-deepmind/mujoco/blob/2.2.2/cmake/MujocoDependencies.cmake
+# https://github.com/google-deepmind/mujoco/blob/2.2.2/python/mujoco/CMakeLists.txt#L194
+# https://github.com/google-deepmind/mujoco/blob/2.2.2/sample/cmake/SampleDependencies.cmake#L33
 EGIT_ABSEIL_CPP_COMMIT="8c0b94e793a66495e0b1f34a5eb26bd7dc672db0"
 EGIT_BENCHMARK_COMMIT="d845b7b3a27d54ad96280a29d61fa8988d4fddcf"
 EGIT_CCD_COMMIT="7931e764a19ef6b21b443376c699bbc9c6d4fba8"
@@ -20,7 +27,7 @@ EGIT_EIGEN_PY_COMMIT="b02c384ef4e8eba7b8bdef16f9dc6f8f4d6a6b2b" # python/mujoco/
 EGIT_GLFW_COMMIT="7d5a16ce714f0b5f4efa3262de22e4d948851525"
 EGIT_GOOGLETEST_COMMIT="58d77fa8070e8cec2dc1ed015d66b454c8d78850"
 EGIT_LODEPNG_COMMIT="b4ed2cd7ecf61d29076169b49199371456d4f90b"
-EGIT_MUJOCO_COMMIT="95a07e85ccaf31a7daabfb2f34f376e75534881d"
+EGIT_MUJOCO_COMMIT="9b694103e66a60ba602630cba528c50058328117"
 EGIT_PYBIND11_COMMIT="6df86934c258d8cd99acf192f6d3f4d1289b5d68"
 EGIT_QHULL_COMMIT="3df027b91202cf179f3fba3c46eebe65bbac3790"
 EGIT_TINYOBJLOADER_COMMIT="1421a10d6ed9742f5b2c1766d22faa6cfbc56248"
@@ -118,7 +125,10 @@ LICENSE="
 # ZLIB - tinyxml2
 KEYWORDS="~amd64 ~arm ~arm64 ~mips ~mips64 ~ppc ~ppc64 ~x86"
 SLOT="0/$(ver_cut 1-2 ${PV})"
-IUSE+=" doc +examples hardened python +simulate +test"
+IUSE+="
+${X86_CPU_FLAGS[@]/#/cpu_flags_x86_}
++asm doc +examples hardened python +simulate +test
+"
 REQUIRED_USE+="
 	${PYTHON_REQUIRED_USE}
 "
@@ -168,11 +178,19 @@ pkg_setup() {
 	python_setup
 }
 
+src_unpack() {
+	unpack ${P}.tar.gz
+}
+
 src_configure() {
+einfo "DISTDIR:  ${DISTDIR}"
+	export _DISTDIR="${DISTDIR}"
 	local mycmakeargs=(
 		-DMUJOCO_BUILD_EXAMPLES=$(usex examples "ON" "OFF")
 		-DMUJOCO_BUILD_SIMULATE=$(usex simulate "ON" "OFF")
 		-DMUJOCO_BUILD_TESTS=$(usex test "ON" "OFF")
+		-DMUJOCO_ENABLE_AVX=$(usex cpu_flags_x86_avx "ON" "OFF")
+		-DMUJOCO_ENABLE_AVX_INTRINSICS=$(usex asm $(usex cpu_flags_x86_avx ON OFF) OFF)
 		-DMUJOCO_TEST_PYTHON_UTIL=$(usex test "ON" "OFF")
 	)
 
@@ -197,8 +215,6 @@ src_configure() {
 
 src_install() {
 	cmake_src_install
-	exeinto "/usr/$(get_libdir)/mujoco_plugin"
-	doexe "${BUILD_DIR}/$(get_libdir)/libelasticity.so"
 }
 
 # OILEDMACHINE-OVERLAY-META:  CREATED-EBUILD
