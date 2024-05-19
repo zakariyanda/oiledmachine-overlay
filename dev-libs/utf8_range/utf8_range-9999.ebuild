@@ -4,38 +4,65 @@
 
 EAPI=8
 
-inherit cmake-multilib git-r3
+# fallback commit is same as protobuf 5.28 (head)
 
-FALLBACK_COMMIT="4ec9170bcdfaba23c15fbbc90917e6316a99cc86" # Dec 28, 2023
-EGIT_BRANCH="main"
-EGIT_REPO_URI="https://github.com/protocolbuffers/protobuf.git"
-EGIT_SUBMODULES=()
-S="${WORKDIR}/utf8_range-9999/third_party/utf8_range"
+inherit cmake-multilib
+
+if [[ "${PV}" =~ "9999" ]] ; then
+	inherit git-r3
+	FALLBACK_COMMIT="4ec9170bcdfaba23c15fbbc90917e6316a99cc86" # Dec 28, 2023
+	EGIT_BRANCH="main"
+	EGIT_REPO_URI="https://github.com/protocolbuffers/protobuf.git"
+	EGIT_SUBMODULES=()
+	S="${WORKDIR}/protobuf-9999/third_party/utf8_range"
+else
+	EGIT_COMMIT=""
+	SRC_URI="
+https://github.com/protocolbuffers/protobuf/archive/${EGIT_COMMIT}.tar.gz -> protobuf-${EGIT_COMMIT:0:7}.tar.gz
+	"
+	S="${WORKDIR}/protobuf-${EGIT_COMMIT}/third_party/utf8_range"
+fi
 
 DESCRIPTION="Fast UTF-8 validation with Range algorithm (NEON+SSE4+AVX2)"
 HOMEPAGE="https://github.com/protocolbuffers/protobuf/tree/main/third_party/utf8_range"
 LICENSE="MIT"
 KEYWORDS="~amd64 ~arm64"
-SLOT="0"
+SLOT="0/5.28" # Subslot is protobuf slot.
 IUSE+=" fallback-commit test"
 # See https://github.com/protocolbuffers/utf8_range/blob/main/.github/workflows/cmake_tests.yml#L14
+# For abseil version see MODULE.bazel
 RDEPEND+="
-	>=dev-cpp/abseil-cpp-20220623.0:0/20220623
+	>=dev-cpp/abseil-cpp-20240116.0:0/20240116.0
 "
 BDEPEND+="
-	>=dev-build/cmake-3.5
+	>=dev-build/cmake-3.10
 	test? (
 		>=dev-cpp/gtest-1.12.1
 	)
 "
 DOCS=( README.md )
 PATCHES=(
-	"${FILESDIR}/utf8_range-9999-396e26b-shared-libs.patch"
 )
 
 src_unpack() {
-	use fallback-commit && export EGIT_COMMIT="${EGIT_COMMIT}"
-	git-r3_src_unpack
+	if [[ "${PV}" =~ "9999" ]] ; then
+		use fallback-commit && export EGIT_COMMIT="${EGIT_COMMIT}"
+		git-r3_src_unpack
+	else
+		unpack ${A}
+	fi
+}
+
+src_prepare() {
+	cmake_src_prepare
+	sed -i \
+		-e "s|utf8_range STATIC|utf8_range SHARED|g" \
+		"CMakeLists.txt" \
+		|| die
+	sed -i \
+		-e "s|utf8_validity STATIC|utf8_validity SHARED|g" \
+		"CMakeLists.txt" \
+		|| die
 }
 
 src_configure() {
