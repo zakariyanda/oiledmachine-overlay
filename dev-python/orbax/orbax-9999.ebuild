@@ -9,7 +9,6 @@ EAPI=8
 # TODO package:
 # google-cloud-logging
 # myst-nb
-# dev-python/orbax-checkpoint
 # sphinx-book-theme
 
 DISTUTILS_USE_PEP517="flit"
@@ -40,7 +39,7 @@ https://github.com/google/orbax
 LICENSE="
 	Apache-2.0
 "
-RESTRICT="mirror"
+RESTRICT="mirror test"
 SLOT="0/$(ver_cut 1-2 ${PV})"
 IUSE+="
 doc tensorflow test
@@ -49,21 +48,6 @@ REQUIRED_USE="
 	doc? (
 		tensorflow
 	)
-"
-CHECKPOINT_DEPEND="
-	>=dev-libs/protobuf-${PROTOBUF_PV}:${PROTOBUF_PV%.*}
-	>=dev-python/jax-0.4.9[${PYTHON_USEDEP}]
-	>=dev-python/tensorstore-0.1.51[${PYTHON_USEDEP}]
-	dev-python/absl-py[${PYTHON_USEDEP}]
-	dev-python/etils[${PYTHON_USEDEP}]
-	dev-python/jaxlib[${PYTHON_USEDEP}]
-	dev-python/jaxtyping[${PYTHON_USEDEP}]
-	dev-python/msgpack[${PYTHON_USEDEP}]
-	dev-python/nest-asyncio[${PYTHON_USEDEP}]
-	dev-python/numpy[${PYTHON_USEDEP}]
-	dev-python/protobuf-python:${PROTOBUF_PV%.*}[${PYTHON_USEDEP}]
-	dev-python/pyyaml[${PYTHON_USEDEP}]
-	dev-python/typing-extensions[${PYTHON_USEDEP}]
 "
 ORBAX_EXPORT_DEPEND="
 	dev-python/absl-py[${PYTHON_USEDEP}]
@@ -76,7 +60,6 @@ ORBAX_EXPORT_DEPEND="
 	dev-python/orbax-checkpoint[${PYTHON_USEDEP}]
 "
 DEPEND+="
-	${CHECKPOINT_DEPEND}
 	${ORBAX_EXPORT_DEPEND}
 "
 RDEPEND+="
@@ -111,13 +94,6 @@ BDEPEND+="
 		dev-python/pytest-xdist[${PYTHON_USEDEP}]
 		dev-python/requests[${PYTHON_USEDEP}]
 	)
-	test? (
-		dev-python/flax[${PYTHON_USEDEP}]
-		dev-python/google-cloud-logging[${PYTHON_USEDEP}]
-		dev-python/mock[${PYTHON_USEDEP}]
-		dev-python/pytest[${PYTHON_USEDEP}]
-		dev-python/pytest-xdist[${PYTHON_USEDEP}]
-	)
 "
 # Avoid circular depends with tensorflow \
 PDEPEND+="
@@ -126,8 +102,6 @@ PDEPEND+="
 	)
 "
 DOCS=( CHANGELOG.md README.md )
-
-distutils_enable_tests "pytest"
 
 src_unpack() {
 	if [[ "${PV}" =~ "9999" ]] ; then
