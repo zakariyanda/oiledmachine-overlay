@@ -19,11 +19,11 @@ if [[ "${PV}" == *9999 ]]; then
 	EGIT_SUBMODULES=()
 	EGIT_CHECKOUT_DIR="${WORKDIR}/${PARENT_P}"
 else
+	KEYWORDS="~alpha ~amd64 ~arm ~arm64 ~hppa ~ia64 ~mips ~ppc ~ppc64 ~riscv ~sparc ~x86 ~amd64-linux ~x86-linux ~x64-macos"
 	SRC_URI="
 		https://github.com/protocolbuffers/protobuf/archive/v${PARENT_PV}.tar.gz
 			-> ${PARENT_P}.tar.gz
 	"
-	KEYWORDS="~alpha ~amd64 ~arm ~arm64 ~hppa ~ia64 ~mips ~ppc ~ppc64 ~riscv ~sparc ~x86 ~amd64-linux ~x86-linux ~x64-macos"
 fi
 S="${WORKDIR}/${PARENT_P}/python"
 
@@ -59,15 +59,17 @@ PATCHES=(
 )
 
 python_prepare_all() {
-	pushd "${WORKDIR}/${PARENT_P}" > /dev/null || die
+	pushd "${WORKDIR}/${PARENT_P}" >/dev/null 2>&1 || die
 		[[ -n "${PARENT_PATCHES[@]}" ]] && eapply "${PARENT_PATCHES[@]}"
 		eapply_user
-	popd > /dev/null || die
+	popd >/dev/null 2>&1 || die
 	distutils-r1_python_prepare_all
 }
 
 src_configure() {
-	DISTUTILS_ARGS=( --cpp_implementation )
+	DISTUTILS_ARGS=(
+		--cpp_implementation
+	)
 }
 
 python_compile() {
