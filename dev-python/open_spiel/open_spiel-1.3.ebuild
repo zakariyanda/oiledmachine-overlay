@@ -4,21 +4,8 @@
 
 EAPI=8
 
-DISTUTILS_USE_PEP517="setuptools"
-PYTHON_COMPAT=( python3_{10..11} )
-# Limited by jax
-inherit distutils-r1
-
-DESCRIPTION="OpenSpiel is a collection of environments and algorithms for \
-research in general reinforcement learning and search/planning in games."
-HOMEPAGE="
-https://github.com/deepmind/open_spiel
-"
-LICENSE="Apache-2.0"
-KEYWORDS="~amd64 ~arm ~arm64 ~mips ~mips64 ~ppc ~ppc64 ~x86"
-SLOT="0/$(ver_cut 1-2 ${PV})"
-IUSE+=" doc -eigen -go -jax -julia -libnop -python-misc -pytorch -rust -tensorflow"
 # See also https://github.com/deepmind/open_spiel/blob/v1.3/open_spiel/scripts/python_extra_deps.sh
+
 # TODO:  package
 # clu
 # distrax
@@ -28,6 +15,29 @@ IUSE+=" doc -eigen -go -jax -julia -libnop -python-misc -pytorch -rust -tensorfl
 # tensorflow-datasets
 # tensorflow-probability
 # nashpy
+
+DISTUTILS_USE_PEP517="setuptools"
+PYTHON_COMPAT=( python3_{10..11} )
+
+# Limited by jax
+inherit distutils-r1
+
+KEYWORDS="~amd64 ~arm ~arm64 ~mips ~mips64 ~ppc ~ppc64 ~x86"
+S="${WORKDIR}/${P}"
+SRC_URI="
+https://github.com/deepmind/open_spiel/archive/refs/tags/v${PV}.tar.gz
+	-> ${P}.tar.gz
+"
+
+DESCRIPTION="OpenSpiel is a collection of environments and algorithms for \
+research in general reinforcement learning and search/planning in games."
+HOMEPAGE="
+https://github.com/deepmind/open_spiel
+"
+LICENSE="Apache-2.0"
+RESTRICT="mirror"
+SLOT="0/$(ver_cut 1-2 ${PV})"
+IUSE+=" doc -eigen -go -jax -julia -libnop -python-misc -pytorch -rust -tensorflow"
 DEPEND+="
 	>=dev-python/attrs-19.3.0[${PYTHON_USEDEP}]
 	>=dev-python/absl-py-0.10.0[${PYTHON_USEDEP}]
@@ -90,18 +100,15 @@ BDEPEND+="
 	>=dev-build/cmake-3.17
 	>=sys-devel/clang-7
 	doc? (
+		>=dev-python/markdown-3.4[${PYTHON_USEDEP}]
+		>=dev-python/sphinx-5.1[${PYTHON_USEDEP}]
+		>=dev-python/sphinx-markdown-tables-0.0.17[${PYTHON_USEDEP}]
 		dev-python/recommonmark[${PYTHON_USEDEP}]
-		dev-python/sphinx[${PYTHON_USEDEP}]
-		dev-python/sphinx-markdown-tables[${PYTHON_USEDEP}]
 		dev-python/sphinx_rtd_theme[${PYTHON_USEDEP}]
 	)
 "
-SRC_URI="
-https://github.com/deepmind/open_spiel/archive/refs/tags/v${PV}.tar.gz
-	-> ${P}.tar.gz
-"
-S="${WORKDIR}/${P}"
-RESTRICT="mirror"
+
+distutils_enable_sphinx="docs"
 
 src_configure() {
 	export CC=${CHOST}-clang
@@ -126,7 +133,5 @@ src_configure() {
 	export OPEN_SPIEL_ENABLE_TENSORFLOW=$(usex tensorflow "ON" "OFF")
 	distutils-r1_src_configure
 }
-
-distutils_enable_sphinx="docs"
 
 # OILEDMACHINE-OVERLAY-META:  CREATED-EBUILD
