@@ -4,14 +4,31 @@
 
 EAPI=8
 
+# TODO package:
+# sphinx-autodoc2
+# sphinx-design2
+# sphinx-copybutton
+# sphinx-pyscript
+# sphinx-tippy
+# sphinx-togglebutton
+# sphinxext-rediraffe
+
 DISTUTILS_USE_PEP517="setuptools"
-PYTHON_COMPAT=( python3_{8..11} )
+PYTHON_COMPAT=( "python3_"{8..10} )
+
 inherit distutils-r1
+
+SRC_URI="
+https://github.com/executablebooks/MyST-Parser/archive/refs/tags/v${PV}.tar.gz
+	-> ${P}.tar.gz
+"
+S="${WORKDIR}/${P}"
+RESTRICT="mirror"
 
 DESCRIPTION="An extended commonmark compliant parser, with bridges to docutils/sphinx"
 HOMEPAGE="
-	https://myst-parser.readthedocs.io/
 	https://github.com/executablebooks/MyST-Parser
+	https://myst-parser.readthedocs.io/
 "
 LICENSE="
 	MIT
@@ -25,44 +42,39 @@ REQUIRED_USE="
 		rtd
 	)
 "
-DEPEND+="
+RDEPEND+="
 	(
-		<dev-python/markdown-it-py-3[${PYTHON_USEDEP}]
-		>=dev-python/markdown-it-py-1[${PYTHON_USEDEP}]
+		>=dev-python/docutils-0.15[${PYTHON_USEDEP}]
+		<dev-python/docutils-0.20[${PYTHON_USEDEP}]
+	)
+	(
+		>=dev-python/markdown-it-py-1.0.0[${PYTHON_USEDEP}]
+		<dev-python/markdown-it-py-3.0.0[${PYTHON_USEDEP}]
+	)
+	(
+		>=dev-python/sphinx-5[${PYTHON_USEDEP}]
+		<dev-python/sphinx-7[${PYTHON_USEDEP}]
 	)
 	>=dev-python/jinja-2[${PYTHON_USEDEP}]
 	>=dev-python/mdit-py-plugins-0.3.4[${PYTHON_USEDEP}]
-	dev-python/docutils[${PYTHON_USEDEP}]
 	dev-python/pyyaml[${PYTHON_USEDEP}]
-	(
-		<dev-python/sphinx-7[${PYTHON_USEDEP}]
-		>=dev-python/sphinx-5[${PYTHON_USEDEP}]
-	)
 
 "
-RDEPEND+="
-	${DEPEND}
+DEPEND+="
+	${RDEPEND}
 "
-# TODO: package
-# sphinx-autodoc2
-# sphinx-design2
-# sphinx-copybutton
-# sphinx-pyscript
-# sphinx-tippy
-# sphinx-togglebutton
-# sphinxext-rediraffe
 BDEPEND+="
-	dev-python/black[${PYTHON_USEDEP}]
-	dev-python/flake8[${PYTHON_USEDEP}]
-	dev-python/flit_core[${PYTHON_USEDEP}]
-	dev-python/isort[${PYTHON_USEDEP}]
-	dev-python/mypy[${PYTHON_USEDEP}]
-	dev-util/ruff
+	(
+		>=dev-python/flit_core-3.4[${PYTHON_USEDEP}]
+		<dev-python/flit_core-4[${PYTHON_USEDEP}]
+	)
 	codestyle? (
-		$(python_gen_any_dep '>=dev-vcs/pre-commit-3[${PYTHON_SINGLE_USEDEP}]')
+		$(python_gen_any_dep '
+			>=dev-vcs/pre-commit-3.0[${PYTHON_SINGLE_USEDEP}]
+		')
 	)
 	linkify? (
-		>=dev-python/linkify-it-py-1[${PYTHON_USEDEP}]
+		>=dev-python/linkify-it-py-1.0[${PYTHON_USEDEP}]
 	)
 	rtd? (
 		>=dev-python/pydata-sphinx-theme-0.13.0_rc4[${PYTHON_USEDEP}]
@@ -79,8 +91,8 @@ BDEPEND+="
 	)
 	test? (
 		(
-			<dev-python/pytest-8[${PYTHON_USEDEP}]
 			>=dev-python/pytest-7[${PYTHON_USEDEP}]
+			<dev-python/pytest-8[${PYTHON_USEDEP}]
 		)
 		>=dev-python/pytest-param-files-0.3.4[${PYTHON_USEDEP}]
 		dev-python/tox[${PYTHON_USEDEP}]
@@ -89,31 +101,30 @@ BDEPEND+="
 		dev-python/pytest-cov[${PYTHON_USEDEP}]
 		dev-python/pytest-regressions[${PYTHON_USEDEP}]
 		dev-python/sphinx-pytest[${PYTHON_USEDEP}]
+
+		dev-python/black[${PYTHON_USEDEP}]
+		dev-python/isort[${PYTHON_USEDEP}]
+		dev-python/mypy[${PYTHON_USEDEP}]
+		dev-util/ruff
 	)
 	test-docutils? (
 		(
-			<dev-python/pytest-8[${PYTHON_USEDEP}]
 			>=dev-python/pytest-7[${PYTHON_USEDEP}]
+			<dev-python/pytest-8[${PYTHON_USEDEP}]
 		)
 		>=dev-python/pytest-param-files-0.3.4[${PYTHON_USEDEP}]
 		dev-python/pygments[${PYTHON_USEDEP}]
 	)
 "
-SRC_URI="
-https://github.com/executablebooks/MyST-Parser/archive/refs/tags/v${PV}.tar.gz
-	-> ${P}.tar.gz
-"
-S="${WORKDIR}/${P}"
-RESTRICT="mirror"
-DOCS=( CHANGELOG.md docs/index.md README.md )
+DOCS=( "CHANGELOG.md" "docs/index.md" "README.md" )
 
 distutils_enable_sphinx "docs"
 distutils_enable_tests "pytest"
 
 src_install() {
 	distutils-r1_src_install
-	docinto licenses
-	dodoc LICENSE
+	docinto "licenses"
+	dodoc "LICENSE"
 }
 
 # OILEDMACHINE-OVERLAY-META:  CREATED-EBUILD
