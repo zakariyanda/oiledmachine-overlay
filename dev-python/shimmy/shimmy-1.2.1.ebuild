@@ -10,7 +10,7 @@ EAPI=8
 
 DISTUTILS_USE_PEP517="setuptools"
 PETTINGZOO_PV="1.23"
-PYTHON_COMPAT=( python3_{10..11} )
+PYTHON_COMPAT=( "python3_"{10..11} )
 
 inherit distutils-r1
 
