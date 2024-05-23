@@ -6,12 +6,15 @@ EAPI=8
 
 inherit strip-linguas xdg
 
-LANGS="ar ast be bg ca cs de el en_GB es et eu fa fi fr gl he hi hu id it ja kk ko ku lb lt mn nl nn pl pt pt_BR ro ru sk sl sr sv tr uk vi zh_CN ZH_TW"
+LANGS="
+ar ast be bg ca cs de el en_GB es et eu fa fi fr gl he hi hu id it ja kk ko ku
+lb lt mn nl nn pl pt pt_BR ro ru sk sl sr sv tr uk vi zh_CN ZH_TW
+"
 NOSHORTLANGS="en_GB zh_CN zh_TW"
 
 DESCRIPTION="GTK+ based fast and lightweight IDE"
 HOMEPAGE="https://www.geany.org"
-if [[ "${PV}" = 9999* ]] ; then
+if [[ "${PV}" =~ "9999" ]] ; then
 	inherit autotools git-r3
 	EGIT_REPO_URI="https://github.com/geany/geany.git"
 else
@@ -25,7 +28,6 @@ LICENSE="
 "
 SLOT="0"
 IUSE="+vte r2"
-BDEPEND="virtual/pkgconfig"
 RDEPEND="
 	>=dev-libs/glib-2.32:2
 	>=x11-libs/gtk+-3.0:3
@@ -37,6 +39,9 @@ DEPEND="
 	${RDEPEND}
 	dev-util/intltool
 	sys-devel/gettext
+"
+BDEPEND="
+	virtual/pkgconfig
 "
 PATCHES=(
 	"${FILESDIR}/${PN}-1.38-autocomplete-engine-prefs.patch"	# Added by oiledmachine-overlay
@@ -51,27 +56,35 @@ src_prepare() {
 	default
 
 	# Syntax highlighting for Portage
-	sed -i -e "s:*.sh;:*.sh;*.ebuild;*.eclass;:" \
-		data/filetype_extensions.conf || die
+	sed -i \
+		-e "s:*.sh;:*.sh;*.ebuild;*.eclass;:" \
+		"data/filetype_extensions.conf" \
+		|| die
 
-	if [[ ${PV} = *_pre* ]] || [[ ${PV} = 9999* ]] ; then
+	if [[ "${PV}" =~ "_pre" ]] || [[ "${PV}" =~ "9999" ]] ; then
 		eautoreconf
 	fi
 }
 
 src_configure() {
 	local myeconfargs=(
+		$(use_enable vte)
 		--disable-html-docs
 		--disable-pdf-docs
 		--disable-static
-		$(use_enable vte)
 	)
 	econf "${myeconfargs[@]}"
 }
 
 src_install() {
 	emake DESTDIR="${D}" install
-	find "${ED}" -type f \( -name '*.a' -o -name '*.la' \) -delete || die
+	find "${ED}" -type f \
+		\( \
+			   -name '*.a' \
+			-o -name '*.la' \
+		\) \
+		-delete \
+		|| die
 }
 
 pkg_preinst() {
