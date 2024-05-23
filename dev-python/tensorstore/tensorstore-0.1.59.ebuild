@@ -12,6 +12,7 @@ EAPI=8
 
 # Bazel needs --host_per_file_copt in 7.0.0*
 
+ABSEIL_CPP_PV="20240116.2"						# Found in https://github.com/google/tensorstore/blob/v0.1.59/third_party/com_google_absl/workspace.bzl#L26, https://github.com/abseil/abseil-cpp/blob/20240116.2/absl/base/config.h#L120
 BAZEL_PV="6.4.0"
 DISTUTILS_USE_PEP517="setuptools"
 GCC_COMPAT=( {12..9} )							# Verified working
@@ -26,6 +27,7 @@ EGIT_BORINGSSL_COMMIT="098695591f3a2665fccef83a3732ecfc99acdcdd"	# Found in http
 EGIT_BROTLI_COMMIT="d01a4caaa80c0072fe1b6bf073814b9400667fcc"		# Found in https://github.com/google/tensorstore/blob/v0.1.59/third_party/com_google_brotli/workspace.bzl
 # Different zlib lib \
 EGIT_CR_ZLIB_COMMIT="3787595bbbd3a374613713164db935e8331f5825"		# Found in https://github.com/google/tensorstore/blob/v0.1.59/third_party/net_zlib/workspace.bzl
+PROTOBUF_PV="26.1"							# Found in https://github.com/google/tensorstore/blob/v0.1.59/third_party/com_google_protobuf/workspace.bzl#L27C96-L27C100
 PYTHON_COMPAT=( python3_{8..11} ) # CI uses 3.9
 
 inherit distutils-r1 flag-o-matic llvm toolchain-funcs
@@ -86,6 +88,7 @@ JRE_DEPEND="
 "
 RDEPEND+="
 	${JRE_DEPEND}
+	>=dev-libs/protobuf-${PROTOBUF_PV}:0/5.26
 	>=dev-python/ml_dtypes-0.3.1[${PYTHON_USEDEP}]
 	>=dev-python/numpy-1.16.0[${PYTHON_USEDEP}]
 	>=media-libs/libjpeg-turbo-2.1.4
