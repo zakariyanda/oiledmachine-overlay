@@ -217,7 +217,7 @@ eerror
 	local pkg_name
 	for pkg_name in ${L[@]} ; do
 		QTPKG_PV=$(pkg-config --modversion ${pkg_name})
-		if ver_test ${QTCORE_PV} -ne ${QTPKG_PV} ; then
+		if ver_test "${QTCORE_PV}" -ne "${QTPKG_PV}" ; then
 eerror
 eerror "Qt${QT_SLOT}Core is not the same version as ${pkg_name}."
 eerror "Make them the same to continue."
