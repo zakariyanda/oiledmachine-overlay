@@ -3,7 +3,7 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{10..11} )
+PYTHON_COMPAT=( "python3_"{10..11} )
 VALA_USE_DEPEND="vapigen"
 
 inherit gnome.org gnome2-utils meson python-any-r1 vala xdg
@@ -18,27 +18,31 @@ DESCRIPTION="Libraries for cryptographic UIs and accessing PKCS#11 modules"
 LICENSE="GPL-2+ LGPL-2+"
 HOMEPAGE="https://gitlab.gnome.org/GNOME/gcr"
 SLOT="4/gcr-4.4-gck-2.2" # subslot = soname and soversion of libgcr and libgck
-IUSE+=" gtk gtk-doc +introspection systemd +vala"
+IUSE+=" +gtk gtk-doc +introspection +ssh systemd +vala"
 REQUIRED_USE+="
 	vala? (
 		introspection
 	)
 "
-# For dependencies see: gcr-3.40.0/meson.build
+# For dependencies see:  gcr-4.1.0/meson.build
 # Upstream says GPG is optional to avoid circular dependency
 DEPEND+="
 	!<app-crypt/gcr-3.41.1-r1
 	>=app-crypt/gnupg-2.3.6
-	>=app-crypt/libsecret-0.20[${MULTILIB_USEDEP}]
 	>=app-crypt/p11-kit-0.19.0[${MULTILIB_USEDEP}]
 	>=dev-libs/glib-2.68.0:2[${MULTILIB_USEDEP}]
-	>=dev-libs/libgcrypt-1.2.2:0=[${MULTILIB_USEDEP}]
+	>=dev-libs/libgcrypt-1.2.2:0[${MULTILIB_USEDEP}]
 	>=sys-apps/dbus-1[${MULTILIB_USEDEP}]
+	dev-libs/libgcrypt:=[${MULTILIB_USEDEP}]
 	gtk? (
 		gui-libs/gtk:4[introspection?]
 	)
 	introspection? (
-		>=dev-libs/gobject-introspection-1.58:=
+		>=dev-libs/gobject-introspection-1.58
+		dev-libs/gobject-introspection:=
+	)
+	ssh? (
+		>=app-crypt/libsecret-0.20[${MULTILIB_USEDEP}]
 	)
 	systemd? (
 		sys-apps/systemd:=[${MULTILIB_USEDEP}]
@@ -50,6 +54,7 @@ RDEPEND+="
 "
 BDEPEND+="
 	${PYTHON_DEPS}
+	>=dev-build/meson-0.59
 	>=dev-util/pkgconf-1.3.7[${MULTILIB_USEDEP},pkg-config(+)]
 	>=sys-devel/gettext-0.19.8[${MULTILIB_USEDEP}]
 	dev-util/gdbus-codegen
@@ -84,13 +89,14 @@ src_configure() {
 			$(meson_use gtk-doc gtk_doc)
 			$(multilib_native_usex \
 				introspection \
-				-Dintrospection=true \
-				-Dintrospection=false)
+				-Dintrospection="true" \
+				-Dintrospection="false")
 			$(multilib_native_usex \
 				vala \
-				-Dvapi=true \
-				-Dvapi=false)
-			-Dgpg_path=/usr/bin/gpg
+				-Dvapi="true" \
+				-Dvapi="false")
+			-Dgpg_path="/usr/bin/gpg"
+			-Dssh_agent=$(usex ssh "true" "false")
 		)
 		EMESON_SOURCE="${BUILD_DIR}" \
 		BUILD_DIR="${WORKDIR}/${P}-build-${ABI}" \
