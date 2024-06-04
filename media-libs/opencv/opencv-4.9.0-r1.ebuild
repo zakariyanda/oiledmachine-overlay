@@ -155,13 +155,33 @@ _MULTILIB_WRAPPED_HEADERS=( # {{{
 CMAKE_PV="3.26"
 # TODO make this only relevant for binhost \
 CPU_FEATURES_MAP=(
+	"cpu_flags_arm_fp16:FP16"
 	"cpu_flags_arm_neon:NEON"
+	"cpu_flags_arm_neon_dotprod:NEON_DOTPROD"
 	"cpu_flags_arm_vfpv3:VFPV3"
+	"cpu_flags_loong_lsx:LSX"
+	"cpu_flags_loong_lasx:LASX"
+	"cpu_flags_mips_msa:MSA"
 	"cpu_flags_ppc_vsx:VSX"   # (always available on Power8)
 	"cpu_flags_ppc_vsx3:VSX3" # (always available on Power9)
+	"cpu_flags_riscv_rvv:RVV"
 	"cpu_flags_x86_avx:AVX"
 	"cpu_flags_x86_avx2:AVX2"
+	"cpu_flags_x86_avx512bw:AVX_512BW"
+	"cpu_flags_x86_avx512cd:AVX_512CD"
+	"cpu_flags_x86_avx512dq:AVX_512DQ"
+	"cpu_flags_x86_avx512er:AVX512_KNL_EXTRA"
 	"cpu_flags_x86_avx512f:AVX_512F"
+	"cpu_flags_x86_avx512ifma:AVX_512IFMA"
+	"cpu_flags_x86_avx512pf:AVX512_KNL_EXTRA"
+	"cpu_flags_x86_avx512vl:AVX_512VL"
+	"cpu_flags_x86_avx512_bitalg:AVX_512BITALG"
+	"cpu_flags_x86_avx512_4fmaps:AVX512_KNM_EXTRA"
+	"cpu_flags_x86_avx512_4vnniw:AVX512_KNM_EXTRA"
+	"cpu_flags_x86_avx512_vbmi:AVX_512VBMI"
+	"cpu_flags_x86_avx512_vbmi2:AVX_512VBMI2"
+	"cpu_flags_x86_avx512_vnni:AVX_512VNNI"
+	"cpu_flags_x86_avx512_vpopcntdq:AVX_512VPOPCNTDQ"
 	"cpu_flags_x86_f16c:FP16"
 	"cpu_flags_x86_fma3:FMA3"
 	"cpu_flags_x86_popcnt:POPCNT"
@@ -186,20 +206,14 @@ if [[ ${PV} = *9999* ]] ; then
 	inherit git-r3
 	EGIT_REPO_URI="https://github.com/${PN}/${PN}.git"
 else
-	# branch master
-	ADE_PV="0.1.2d"
-	# branch dnn_samples_face_detector_20170830
-	DNN_SAMPLES_FACE_DETECTOR_COMMIT="b2bfc75f6aea5b1f834ff0f0b865a7c18ff1459f"
-	# branch contrib_face_alignment_20170818
-	FACE_ALIGNMENT_COMMIT="8afa57abc8229d611c4937165d20e2a2d9fc5a12"
-	# branch nvof_2_0_bsd
-	NVIDIA_OPTICAL_FLOW_COMMIT="edb50da3cf849840d680249aa6dbef248ebce2ca"
-	# branch wechat_qrcode_20210119
-	QRCODE_COMMIT="a8b69ccc738421293254aec5ddb38bd523503252"
-	# branch contrib_xfeatures2d_boostdesc_20161012
-	XFEATURES2D_BOOSTDESC_COMMIT="34e4206aef44d50e6bbcd0ab06354b52e7466d26"
-	# branch contrib_xfeatures2d_vgg_20160317
-	XFEATURES2D_VGG_COMMIT="fccf7cd6a4b12079f73bbfb21745f9babcd4eb1d"
+	# From ocv_download()
+	ADE_PV="0.1.2d"									# See https://github.com/opencv/opencv/blob/4.9.0/modules/gapi/cmake/DownloadADE.cmake#L2
+	DNN_SAMPLES_FACE_DETECTOR_COMMIT="b2bfc75f6aea5b1f834ff0f0b865a7c18ff1459f"	# See https://github.com/opencv/opencv_extra/blob/4.9.0/testdata/dnn/download_models.py#L384
+	FACE_ALIGNMENT_COMMIT="8afa57abc8229d611c4937165d20e2a2d9fc5a12"		# See https://github.com/opencv/opencv_contrib/blob/4.9.0/modules/face/CMakeLists.txt
+	NVIDIA_OPTICAL_FLOW_COMMIT="edb50da3cf849840d680249aa6dbef248ebce2ca"		# See https://github.com/opencv/opencv_contrib/blob/4.9.0/modules/cudaoptflow/CMakeLists.txt#L12
+	QRCODE_COMMIT="a8b69ccc738421293254aec5ddb38bd523503252"			# See https://github.com/opencv/opencv_contrib/blob/4.9.0/modules/wechat_qrcode/CMakeLists.txt#L15
+	XFEATURES2D_BOOSTDESC_COMMIT="34e4206aef44d50e6bbcd0ab06354b52e7466d26"		# See https://github.com/opencv/opencv_contrib/blob/4.9.0/modules/xfeatures2d/cmake/download_boostdesc.cmake#L2
+	XFEATURES2D_VGG_COMMIT="fccf7cd6a4b12079f73bbfb21745f9babcd4eb1d"		# See https://github.com/opencv/opencv_contrib/blob/4.9.0/modules/xfeatures2d/cmake/download_vgg.cmake#L2
 
 	KEYWORDS="~amd64 ~arm ~arm64 ~loong ~ppc ~ppc64 ~riscv ~x86"
 	SRC_URI="
@@ -260,7 +274,7 @@ IUSE+="
 "
 # video
 IUSE+="
-	+ffmpeg gstreamer xine vaapi v4l gphoto2 ieee1394
+	+ffmpeg gstreamer xine vaapi v4l gphoto2 ieee1394 libaom openh264 vpx
 "
 # image
 IUSE+="
@@ -268,7 +282,7 @@ IUSE+="
 "
 # gui
 IUSE+="
-	gtk3 qt5 qt6 opengl vtk
+	gtk3 qt5 qt6 opengl vtk wayland
 "
 # parallel
 IUSE+="
@@ -297,6 +311,18 @@ REQUIRED_USE="
 	)
 	cpu_flags_x86_avx2? (
 		cpu_flags_x86_f16c
+	)
+	cpu_flags_x86_avx512er? (
+		cpu_flags_x86_avx512pf
+	)
+	cpu_flags_x86_avx512pf? (
+		cpu_flags_x86_avx512er
+	)
+	cpu_flags_x86_avx512_4fmaps? (
+		cpu_flags_x86_avx512_4vnniw
+	)
+	cpu_flags_x86_avx512_4vnniw? (
+		cpu_flags_x86_avx512_4fmaps
 	)
 	cpu_flags_x86_f16c? (
 		cpu_flags_x86_avx
@@ -409,6 +435,8 @@ CUDA_DEPEND="
 		)
 		dev-util/nvidia-cuda-toolkit:=
 "
+# For ffmpeg version, see \
+# https://github.com/opencv/opencv_3rdparty/blob/fbac408a47977ee4265f39e7659d33f1dfef5216/ffmpeg/download_src.sh#L24
 RDEPEND="
 	(
 		|| (
@@ -446,7 +474,7 @@ RDEPEND="
 	)
 	ffmpeg? (
 		|| (
-			media-video/ffmpeg:0/56.58.58[${MULTILIB_USEDEP}]
+			media-video/ffmpeg:0/56.58.58[${MULTILIB_USEDEP},libaom?,openh264?,vpx?]
 		)
 		media-video/ffmpeg:=[${MULTILIB_USEDEP}]
 	)
@@ -554,6 +582,9 @@ RDEPEND="
 	quirc? (
 		>=media-libs/quirc-1.1:0
 	)
+	spng? (
+		>=media-libs/libspng-0.7.4[${MULTILIB_USEDEP}]
+	)
 	tesseract? (
 		>=app-text/tesseract-4.1.1:0[opencl=,${MULTILIB_USEDEP}]
 	)
@@ -574,6 +605,11 @@ RDEPEND="
 	vtk? (
 		>=sci-libs/vtk-7.1.1:0[rendering,cuda=]
 		sci-libs/vtk:=
+	)
+	wayland? (
+		>=dev-libs/wayland-protocols-1.13
+		>=dev-libs/wayland-1.18.0[${MULTILIB_USEDEP}]
+		>=x11-libs/libxkbcommon-0.10.0[${MULTILIB_USEDEP}]
 	)
 	webp? (
 		>=media-libs/libwebp-1.3.2:0[${MULTILIB_USEDEP}]
@@ -720,7 +756,7 @@ src_prepare() {
 		eapply "${FILESDIR}/${PN}_contrib-4.8.1-rgbd.patch"
 		eapply "${FILESDIR}/${PN}_contrib-4.8.1-NVIDIAOpticalFlowSDK-2.0.tar.gz.patch"
 		if has_version ">=dev-util/nvidia-cuda-toolkit-12.4" && use cuda ; then
-			# TODO https://github.com/NVIDIA/cccl/pull/1522
+	# TODO https://github.com/NVIDIA/cccl/pull/1522
 			eapply "${FILESDIR}/${PN}_contrib-4.9.0-cuda-12.4.patch"
 		fi
 		cd "${S}" || die
@@ -961,6 +997,7 @@ multilib_src_configure() {
 		-DWITH_VA_INTEL=$(usex vaapi "$(usex video_cards_intel)")
 		-DWITH_VFW=OFF								# Video windows support
 		-DWITH_VTK=$(multilib_native_usex vtk)
+		-DWITH_WAYLAND=$(usex wayland)
 		-DWITH_WEBP=$(usex webp)
 		-DWITH_WIN32UI=OFF							# Windows only
 		-DWITH_XIMEA=OFF							# Windows only
