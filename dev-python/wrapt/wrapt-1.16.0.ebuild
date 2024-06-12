@@ -38,8 +38,8 @@ BDEPEND="
 	)
 "
 
-distutils_enable_tests "pytest"
 distutils_enable_sphinx "docs" "dev-python/sphinx-rtd-theme"
+distutils_enable_tests "pytest"
 
 python_compile() {
 	local -x WRAPT_INSTALL_EXTENSIONS=$(usex native-extensions "true" "false")
