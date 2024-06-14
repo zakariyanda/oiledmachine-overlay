@@ -45,6 +45,8 @@ DEPEND+="
 "
 BDEPEND+="
 	$(python_gen_cond_dep '
+		dev-python/setuptools[${PYTHON_USEDEP}]
+		dev-python/wheel[${PYTHON_USEDEP}]
 		doc? (
 			dev-python/mkdocs[${PYTHON_USEDEP}]
 			dev-python/mkdocs-awesome-pages-plugin[${PYTHON_USEDEP}]
@@ -54,4 +56,4 @@ BDEPEND+="
 	')
 "
 
-distutils_enable_tests pytest
+distutils_enable_tests "pytest"
