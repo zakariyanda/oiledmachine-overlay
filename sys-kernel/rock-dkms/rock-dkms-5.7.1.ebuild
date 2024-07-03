@@ -16,7 +16,7 @@ DKMS_MODULES=(
 	"amddrm_buddy . /kernel/drivers/gpu/drm"
 	"amdxcp amd/amdxcp /kernel/drivers/gpu/drm/amd/amdxcp"
 )
-MAINTAINER_MODE=1
+MAINTAINER_MODE=0
 USE_DKMS=0
 
 DESCRIPTION="ROCk DKMS kernel module"
