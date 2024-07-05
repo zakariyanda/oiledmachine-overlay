@@ -29,9 +29,9 @@ _llvm_roc_libomp_globals
 unset -f _llvm_roc_libomp_globals
 
 # Cuda compatibility:
-# https://github.com/RadeonOpenCompute/llvm-project/blob/rocm-5.7.0/clang/include/clang/Basic/Cuda.h
-# CUDA targets:  https://github.com/RadeonOpenCompute/llvm-project/blob/rocm-5.7.0/openmp/libomptarget/DeviceRTL/CMakeLists.txt#L59
-# ROCm targets:  https://github.com/RadeonOpenCompute/llvm-project/blob/rocm-5.7.0/openmp/libomptarget/DeviceRTL/CMakeLists.txt#L83
+# https://github.com/RadeonOpenCompute/llvm-project/blob/rocm-5.7.1/clang/include/clang/Basic/Cuda.h
+# CUDA targets:  https://github.com/RadeonOpenCompute/llvm-project/blob/rocm-5.7.1/openmp/libomptarget/DeviceRTL/CMakeLists.txt#L59
+# ROCm targets:  https://github.com/RadeonOpenCompute/llvm-project/blob/rocm-5.7.1/openmp/libomptarget/DeviceRTL/CMakeLists.txt#L83
 
 AMDGPU_TARGETS_COMPAT=(
 	gfx700
@@ -80,22 +80,22 @@ CUDA_TARGETS_COMPAT=(
 	auto
 )
 LLVM_SLOT=17
-PYTHON_COMPAT=( python3_{10..12} )
+PYTHON_COMPAT=( "python3_"{10..12} )
 ROCM_SLOT="$(ver_cut 1-2 ${PV})"
 ROCM_USE_LLVM_ROC=1
 
 inherit cmake flag-o-matic python-single-r1 rocm
 
 KEYWORDS="~amd64"
+S="${WORKDIR}/llvm-project-rocm-${PV}/llvm"
+S_DEVICELIBS="${WORKDIR}/ROCm-Device-Libs-rocm-${PV}"
+S_ROOT="${WORKDIR}/llvm-project-rocm-${PV}"
 SRC_URI="
 https://github.com/RadeonOpenCompute/llvm-project/archive/rocm-${PV}.tar.gz
 	-> llvm-project-rocm-${PV}.tar.gz
 https://github.com/RadeonOpenCompute/ROCm-Device-Libs/archive/refs/tags/rocm-${PV}.tar.gz
 	-> rocm-device-libs-${PV}.tar.gz
 "
-S="${WORKDIR}/llvm-project-rocm-${PV}/llvm"
-S_DEVICELIBS="${WORKDIR}/ROCm-Device-Libs-rocm-${PV}"
-S_ROOT="${WORKDIR}/llvm-project-rocm-${PV}"
 
 DESCRIPTION="The ROCm™ fork of LLVM's libomp"
 HOMEPAGE="
@@ -110,7 +110,7 @@ LICENSE="
 	public-domain
 	UoI-NCSA
 "
-# Apache-2.0-with-LLVM-exceptions, UoI-NCSA, MIT, custom - llvm-project-rocm-5.7.0/openmp/LICENSE.TXT
+# Apache-2.0-with-LLVM-exceptions, UoI-NCSA, MIT, custom - llvm-project-rocm-5.7.1/openmp/LICENSE.TXT
 #   Keyword search:  "all right, title, and interest"
 RESTRICT="
 	strip
@@ -125,7 +125,7 @@ ${LLVM_TARGETS[@]/#/llvm_targets_}
 ${CUDA_TARGETS_COMPAT[@]/#/cuda_targets_}
 ${ROCM_IUSE}
 +archer -cuda +gdb-plugin -offload -ompt +ompd -rpc
-r18
+ebuild-revision-18
 "
 
 gen_cuda_required_use() {
@@ -318,7 +318,6 @@ src_prepare() {
 	cd "${S_ROOT}" || die
 	eapply "${FILESDIR}/llvm-roc-libomp-5.6.0-ompt-includes.patch"
 	eapply "${FILESDIR}/llvm-roc-libomp-5.6.0-omp-tools-includes.patch"
-	eapply "${FILESDIR}/llvm-roc-5.7.0-path-changes.patch"
 	eapply "${FILESDIR}/llvm-roc-libomp-5.6.0-omp.h-includes.patch"
 	eapply "${FILESDIR}/llvm-roc-libomp-5.1.3-libomptarget-includes-path.patch"
 	cd "${S}" || die
