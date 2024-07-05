@@ -17,6 +17,8 @@ ROCM_VERSION="${PV}"
 
 inherit cmake flag-o-matic rocm
 
+KEYWORDS="~amd64"
+S="${WORKDIR}/${PN}-rocm-${PV}"
 SRC_URI="
 https://github.com/ROCmSoftwarePlatform/hipTensor/archive/refs/tags/rocm-${PV}.tar.gz
 	-> ${PN}-${PV}.tar.gz
@@ -25,10 +27,9 @@ https://github.com/ROCmSoftwarePlatform/hipTensor/archive/refs/tags/rocm-${PV}.t
 DESCRIPTION="AMD’s C++ library for accelerating tensor primitives"
 HOMEPAGE="https://github.com/ROCmSoftwarePlatform/hipTensor"
 LICENSE="MIT"
-KEYWORDS="~amd64"
 SLOT="${ROCM_SLOT}/${PV}"
 IUSE="
-+rocm samples system-llvm test r1
++rocm samples test ebuild-revision-2
 "
 gen_rocm_required_use() {
 	local x
@@ -54,8 +55,7 @@ RESTRICT="
 	test
 "
 RDEPEND="
-	dev-util/hip-compiler:${ROCM_SLOT}[system-llvm=]
-	~dev-util/hip-${PV}:${ROCM_SLOT}[rocm,system-llvm=]
+	~dev-util/hip-${PV}:${ROCM_SLOT}[rocm]
 	~sci-libs/composable_kernel-${PV}:${ROCM_SLOT}
 "
 DEPEND="
@@ -65,9 +65,7 @@ BDEPEND="
 	>=dev-build/cmake-3.14
 	~dev-build/rocm-cmake-${PV}:${ROCM_SLOT}
 "
-S="${WORKDIR}/${PN}-rocm-${PV}"
 PATCHES=(
-	"${FILESDIR}/${PN}-5.7.0-path-changes.patch"
 )
 
 pkg_setup() {
@@ -80,8 +78,8 @@ src_prepare() {
 }
 
 src_configure() {
-	addpredict /dev/kfd
-	addpredict /dev/dri/
+	addpredict "/dev/kfd"
+	addpredict "/dev/dri/"
 
 	# For reduced memory usage during build.
 	replace-flags '-O0' '-O2'
