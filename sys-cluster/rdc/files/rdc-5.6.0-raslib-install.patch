@@ -47,11 +47,11 @@ diff -urp rdc-rocm-5.6.0.orig/rdc_libs/rdc/src/RdcRasLib.cc rdc-rocm-5.6.0/rdc_l
 @@ -35,6 +35,10 @@ RdcRasLib::RdcRasLib(const char* lib_nam
      , rdc_module_init_(nullptr)
      , rdc_module_destroy_(nullptr) {
-     rdc_status_t status = lib_loader_.load(lib_name);
 +#ifdef RASLIB_DISABLED
 +    RDC_LOG(RDC_ERROR, "RAS disabled.");
 +    return;
 +#endif
+     rdc_status_t status = lib_loader_.load(lib_name);
      if (status != RDC_ST_OK) {
          RDC_LOG(RDC_ERROR, "RAS related function will not work.");
          return;
