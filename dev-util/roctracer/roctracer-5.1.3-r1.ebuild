@@ -3,7 +3,6 @@
 
 EAPI=8
 
-HSA_CLASS_COMMIT="f8b387043b9f510afdf2e72e38a011900360d6ab"
 LLVM_SLOT=14
 PYTHON_COMPAT=( "python3_"{9..10} )
 ROCM_SLOT="$(ver_cut 1-2 ${PV})"
@@ -13,15 +12,12 @@ inherit cmake flag-o-matic prefix python-any-r1 rocm
 
 KEYWORDS="~amd64"
 S="${WORKDIR}/roctracer-rocm-${PV}"
-S_HSA_CLASS="${WORKDIR}/hsa-class-${HSA_CLASS_COMMIT}"
 S_PROFILER="${WORKDIR}/rocprofiler"
 SRC_URI="
 https://github.com/ROCm-Developer-Tools/roctracer/archive/rocm-${PV}.tar.gz
 	-> rocm-tracer-${PV}.tar.gz
 https://github.com/ROCm-Developer-Tools/rocprofiler/archive/rocm-${PV}.tar.gz
 	-> rocprofiler-${PV}.tar.gz
-https://github.com/ROCmSoftwarePlatform/hsa-class/archive/${HSA_CLASS_COMMIT}.tar.gz
-	-> hsa-class-${HSA_CLASS_COMMIT:0:7}.tar.gz
 "
 
 DESCRIPTION="Callback/Activity Library for Performance tracing AMD GPU's"
@@ -59,7 +55,6 @@ PATCHES=(
 	# https://github.com/ROCm-Developer-Tools/roctracer/pull/63
 	"${FILESDIR}/${PN}-4.3.0-glibc-2.34.patch"
 	"${FILESDIR}/${PN}-5.0.2-Werror.patch"
-	"${FILESDIR}/${PN}-5.0.2-strip-license.patch"
 )
 
 python_check_deps() {
@@ -83,24 +78,6 @@ src_prepare() {
 	ln -s \
 		"${WORKDIR}/rocprofiler-rocm-${PV}" \
 		"${WORKDIR}/rocprofiler" \
-		|| die
-
-	mv \
-		"${WORKDIR}/hsa-class-${HSA_CLASS_COMMIT}/test/util" \
-		"${S}/inc/" \
-		|| die
-	rm "${S}/inc/util/hsa"* || die
-	cp -a \
-		"${S}/src/util/hsa"* \
-		"${S}/inc/util/" \
-		|| die
-
-	# Do not download additional sources via git.
-	sed \
-		-e "/execute_process ( COMMAND sh -xc \"if/d" \
-		-e "/add_subdirectory ( \${HSA_TEST_DIR} \${PROJECT_BINARY_DIR}/d" \
-		-i \
-		"test/CMakeLists.txt" \
 		|| die
 
 	hprefixify "script/"*".py"
