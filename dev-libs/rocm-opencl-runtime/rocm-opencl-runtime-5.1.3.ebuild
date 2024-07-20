@@ -92,8 +92,9 @@ src_prepare() {
 
 	# remove trailing CR or it won't work
 	sed \
+		-i \
 		-e "s/\r$//g" \
-		-i tests/ocltst/module/perf/oclperf.exclude \
+		"tests/ocltst/module/perf/oclperf.exclude" \
 		|| die
 }
 
