@@ -9,7 +9,6 @@ MY_P="${CATEGORY}/${MY_PN}-${PV}"
 AMDGPU_TARGETS_COMPAT=(
 # See https://github.com/ROCm/AMDMIGraphX/blob/rocm-5.1.3/Jenkinsfile
 	gfx900
-	gfx906
 )
 LLVM_SLOT=14
 PYTHON_COMPAT=( "python3_"{10..11} )
