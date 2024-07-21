@@ -7,8 +7,16 @@ EAPI=7
 # https://github.com/RadeonOpenCompute/ROCK-Kernel-Driver/blob/rocm-5.5.1/drivers/gpu/drm/amd/display/dc/dc.h#L48
 
 AMDGPU_FIRMWARE_PV="6.0.5.50501"
-KERNEL_FIRMWARE_PV="20230523" # Based on linux-firmware commit logs
-KERNEL_PV="6.3"  # DC_VER = 3.2.223 ; KERNEL_PV is from linux-kernel not rock-dkms
+KERNEL_FIRMWARE_PV="20230523" # Based on linux-firmware commit logs for git message 5.5 (2023-05-23) and add PSP (2023-03-30)
+# Expected firmware properites:
+# Git message:  5.5
+# Driver folder = 5.5.1
+# DCN = 3.2.1
+# GC = 11.0.4
+# PSP = 13.0.11
+# SDMA = 6.0.2
+# VCN = 4.0.4
+KERNEL_PV="6.3" # DC_VER = 3.2.223 ; DCN = 3.2.1 ; KERNEL_PV is from linux-kernel not rock-dkms
 ROCM_VERSION="5.5.1" # DC_VER = ${PV}
 ROCM_SLOT="${ROCM_VERSION%.*}"
 #
