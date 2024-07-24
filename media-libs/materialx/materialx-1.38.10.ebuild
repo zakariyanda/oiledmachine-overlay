@@ -5,14 +5,15 @@
 EAPI=8
 
 
-PYTHON_COMPAT=( python3_11 ) # CI does not list 3.10 for this package.
+PYTHON_COMPAT=( "python3_11" ) # CI does not list 3.10 for this package.
 inherit cmake python-single-r1
 if [[ "${PV}" =~ "9999" ]] ; then
-	inherit git-r3
+	FALLBACK_COMMIT="97505091af01390b888905237ff6aef432bff2dc"
 	MY_PN="${PN}"
 	MY_P="${MY_PN}-${PV}"
 	IUSE+=" fallback-commit"
 	S="${WORKDIR}/${MY_P}"
+	inherit git-r3
 else
 	MY_PN="MaterialX"
 	MY_P="${MY_PN}-${PV}"
@@ -139,7 +140,7 @@ eerror
 
 src_unpack() {
 	if [[ "${PV}" =~ "9999" ]] ; then
-		use fallback-commit && EGIT_COMMIT="3e838e2f4b4bcc434bd0e99f0e382c8d475b322a"
+		use fallback-commit && EGIT_COMMIT="${FALLBACK_COMMIT}"
 		EGIT_BRANCH="main"
 		EGIT_REPO_URI="https://github.com/AcademySoftwareFoundation/MaterialX.git"
 		git-r3_fetch
@@ -149,10 +150,10 @@ src_unpack() {
 		unpack ${A}
 		pushd "nanogui-${EGIT_NANOGUI_COMMIT}" || die
 			rm -rf \
-				source/MaterialXView/NanoGUI/ext/nanovg \
-				source/MaterialXView/NanoGUI/ext/nanovg_metal \
-				source/MaterialXView/NanoGUI/ext/glfw \
-				source/MaterialXView/NanoGUI/ext/nanobind \
+				"source/MaterialXView/NanoGUI/ext/nanovg" \
+				"source/MaterialXView/NanoGUI/ext/nanovg_metal" \
+				"source/MaterialXView/NanoGUI/ext/glfw" \
+				"source/MaterialXView/NanoGUI/ext/nanobind" \
 				|| die
 			mv \
 				"${WORKDIR}/nanovg-${EGIT_NANOVG_COMMIT}" \
@@ -171,7 +172,7 @@ src_unpack() {
 					"ext/robin_map" \
 					|| die
 				mv "${WORKDIR}/robin-map-${EGIT_ROBIN_MAP_COMMIT}" \
-					ext/robin_map \
+					"ext/robin_map" \
 					|| die
 			popd
 			mv \
@@ -182,21 +183,21 @@ src_unpack() {
 
 		pushd "${MY_P}" || die
 			rm -rf \
-				source/MaterialXView/NanoGUI \
-				source/MaterialXGraphEditor/External/ImGui \
-				source/MaterialXGraphEditor/External/ImGuiNodeEditor \
+				"source/MaterialXView/NanoGUI" \
+				"source/MaterialXGraphEditor/External/ImGui" \
+				"source/MaterialXGraphEditor/External/ImGuiNodeEditor" \
 				|| die
 			mv \
 				"${WORKDIR}/nanogui-${EGIT_NANOGUI_COMMIT}" \
-				source/MaterialXView/NanoGUI \
+				"source/MaterialXView/NanoGUI" \
 				|| die
 			mv \
 				"${WORKDIR}/imgui-${EGIT_IMGUI_COMMIT}" \
-				source/MaterialXGraphEditor/External/ImGui \
+				"source/MaterialXGraphEditor/External/ImGui" \
 				|| die
 			mv \
 				"${WORKDIR}/imgui-node-editor-${EGIT_IMGUI_NODE_EDITOR_COMMIT}" \
-				source/MaterialXGraphEditor/External/ImGuiNodeEditor \
+				"source/MaterialXGraphEditor/External/ImGuiNodeEditor" \
 				|| die
 		popd || die
 	fi
@@ -217,9 +218,9 @@ src_configure() {
 	if use python ; then
 		mycmakeargs+=(
 			-Dpybind11_ROOT="$(python_get_sitedir)/pybind11"
-			-DMATERIALX_PYTHON_EXECUTABLE=${PYTHON}
-			-DMATERIALX_PYTHON_VERSION=${EPYTHON/python/}
-			-DPYTHON_EXECUTABLE=${PYTHON}
+			-DMATERIALX_PYTHON_EXECUTABLE="${PYTHON}"
+			-DMATERIALX_PYTHON_VERSION="${EPYTHON/python/}"
+			-DPYTHON_EXECUTABLE="${PYTHON}"
 		)
 	fi
 	cmake_src_configure
@@ -229,10 +230,10 @@ src_install() {
 	cmake_src_install
 	rm -rf "${ED}/var/tmp" || die
 	if use python ; then
-		python_domodule python/MaterialX
+		python_domodule "python/MaterialX"
 		if use examples ; then
-			insinto /usr/share/${PN}/python
-			doins python/Scripts/*
+			insinto "/usr/share/${PN}/python"
+			doins "python/Scripts/"*
 		fi
 	fi
 }
