@@ -14,14 +14,14 @@ AMDGPU_TARGETS_COMPAT=(
 	gfx1030
 	gfx1031
 	gfx1032
-#	gfx1033
+	gfx1033
 	gfx1034
 	gfx1035
-#	gfx1036
+	gfx1036
 	gfx1100
 	gfx1101
 	gfx1102
-#	gfx1103
+	gfx1103
 )
 CMAKE_BUILD_TYPE=Release
 COMPOSABLE_KERNEL_COMMIT="e85178b4ca892a78344271ae64103c9d4d1bfc40"
@@ -36,13 +36,19 @@ inherit hip-versions
 HIP_VERSIONS=(
 	"${HIP_5_5_VERSION}"
 	"${HIP_5_6_VERSION}"
-) # 5.3.0 fails
+	"${HIP_5_7_VERSION}"
+	"${HIP_6_0_VERSION}"
+	"${HIP_6_1_VERSION}"
+)
 ROCM_SLOTS=(
 	rocm_5_5
 	rocm_5_6
+	rocm_5_7
+	rocm_6_0
+	rocm_6_1
 )
 LEGACY_TBB_SLOT="2"
-LLVM_COMPAT=( {16..10} )
+LLVM_COMPAT=( {18..10} ) # Based on DPC++ (sycl-nightly)
 LLVM_SLOT="${LLVM_COMPAT[0]}"
 MIN_CLANG_PV="3.3"
 MIN_GCC_PV="4.8.1"
@@ -145,6 +151,15 @@ REQUIRED_USE+="
 	rocm_5_6? (
 		llvm_slot_16
 	)
+	rocm_5_7? (
+		llvm_slot_17
+	)
+	rocm_6_0? (
+		llvm_slot_17
+	)
+	rocm_6_1? (
+		llvm_slot_17
+	)
 "
 gen_clang_depends() {
 	local s
@@ -193,6 +208,7 @@ RDEPEND+="
 	)
 	sycl? (
 		>=sys-devel/DPC++-2023.10.26:0/7
+		dev-libs/level-zero
 		sys-devel/DPC++:=
 	)
 	|| (
@@ -221,6 +237,15 @@ BDEPEND+="
 		)
 		rocm_5_6? (
 			~sys-devel/llvm-roc-${HIP_5_6_VERSION}:5.6
+		)
+		rocm_5_7? (
+			~sys-devel/llvm-roc-${HIP_5_7_VERSION}:5.7
+		)
+		rocm_6_0? (
+			~sys-devel/llvm-roc-${HIP_6_0_VERSION}:6.0
+		)
+		rocm_6_1? (
+			~sys-devel/llvm-roc-${HIP_6_1_VERSION}:6.1
 		)
 		sys-devel/llvm-roc:=
 		$(gen_hip_depends)
@@ -262,7 +287,19 @@ pkg_setup() {
 		use cpu && check_cpu
 	fi
 
-	if use rocm_5_6 ; then
+	if use rocm_6_1 ; then
+		LLVM_SLOT=17
+		ROCM_SLOT="6.1"
+		ROCM_VERSION="${HIP_6_1_VERSION}"
+	elif use rocm_6_0 ; then
+		LLVM_SLOT=17
+		ROCM_SLOT="6.0"
+		ROCM_VERSION="${HIP_6_0_VERSION}"
+	elif use rocm_5_7 ; then
+		LLVM_SLOT=17
+		ROCM_SLOT="5.7"
+		ROCM_VERSION="${HIP_5_7_VERSION}"
+	elif use rocm_5_6 ; then
 		LLVM_SLOT=16
 		ROCM_SLOT="5.6"
 		ROCM_VERSION="${HIP_5_6_VERSION}"
