@@ -8,8 +8,8 @@ EAPI=8
 # expecttest
 # types-dataclasses
 
-MY_PV="${PV/g/}"
-MY_P="${PN}-${MY_PV}-xpu"
+MY_PV="${PV/g/}+xpu"
+MY_P="${PN}-${MY_PV}"
 
 DISTUTILS_SINGLE_IMPL=1
 DISTUTILS_USE_PEP517="setuptools"
@@ -34,7 +34,7 @@ https://github.com/google/googletest/archive/${GOOGLETEST_COMMIT}.tar.gz
 	-> googletest-${GOOGLETEST_COMMIT:0:7}.tar.gz
 https://github.com/intel/ideep/archive/${IDEEP_COMMIT}.tar.gz
 	-> ideep-${IDEEP_COMMIT:0:7}.tar.gz
-https://github.com/intel/intel-extension-for-pytorch/archive/refs/tags/v${MY_PV}+xpu.tar.gz
+https://github.com/intel/intel-extension-for-pytorch/archive/refs/tags/v${MY_PV}.tar.gz
 	-> ${MY_P}.tar.gz
 https://github.com/libxsmm/libxsmm/archive/${LIBXSMM_COMMIT}.tar.gz
 	-> libxsmm-${LIBXSMM_COMMIT:0:7}.tar.gz
@@ -80,7 +80,7 @@ RDEPEND+="
 		dev-python/psutil[${PYTHON_USEDEP}]
 		dev-python/pydantic[${PYTHON_USEDEP}]
 	')
-	>=sci-libs/pytorch-2.1.0[${PYTHON_SINGLE_USEDEP}]
+	=sci-libs/pytorch-2.1*[${PYTHON_SINGLE_USEDEP}]
 "
 DEPEND+="
 	${RDEPEND}
@@ -100,6 +100,8 @@ BDEPEND+="
 		)
 	')
 	>=dev-build/cmake-3.13.0
+	>=sys-devel/gcc-12.3.0:12
+	>=sys-devel/llvm-16.0.6:16
 	dev-build/ninja
 "
 DOCS=( "README.md" )
