@@ -10,7 +10,7 @@ PYTHON_COMPAT=( "python3_"{10..12} )
 SPIRV_HEADERS_COMMIT="cfbe4feef20c3c0628712c2792624f0221e378ac"
 SPIRV_TOOLS_COMMIT="25ad5e19f193429b737433d5f6151062ddbc1680"
 
-inherit dep-prepare cmake
+inherit dep-prepare cmake flag-o-matic
 
 if [[ "${PV}" =~ "9999" ]] ; then
 	EGIT_BRANCH="main"
@@ -175,52 +175,9 @@ src_configure() {
 		llvm_root_dir="/opt/rocm-6.0.2/llvm"
 	elif use rocm_5_7 && has_version "~sys-devel/llvm-roc-5.7.1" ; then
 		llvm_root_dir="/opt/rocm-5.7.1/llvm"
-	elif use rocm_5_6 && has_version "~sys-devel/llvm-roc-5.6.1" ; then
-		llvm_root_dir="/opt/rocm-5.6.1/llvm"
-	elif use rocm_5_5 && has_version "~sys-devel/llvm-roc-5.5.1" ; then
-		llvm_root_dir="/opt/rocm-5.5.1/llvm"
-	elif use rocm_5_4 && has_version "~sys-devel/llvm-roc-5.4.3" ; then
-		llvm_root_dir="/opt/rocm-5.4.3/llvm"
-	elif use rocm_5_3 && has_version "~sys-devel/llvm-roc-5.3.3" ; then
-		llvm_root_dir="/opt/rocm-5.3.3/llvm"
-	elif use rocm_5_2 && has_version "~sys-devel/llvm-roc-5.2.3" ; then
-		llvm_root_dir="/opt/rocm-5.2.3/llvm"
-	elif use rocm_5_1 && has_version "~sys-devel/llvm-roc-5.1.3" ; then
-		llvm_root_dir="/opt/rocm-5.1.3/llvm"
-	elif use rocm_4_5 && has_version "~sys-devel/llvm-roc-4.5.2" ; then
-		llvm_root_dir="/opt/rocm-4.5.2/llvm"
-	elif use rocm_4_1 && has_version "~sys-devel/llvm-roc-4.1.0" ; then
-		llvm_root_dir="/opt/rocm-4.1.0/llvm"
 	elif use llvm_slot_17 && has_version "sys-devel/llvm:17" && has_version "sys-devel/mlir:17" ; then
 		llvm_root_dir="/usr/lib/llvm/17"
 		dynlib=1
-	elif use llvm_slot_16 && has_version "sys-devel/llvm:16" && has_version "sys-devel/mlir:16" ; then
-		llvm_root_dir="/usr/lib/llvm/16"
-		dynlib=1
-	elif use llvm_slot_15 && has_version "sys-devel/llvm:15" && has_version "sys-devel/mlir:15"; then
-		llvm_root_dir="/usr/lib/llvm/15"
-		dynlib=1
-	elif use llvm_slot_14 && has_version "sys-devel/llvm:14" && has_version "sys-devel/mlir:14"; then
-		llvm_root_dir="/usr/lib/llvm/14"
-		dynlib=1
-	elif use llvm_slot_13 && has_version "sys-devel/llvm:13" && has_version "sys-devel/mlir:13"; then
-		llvm_root_dir="/usr/lib/llvm/13"
-		dynlib=1
-	elif use llvm_slot_12 && has_version "sys-devel/llvm:12" && has_version "sys-devel/mlir:12"; then
-		llvm_root_dir="/usr/lib/llvm/12"
-		dynlib=1
-	elif use llvm_slot_11 && has_version "sys-devel/llvm:11" && has_version "sys-devel/mlir:11"; then
-		llvm_root_dir="/usr/lib/llvm/11"
-		dynlib=1
-	elif use llvm_slot_10 && has_version "sys-devel/llvm:10" && has_version "sys-devel/mlir:10" ; then
-		llvm_root_dir="/usr/lib/llvm/10"
-		dynlib=1
-	elif use llvm_slot_9 && has_version "sys-devel/llvm:9" && has_version "sys-devel/mlir:9" ; then
-		llvm_root_dir="/usr/lib/llvm/9"
-	elif use llvm_slot_8 && has_version "sys-devel/llvm:8" && has_version "sys-devel/mlir:8" ; then
-		llvm_root_dir="/usr/lib/llvm/8"
-	elif use llvm_slot_7 && has_version "sys-devel/llvm:7" && has_version "sys-devel/mlir:7" ; then
-		llvm_root_dir="/usr/lib/llvm/7"
 	else
 eerror "Cannot find a LLVM installation."
 		die
@@ -278,6 +235,13 @@ einfo "PATH:  ${PATH}"
 				-DMLIR_DYNLIB=OFF
 			)
 		fi
+	fi
+
+	if use llvm_targets_AMDGPU ; then
+		append-cxxflags -DUSE_AMDGPU
+	fi
+	if use llvm_targets_NVPTX ; then
+		append-cxxflags -DUSE_NVPTX
 	fi
 
 	cmake_src_configure
