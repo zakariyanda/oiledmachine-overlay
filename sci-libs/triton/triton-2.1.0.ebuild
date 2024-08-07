@@ -80,9 +80,9 @@ LLVM_TARGETS=(
 )
 IUSE+="
 ${LLVM_COMPAT[@]/#/llvm_slot_}
-${ROCM_SLOTS[@]}
 ${LLVM_TARGETS[@]/#/llvm_targets_}
-rocm
+${ROCM_SLOTS[@]}
+rocm test tutorials
 "
 gen_rocm_required_use() {
 	local u
@@ -106,6 +106,7 @@ REQUIRED_USE="
 		)
 	)
 "
+# LoongArch appears in LLVM 16 (llvm/lib/Target folder)
 gen_llvm_rdepend() {
 	local u
 	for u in ${LLVM_COMPAT[@]} ; do
@@ -151,9 +152,16 @@ gen_llvm_rdepend() {
 		"
 	done
 }
-# This project uses nvcc from 12.1 but it doesn't exist on the distro.  The nvcc
-# used is based on
-# https://github.com/llvm/llvm-project/blob/llvmorg-17.0.6/clang/include/clang/Basic/Cuda.h#L42C26-L42C29
+# This project uses nvcc from 12.1 but it doesn't exist on the distro.
+#
+# For CUDA compatibility, see
+#
+#   https://github.com/llvm/llvm-project/blob/llvmorg-17.0.6/clang/include/clang/Basic/Cuda.h#L42C26-L42C29
+#
+# CUDA SDK ebuilds:
+#
+#   11.8:  https://gitweb.gentoo.org/repo/gentoo.git/tree/dev-util/nvidia-cuda-toolkit/nvidia-cuda-toolkit-11.8.0-r4.ebuild?id=d071cb72002d9422a4d1d94160012d222196173c
+#
 RDEPEND+="
 	!rocm? (
 		$(gen_llvm_rdepend)
@@ -173,6 +181,11 @@ RDEPEND+="
 		=dev-util/nvidia-cuda-toolkit-11.8*
 		dev-util/nvidia-cuda-toolkit:=
 	)
+	tutorials? (
+		dev-python/matplotlib[${PYTHON_USEDEP}]
+		dev-python/pandas[${PYTHON_USEDEP}]
+		dev-python/tabulate[${PYTHON_USEDEP}]
+	)
 "
 DEPEND+="
 	${RDEPEND}
@@ -180,6 +193,17 @@ DEPEND+="
 BDEPEND+="
 	>=dev-build/cmake-3.18
 	>=dev-build/ninja-1.11.1
+	dev-python/lit[${PYTHON_USEDEP}]
+	dev-python/setuptools[${PYTHON_USEDEP}]
+	dev-python/wheel[${PYTHON_USEDEP}]
+	test? (
+		>=dev-python/scipy-1.7.1[${PYTHON_USEDEP}]
+		dev-python/autopep8[${PYTHON_USEDEP}]
+		dev-python/flake8[${PYTHON_USEDEP}]
+		dev-python/isort[${PYTHON_USEDEP}]
+		dev-python/numpy[${PYTHON_USEDEP}]
+		dev-python/pytest[${PYTHON_USEDEP}]
+	)
 "
 DOCS=( "README.md" )
 _PATCHES=(
