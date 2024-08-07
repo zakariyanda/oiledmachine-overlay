@@ -4,6 +4,8 @@
 
 EAPI=8
 
+# Check pypi also for version update.
+
 DISTUTILS_EXT=1
 GOOGLETEST_PV="1.12.1"
 INTEL_XPU_BACKEND_COMMIT="0bcc485f82b34d49494bd0264bacc24a20aafb7a"
@@ -31,15 +33,15 @@ https://github.com/triton-lang/triton/archive/refs/tags/v${PV}.tar.gz
 	-> ${P}.tar.gz
 https://github.com/google/googletest/archive/refs/tags/release-${GOOGLETEST_PV}.tar.gz
 	-> googletest-release-${GOOGLETEST_PV}.tar.gz
-https://github.com/KhronosGroup/SPIRV-Headers/archive/${SPIRV_HEADERS_COMMIT}.tar.gz
-	-> SPIRV-Headers-${SPIRV_HEADERS_COMMIT:0:7}.tar.gz
-https://github.com/KhronosGroup/SPIRV-Tools/archive/${SPIRV_TOOLS_COMMIT}.tar.gz
-	-> SPIRV-Tools-${SPIRV_TOOLS_COMMIT:0:7}.tar.gz
 https://github.com/pybind/pybind11/archive/refs/tags/v${PYBIND11_PV}.tar.gz
 	-> pybind11-${PYBIND11_PV}.tar.gz
 	video_cards_intel? (
 https://github.com/intel/intel-xpu-backend-for-triton/archive/${INTEL_XPU_BACKEND_COMMIT}.tar.gz
 	-> intel-xpu-backend-for-triton-${INTEL_XPU_BACKEND_COMMIT:0:7}.tar.gz
+https://github.com/KhronosGroup/SPIRV-Headers/archive/${SPIRV_HEADERS_COMMIT}.tar.gz
+	-> SPIRV-Headers-${SPIRV_HEADERS_COMMIT:0:7}.tar.gz
+https://github.com/KhronosGroup/SPIRV-Tools/archive/${SPIRV_TOOLS_COMMIT}.tar.gz
+	-> SPIRV-Tools-${SPIRV_TOOLS_COMMIT:0:7}.tar.gz
 	)
 	"
 fi
