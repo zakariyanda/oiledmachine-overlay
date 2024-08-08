@@ -20,6 +20,9 @@ EAPI=8
 # test-generator
 # torchaudio
 
+# For driver version, see
+# https://github.com/openvinotoolkit/openvino/blob/2023.3.0/docs/dev/build_linux.md#software-requirements
+
 CPU_FLAGS_X86=(
 	"cpu_flags_x86_avx2"
 	"cpu_flags_x86_avx512f"
@@ -31,6 +34,7 @@ PYTHON_COMPAT=( "python3_"{10..11} ) # Based on https://github.com/openvinotoolk
 ADE_COMMIT="0e8a2ccdd34f29dba55894f5f3c5179809888b9e"
 BENCHMARK_1_COMMIT="bf585a2789e30585b4e3ce6baf11ef2750b54677"
 BENCHMARK_2_COMMIT="5b7683f49e1e9223cf9927b24f6fd3d6bd82e3f8"
+BENCHMARK_3_COMMIT="2dd015dfef425c866d9a43f2c67d8b52d709acb6"
 CEXCEPTION_COMMIT="dce9e8b26f2179439002e02d691429e81a32b6c0"
 CMOCK_COMMIT="7cc41ddfdd07dc5eb8359d278f439f14031d64ad"
 COMPUTELIBRARY_COMMIT="874e0c7b3fe93a6764ecb2d8cfad924af19a9d25"
@@ -53,7 +57,8 @@ OPENCL_HEADERS_COMMIT="4c82e9cfaaad18c340f48af3cf5d09ff33e8c1b7"
 OPENCL_ICD_LOADER_COMMIT="2cde5d09953a041786d1cfdcb1c08704a82cb904"
 PROTOBUF_COMMIT="fe271ab76f2ad2b2b28c10443865d2af21e27e0e"
 PUGIXML_COMMIT="2e357d19a3228c0a301727aac6bea6fecd982d21"
-PYBIND11_COMMIT="2965fa8de3cf9e82c789f906a525a76197b186c1"
+PYBIND11_1_COMMIT="2965fa8de3cf9e82c789f906a525a76197b186c1"
+PYBIND11_2_COMMIT="5b0a6fc2017fcc176545afe3e09c9f9885283242"
 SNAPPY_COMMIT="dc05e026488865bc69313a68bcc03ef2e4ea8e83"
 TELEMETRY_COMMIT="58e16c257a512ec7f451c9fccf9ff455065b285b"
 UNITY_1_COMMIT="7d2bf62b7e6afaf38153041a9d53c21aeeca9a25"
@@ -114,6 +119,8 @@ $(_gen_gh_uri madler zlib ${ZLIB_COMMIT})
 	$(_gen_gh_uri google googletest ${GOOGLETEST_2_COMMIT})
 )
 $(_gen_gh_uri onnx onnx ${ONNX_COMMIT})
+$(_gen_gh_uri google benchmark ${BENCHMARK_3_COMMIT})
+$(_gen_gh_uri pybind pybind11 ${PYBIND11_2_COMMIT})
 !system-opencl? (
 	$(_gen_gh_uri KhronosGroup OpenCL-Headers ${OPENCL_HEADERS_COMMIT})
 	$(_gen_gh_uri KhronosGroup OpenCL-CLHPP ${OPENCL_CLHPP_COMMIT})
@@ -132,7 +139,7 @@ $(_gen_gh_uri gflags gflags ${GFLAGS_2_COMMIT} gflags-doc)
 !system-flatbuffers? (
 	$(_gen_gh_uri google flatbuffers ${FLATBUFFERS_COMMIT})
 )
-$(_gen_gh_uri pybind pybind11 ${PYBIND11_COMMIT})
+$(_gen_gh_uri pybind pybind11 ${PYBIND11_1_COMMIT})
 $(_gen_gh_uri nithinn ncc ${NCC_COMMIT})
 $(_gen_gh_uri oneapi-src oneDNN ${ONEDNN_2_COMMIT})
 gna? (
@@ -544,6 +551,8 @@ src_unpack() {
 		dep_prepare_cp "${WORKDIR}/googletest-${GOOGLETEST_2_COMMIT}" "${S}/thirdparty/protobuf/protobuf/third_party/googletest"
 	fi
 	dep_prepare_cp "${WORKDIR}/onnx-${ONNX_COMMIT}" "${S}/thirdparty/onnx/onnx"
+	dep_prepare_cp "${WORKDIR}/benchmark-${BENCHMARK_3_COMMIT}" "${S}/thirdparty/onnx/onnx/third_party/benchmark"
+	dep_prepare_cp "${WORKDIR}/pybind11-${PYBIND11_2_COMMIT}" "${S}/thirdparty/onnx/onnx/third_party/pybind11"
 	if ! use system-opencl ; then
 		dep_prepare_cp "${WORKDIR}/OpenCL-Headers-${OPENCL_HEADERS_COMMIT}" "${S}/thirdparty/ocl/cl_headers"
 		dep_prepare_cp "${WORKDIR}/OpenCL-CLHPP-${OPENCL_CLHPP_COMMIT}" "${S}/thirdparty/ocl/clhpp_headers"
@@ -564,7 +573,7 @@ src_unpack() {
 	if ! use system-flatbuffers ; then
 		dep_prepare_cp "${WORKDIR}/flatbuffers-${FLATBUFFERS_COMMIT}" "${S}/thirdparty/flatbuffers/flatbuffers"
 	fi
-	dep_prepare_cp "${WORKDIR}/pybind11-${PYBIND11_COMMIT}" "${S}/src/bindings/python/thirdparty/pybind11"
+	dep_prepare_cp "${WORKDIR}/pybind11-${PYBIND11_1_COMMIT}" "${S}/src/bindings/python/thirdparty/pybind11"
 	dep_prepare_cp "${WORKDIR}/ncc-${NCC_COMMIT}" "${S}/cmake/developer_package/ncc_naming_style/ncc"
 	dep_prepare_cp "${WORKDIR}/oneDNN-${ONEDNN_2_COMMIT}" "${S}/src/plugins/intel_gpu/thirdparty/onednn_gpu"
 
