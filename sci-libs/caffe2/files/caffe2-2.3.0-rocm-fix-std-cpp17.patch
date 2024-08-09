@@ -1,7 +1,8 @@
-diff -urp pytorch-2.3.0.orig/c10/hip/CMakeLists.txt pytorch-2.3.0/c10/hip/CMakeLists.txt
---- pytorch-2.3.0.orig/c10/hip/CMakeLists.txt	2024-04-27 18:42:26.888958683 -0700
-+++ pytorch-2.3.0/c10/hip/CMakeLists.txt	2024-04-27 19:14:41.444461648 -0700
-@@ -30,6 +30,7 @@ hip_add_library(c10_hip ${C10_HIP_SRCS}
+Fix for error: invalid argument '-std=c++17' not allowed with 'C'
+https://github.com/pytorch/pytorch/issues/103222
+--- a/c10/hip/CMakeLists.txt
++++ b/c10/hip/CMakeLists.txt
+@@ -30,6 +30,7 @@ hip_add_library(c10_hip ${C10_HIP_SRCS} ${C10_HIP_HEADERS})
  
  # Propagate HIP_CXX_FLAGS that were set from Dependencies.cmake
  target_compile_options(c10_hip PRIVATE ${HIP_CXX_FLAGS})
@@ -9,9 +10,8 @@ diff -urp pytorch-2.3.0.orig/c10/hip/CMakeLists.txt pytorch-2.3.0/c10/hip/CMakeL
  
  # caffe2_hip adds a bunch of dependencies like rocsparse, but c10/hip is supposed to be
  # minimal.  I'm not sure if we need hip_hcc or not; for now leave it out
-diff -urp pytorch-2.3.0.orig/caffe2/CMakeLists.txt pytorch-2.3.0/caffe2/CMakeLists.txt
---- pytorch-2.3.0.orig/caffe2/CMakeLists.txt	2024-04-27 18:42:26.956958104 -0700
-+++ pytorch-2.3.0/caffe2/CMakeLists.txt	2024-04-27 19:14:41.444461648 -0700
+--- a/caffe2/CMakeLists.txt
++++ b/caffe2/CMakeLists.txt
 @@ -1712,6 +1712,7 @@ if(USE_ROCM)
  
    # Since PyTorch files contain HIP headers, these flags are required for the necessary definitions to be added.
@@ -36,13 +36,19 @@ diff -urp pytorch-2.3.0.orig/caffe2/CMakeLists.txt pytorch-2.3.0/caffe2/CMakeLis
      endif()
      set_target_properties(caffe2_pybind11_state_hip PROPERTIES PREFIX "")
      set_target_properties(caffe2_pybind11_state_hip PROPERTIES SUFFIX ${PY_EXT_SUFFIX})
-Only in pytorch-2.3.0/caffe2: CMakeLists.txt.orig
-Only in pytorch-2.3.0/cmake: Dependencies.cmake.orig
-Only in pytorch-2.3.0/cmake: Dependencies.cmake.rej
-diff -urp pytorch-2.3.0.orig/cmake/public/utils.cmake pytorch-2.3.0/cmake/public/utils.cmake
---- pytorch-2.3.0.orig/cmake/public/utils.cmake	2024-04-27 18:42:26.868958853 -0700
-+++ pytorch-2.3.0/cmake/public/utils.cmake	2024-04-27 19:14:41.444461648 -0700
-@@ -335,6 +335,7 @@ function(caffe2_hip_binary_target target
+--- a/cmake/Dependencies.cmake
++++ b/cmake/Dependencies.cmake
+@@ -1278,7 +1278,6 @@
+     list(APPEND HIP_CXX_FLAGS -Wno-duplicate-decl-specifier)
+     list(APPEND HIP_CXX_FLAGS -DCAFFE2_USE_MIOPEN)
+     list(APPEND HIP_CXX_FLAGS -DTHRUST_DEVICE_SYSTEM=THRUST_DEVICE_SYSTEM_HIP)
+-    list(APPEND HIP_CXX_FLAGS -std=c++17)
+     if(ROCM_VERSION_DEV VERSION_GREATER_EQUAL "6.0.0")
+       list(APPEND HIP_CXX_FLAGS -DHIPBLAS_V2)
+     endif()
+--- a/cmake/public/utils.cmake
++++ b/cmake/public/utils.cmake
+@@ -335,6 +335,7 @@ function(caffe2_hip_binary_target target_name_or_src)
    caffe2_binary_target(${target_name_or_src})
  
    target_compile_options(${__target} PRIVATE ${HIP_CXX_FLAGS})
@@ -50,9 +56,8 @@ diff -urp pytorch-2.3.0.orig/cmake/public/utils.cmake pytorch-2.3.0/cmake/public
    target_include_directories(${__target} PRIVATE ${Caffe2_HIP_INCLUDE})
  endfunction()
  
-diff -urp pytorch-2.3.0.orig/modules/detectron/CMakeLists.txt pytorch-2.3.0/modules/detectron/CMakeLists.txt
---- pytorch-2.3.0.orig/modules/detectron/CMakeLists.txt	2024-04-27 18:42:26.892958649 -0700
-+++ pytorch-2.3.0/modules/detectron/CMakeLists.txt	2024-04-27 19:14:41.448461613 -0700
+--- a/modules/detectron/CMakeLists.txt
++++ b/modules/detectron/CMakeLists.txt
 @@ -31,6 +31,7 @@ if(BUILD_CAFFE2_OPS)
          ${Detectron_CPU_SRCS}
          ${Detectron_HIP_SRCS})
