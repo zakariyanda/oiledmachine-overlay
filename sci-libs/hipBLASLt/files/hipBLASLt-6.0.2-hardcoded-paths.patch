@@ -1,6 +1,6 @@
 diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/CMakeLists.txt hipBLASLt-rocm-6.0.2/CMakeLists.txt
---- hipBLASLt-rocm-6.0.2.orig/CMakeLists.txt	2024-07-09 16:59:54.067007760 -0700
-+++ hipBLASLt-rocm-6.0.2/CMakeLists.txt	2024-07-09 17:01:44.389351898 -0700
+--- hipBLASLt-rocm-6.0.2.orig/CMakeLists.txt	2024-08-19 13:11:31.725369569 -0700
++++ hipBLASLt-rocm-6.0.2/CMakeLists.txt	2024-08-19 13:11:50.185069396 -0700
 @@ -37,16 +37,16 @@ enable_testing()
  if(WIN32)
    set(CMAKE_INSTALL_PREFIX "${PROJECT_BINARY_DIR}/package" CACHE PATH "Install path prefix, prepended onto install directories")
@@ -68,7 +68,7 @@ diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/CMakeLists.txt hipBLASLt-rocm
  
 diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/clients/CMakeLists.txt hipBLASLt-rocm-6.0.2/clients/CMakeLists.txt
 --- hipBLASLt-rocm-6.0.2.orig/clients/CMakeLists.txt	2023-11-30 08:03:04.000000000 -0800
-+++ hipBLASLt-rocm-6.0.2/clients/CMakeLists.txt	2024-07-09 17:01:45.601333697 -0700
++++ hipBLASLt-rocm-6.0.2/clients/CMakeLists.txt	2024-08-19 13:11:50.185069396 -0700
 @@ -68,11 +68,11 @@ list( APPEND CMAKE_MODULE_PATH ${CMAKE_C
  set( CMAKE_EXPORT_COMPILE_COMMANDS ON )
  
@@ -85,7 +85,7 @@ diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/clients/CMakeLists.txt hipBLA
  endif( )
 diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/cmake/Dependencies.cmake hipBLASLt-rocm-6.0.2/cmake/Dependencies.cmake
 --- hipBLASLt-rocm-6.0.2.orig/cmake/Dependencies.cmake	2023-11-30 08:03:04.000000000 -0800
-+++ hipBLASLt-rocm-6.0.2/cmake/Dependencies.cmake	2024-07-09 17:01:05.409937141 -0700
++++ hipBLASLt-rocm-6.0.2/cmake/Dependencies.cmake	2024-08-19 13:11:50.185069396 -0700
 @@ -28,7 +28,7 @@ find_package(Git REQUIRED)
  
  # Workaround until hcc & hip cmake modules fixes symlink logic in their config files.
@@ -97,7 +97,7 @@ diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/cmake/Dependencies.cmake hipB
  find_package(ROCM 0.6 QUIET CONFIG PATHS ${CMAKE_PREFIX_PATH})
 diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/library/src/amd_detail/hipblaslt-ext-op.cpp hipBLASLt-rocm-6.0.2/library/src/amd_detail/hipblaslt-ext-op.cpp
 --- hipBLASLt-rocm-6.0.2.orig/library/src/amd_detail/hipblaslt-ext-op.cpp	2023-11-30 08:03:04.000000000 -0800
-+++ hipBLASLt-rocm-6.0.2/library/src/amd_detail/hipblaslt-ext-op.cpp	2024-07-09 17:00:13.098722226 -0700
++++ hipBLASLt-rocm-6.0.2/library/src/amd_detail/hipblaslt-ext-op.cpp	2024-08-19 13:11:50.185069396 -0700
 @@ -94,7 +94,7 @@ hipblasStatus_t hipblasltExtLayerNorm(hi
  namespace
  {
@@ -109,7 +109,7 @@ diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/library/src/amd_detail/hipbla
  
 diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/library/src/amd_detail/rocblaslt/src/tensile_host.cpp hipBLASLt-rocm-6.0.2/library/src/amd_detail/rocblaslt/src/tensile_host.cpp
 --- hipBLASLt-rocm-6.0.2.orig/library/src/amd_detail/rocblaslt/src/tensile_host.cpp	2023-11-30 08:03:04.000000000 -0800
-+++ hipBLASLt-rocm-6.0.2/library/src/amd_detail/rocblaslt/src/tensile_host.cpp	2024-07-09 17:00:13.102722166 -0700
++++ hipBLASLt-rocm-6.0.2/library/src/amd_detail/rocblaslt/src/tensile_host.cpp	2024-08-19 13:11:50.185069396 -0700
 @@ -62,7 +62,7 @@
  #include <link.h>
  #include <unistd.h>
@@ -121,7 +121,7 @@ diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/library/src/amd_detail/rocbla
  #include <roctracer/roctx.h>
 diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Common.py hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Common.py
 --- hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Common.py	2023-11-30 08:03:04.000000000 -0800
-+++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Common.py	2024-07-09 17:00:13.106722106 -0700
++++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Common.py	2024-08-19 13:11:50.189069331 -0700
 @@ -1443,7 +1443,7 @@ def assignGlobalParameters( config ):
      else:
        print2(" %24s: %8s (unspecified)" % (key, defaultValue))
@@ -131,9 +131,45 @@ diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Common.py
    if "ROCM_PATH" in os.environ:
      globalParameters["ROCmPath"] = os.environ.get("ROCM_PATH")
    if "TENSILE_ROCM_PATH" in os.environ:
+diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Ops/LayerNormGenerator.py hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Ops/LayerNormGenerator.py
+--- hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Ops/LayerNormGenerator.py	2023-11-30 08:03:04.000000000 -0800
++++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Ops/LayerNormGenerator.py	2024-08-19 13:13:21.515583738 -0700
+@@ -907,7 +907,7 @@ if __name__ == '__main__':
+     ap.add_argument('-w', type=int, default=256, help='workitem')
+     ap.add_argument('-c', type=int, default=4, help='load conut per iteration')
+     ap.add_argument('--sweep-once', type=int, default=0, dest='sweep_once', help='sweep once')
+-    ap.add_argument('--toolchain', type=str, default='/opt/rocm/llvm/bin/clang++', help='Path to ROCm compiler')
++    ap.add_argument('--toolchain', type=str, default='/opt/rocm-@ROCM_VERSION@/llvm/bin/clang++', help='Path to ROCm compiler')
+     ap.add_argument('--debug-build', action='store_true', dest='debug_build', help='Build with debug information')
+     ap.set_defaults(debug_build=False)
+     ap.add_argument('--arch', type=str, default='gfx90a', help='Target architecture for assembler, e.g. gfx908. Default is gfx90a')
+diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Ops/SoftmaxGenerator.py hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Ops/SoftmaxGenerator.py
+--- hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Ops/SoftmaxGenerator.py	2023-11-30 08:03:04.000000000 -0800
++++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Ops/SoftmaxGenerator.py	2024-08-19 13:13:07.051819076 -0700
+@@ -674,7 +674,7 @@ if __name__ == '__main__':
+     ap.add_argument('-o', '--output', type=str, required=True, help='Output path of compiled binary')
+     ap.add_argument('-m', type=int, default=16, help='Dimension 0 of tile')
+     ap.add_argument('-n', type=int, default=16, help='Dimension 1 of tile')
+-    ap.add_argument('--toolchain', type=str, default='/opt/rocm/llvm/bin/clang++', help='Path to ROCm compiler')
++    ap.add_argument('--toolchain', type=str, default='/opt/rocm-@ROCM_VERSION@/llvm/bin/clang++', help='Path to ROCm compiler')
+     ap.add_argument('--debug-build', action='store_true', dest='debug_build', help='Build with debug information')
+     ap.set_defaults(debug_build=False)
+     ap.add_argument('--arch', type=str, default='gfx90a', help='Target architecture for assembler, e.g. gfx908. Default is gfx90a')
+diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Ops/gen_assembly.sh hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Ops/gen_assembly.sh
+--- hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Ops/gen_assembly.sh	2023-11-30 08:03:04.000000000 -0800
++++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Ops/gen_assembly.sh	2024-08-19 13:12:54.584021919 -0700
+@@ -27,7 +27,7 @@ archStr=$1
+ dst=$2
+ venv=$3
+ 
+-rocm_path=/opt/rocm
++rocm_path=/opt/rocm-@ROCM_VERSION@
+ if ! [ -z ${ROCM_PATH+x} ]; then
+     rocm_path=${ROCM_PATH}
+ fi
 diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/CMakeLists.txt hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/CMakeLists.txt
 --- hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/CMakeLists.txt	2023-11-30 08:03:04.000000000 -0800
-+++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/CMakeLists.txt	2024-07-09 17:01:47.521304865 -0700
++++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/CMakeLists.txt	2024-08-19 13:11:50.193069266 -0700
 @@ -26,7 +26,7 @@ cmake_minimum_required(VERSION 3.13)
  
  # Override all paths arguments as they do not work properly
@@ -154,7 +190,7 @@ diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/CM
  if(TENSILE_USE_OPENMP)
 diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/FindHIP.cmake hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/FindHIP.cmake
 --- hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/FindHIP.cmake	2023-11-30 08:03:04.000000000 -0800
-+++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/FindHIP.cmake	2024-07-09 17:01:50.209264500 -0700
++++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/FindHIP.cmake	2024-08-19 13:11:50.193069266 -0700
 @@ -79,7 +79,7 @@ else()
          hip/hip_runtime.h
        PATHS
@@ -175,25 +211,32 @@ diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/Fi
        )
 diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/FindOpenCL.cmake hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/FindOpenCL.cmake
 --- hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/FindOpenCL.cmake	2023-11-30 08:03:04.000000000 -0800
-+++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/FindOpenCL.cmake	2024-07-09 17:01:43.105371178 -0700
++++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/FindOpenCL.cmake	2024-08-19 13:11:50.193069266 -0700
 @@ -71,8 +71,8 @@ find_path(OPENCL_INCLUDE_DIRS
    PATHS
      /usr/include
      /usr/local/include
 -    /usr/local/cuda/include
 -    /opt/rocm/opencl/include
-+    /usr/cuda/include
++    /opt/cuda/include
 +    /opt/rocm-@ROCM_VERSION@/opencl/include
    DOC "OpenCL header file path"
  )
  mark_as_advanced( OPENCL_INCLUDE_DIRS )
-@@ -130,8 +130,8 @@ if( LIB64 )
+@@ -125,13 +125,13 @@ if( LIB64 )
+       ${OPENCL_ROOT}/lib
+       $ENV{OPENCL_ROOT}/lib
+       $ENV{AMDAPPSDKROOT}/lib
+-      $ENV{CUDA_PATH}/lib
++      $ENV{CUDA_PATH}/lib64
+     DOC "OpenCL dynamic library path"
      PATH_SUFFIXES x86_64 x64
      PATHS
-     /usr/lib
+-    /usr/lib
 -    /usr/local/cuda/lib
 -    /opt/rocm/opencl/lib
-+    /usr/cuda/lib
++    /usr/lib64
++    /opt/cuda/lib64
 +    /opt/rocm-@ROCM_VERSION@/opencl/lib
    )
  else( )
@@ -204,14 +247,14 @@ diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/Fi
      /usr/lib
 -    /usr/local/cuda/lib
 -    /opt/rocm/opencl/lib
-+    /usr/cuda/lib
++    /opt/cuda/lib
 +    /opt/rocm-@ROCM_VERSION@/opencl/lib
    )
  endif( )
  mark_as_advanced( OPENCL_LIBRARIES )
 diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/cmake/FindROCmSMI.cmake hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/cmake/FindROCmSMI.cmake
 --- hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/cmake/FindROCmSMI.cmake	2023-11-30 08:03:04.000000000 -0800
-+++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/cmake/FindROCmSMI.cmake	2024-07-09 17:00:13.134721686 -0700
++++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Source/cmake/FindROCmSMI.cmake	2024-08-19 13:11:50.193069266 -0700
 @@ -24,7 +24,7 @@
  
  if(NOT ROCM_ROOT)
@@ -221,3 +264,15 @@ diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Source/cm
      else()
          set(ROCM_DIR "${ROCM_DIR}/../../..")
      endif()
+diff '--color=auto' -urp hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Tests/common/test_config.py hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Tests/common/test_config.py
+--- hipBLASLt-rocm-6.0.2.orig/tensilelite/Tensile/Tests/common/test_config.py	2023-11-30 08:03:04.000000000 -0800
++++ hipBLASLt-rocm-6.0.2/tensilelite/Tensile/Tests/common/test_config.py	2024-08-19 13:13:29.863447902 -0700
+@@ -157,7 +157,7 @@ def configMarks(filepath, rootDir, avail
+ 
+ def findAvailableArchs():
+     availableArchs = []
+-    rocmpath = "/opt/rocm"
++    rocmpath = "/opt/rocm-@ROCM_VERSION@"
+     if "ROCM_PATH" in os.environ:
+         rocmpath = os.environ.get("ROCM_PATH")
+     if "TENSILE_ROCM_PATH" in os.environ:
