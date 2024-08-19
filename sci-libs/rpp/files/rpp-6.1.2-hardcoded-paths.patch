@@ -1,6 +1,6 @@
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/CMakeLists.txt rpp-rocm-6.1.2/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/CMakeLists.txt	2024-07-09 15:19:09.132088037 -0700
++++ rpp-rocm-6.1.2/CMakeLists.txt	2024-08-19 11:39:18.488516286 -0700
 @@ -45,7 +45,7 @@ if(DEFINED ENV{ROCM_PATH})
  elseif(ROCM_PATH)
    message("-- INFO:ROCM_PATH Set -- ${ROCM_PATH}")
@@ -12,7 +12,7 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/CMakeLists.txt rpp-rocm-6.1.2/CMake
  if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/cmake/CppCheck.cmake rpp-rocm-6.1.2/cmake/CppCheck.cmake
 --- rpp-rocm-6.1.2.orig/cmake/CppCheck.cmake	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/cmake/CppCheck.cmake	2024-07-09 15:19:09.136087973 -0700
++++ rpp-rocm-6.1.2/cmake/CppCheck.cmake	2024-08-19 11:39:18.492516221 -0700
 @@ -32,7 +32,7 @@ find_program(CPPCHECK_EXE
      NAMES 
          cppcheck
@@ -22,9 +22,38 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/cmake/CppCheck.cmake rpp-rocm-6.1.2
  )
  
  ProcessorCount(CPPCHECK_JOBS)
+diff '--color=auto' -urp rpp-rocm-6.1.2.orig/cmake/FindOpenCL.cmake rpp-rocm-6.1.2/cmake/FindOpenCL.cmake
+--- rpp-rocm-6.1.2.orig/cmake/FindOpenCL.cmake	2024-01-31 15:35:48.000000000 -0800
++++ rpp-rocm-6.1.2/cmake/FindOpenCL.cmake	2024-08-19 11:39:30.900315386 -0700
+@@ -62,15 +62,15 @@ else()
+             HINTS
+             $ENV{OPENCL_ROOT}/lib
+             $ENV{AMDAPPSDKROOT}/lib
+-            $ENV{CUDA_PATH}/lib
++            $ENV{CUDA_PATH}/lib64
+             $ENV{OCL_ROOT}/lib
+             DOC "OpenCL dynamic library path"
+             PATH_SUFFIXES x86_64 x64 x86_64/sdk
+             PATHS
+             ${ROCM_PATH}/lib/
+-            /usr/lib
++            /usr/lib64
+             /usr/local/cuda/lib
+-            /opt/cuda/lib
++            /opt/cuda/lib64
+         )
+     else( )
+         find_library( OPENCL_LIBRARIES
+@@ -140,4 +140,4 @@ else()
+     if( NOT OpenCL_FOUND )
+         message( "-- ${Yellow}NOTE: FindOpenCL failed to find -- OpenCL${ColourReset}" )
+     endif()
+-endif()
+\ No newline at end of file
++endif()
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/src/modules/cl/hip_build_utils.cpp rpp-rocm-6.1.2/src/modules/cl/hip_build_utils.cpp
 --- rpp-rocm-6.1.2.orig/src/modules/cl/hip_build_utils.cpp	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/src/modules/cl/hip_build_utils.cpp	2024-07-09 15:19:09.136087973 -0700
++++ rpp-rocm-6.1.2/src/modules/cl/hip_build_utils.cpp	2024-08-19 11:39:18.492516221 -0700
 @@ -59,7 +59,7 @@ fs::path HipBuild(std::optional<TmpDir>&
      auto bin_file = tmp_dir->path / (filename + ".o");
      // compile with hcc
@@ -36,7 +65,7 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/src/modules/cl/hip_build_utils.cpp 
          RPP_THROW(filename + " failed to compile");
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/src/modules/hip/hip_build_utils.cpp rpp-rocm-6.1.2/src/modules/hip/hip_build_utils.cpp
 --- rpp-rocm-6.1.2.orig/src/modules/hip/hip_build_utils.cpp	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/src/modules/hip/hip_build_utils.cpp	2024-07-09 15:19:09.136087973 -0700
++++ rpp-rocm-6.1.2/src/modules/hip/hip_build_utils.cpp	2024-08-19 11:39:18.492516221 -0700
 @@ -59,7 +59,7 @@ fs::path HipBuild(std::optional<TmpDir>&
      auto bin_file = tmp_dir->path / (filename + ".o");
      // compile with hcc
@@ -48,7 +77,7 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/src/modules/hip/hip_build_utils.cpp
          RPP_THROW(filename + " failed to compile");
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/examples/brightness/CMakeLists.txt rpp-rocm-6.1.2/utilities/examples/brightness/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/utilities/examples/brightness/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/utilities/examples/brightness/CMakeLists.txt	2024-07-09 15:19:09.136087973 -0700
++++ rpp-rocm-6.1.2/utilities/examples/brightness/CMakeLists.txt	2024-08-19 11:39:18.492516221 -0700
 @@ -21,7 +21,7 @@
  cmake_minimum_required(VERSION 3.5)
  project(examples/brightness)
@@ -67,7 +96,7 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/examples/brightness/CMake
 +endif()
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-performancetests/HIP_NEW/CMakeLists.txt rpp-rocm-6.1.2/utilities/rpp-performancetests/HIP_NEW/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/utilities/rpp-performancetests/HIP_NEW/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/utilities/rpp-performancetests/HIP_NEW/CMakeLists.txt	2024-07-09 15:19:09.140087909 -0700
++++ rpp-rocm-6.1.2/utilities/rpp-performancetests/HIP_NEW/CMakeLists.txt	2024-08-19 11:39:18.492516221 -0700
 @@ -21,7 +21,7 @@
  cmake_minimum_required(VERSION 3.5)
  project(rpp_performancetests/HIP_NEW)
@@ -86,7 +115,7 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-performancetests/HIP_
 +endif()
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-performancetests/HOST_NEW/CMakeLists.txt rpp-rocm-6.1.2/utilities/rpp-performancetests/HOST_NEW/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/utilities/rpp-performancetests/HOST_NEW/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/utilities/rpp-performancetests/HOST_NEW/CMakeLists.txt	2024-07-09 15:19:09.140087909 -0700
++++ rpp-rocm-6.1.2/utilities/rpp-performancetests/HOST_NEW/CMakeLists.txt	2024-08-19 11:39:18.492516221 -0700
 @@ -21,7 +21,7 @@
  cmake_minimum_required(VERSION 3.5)
  project(rpp_performancetests/HOST_NEW)
@@ -105,7 +134,7 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-performancetests/HOST
 +endif()
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-performancetests/OCL_NEW/CMakeLists.txt rpp-rocm-6.1.2/utilities/rpp-performancetests/OCL_NEW/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/utilities/rpp-performancetests/OCL_NEW/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/utilities/rpp-performancetests/OCL_NEW/CMakeLists.txt	2024-07-09 15:19:09.140087909 -0700
++++ rpp-rocm-6.1.2/utilities/rpp-performancetests/OCL_NEW/CMakeLists.txt	2024-08-19 11:39:18.492516221 -0700
 @@ -21,7 +21,7 @@
  cmake_minimum_required(VERSION 3.5)
  project(Rpp_test)
@@ -124,7 +153,7 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-performancetests/OCL_
 +endif()
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-unittests/HIP_NEW/CMakeLists.txt rpp-rocm-6.1.2/utilities/rpp-unittests/HIP_NEW/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/utilities/rpp-unittests/HIP_NEW/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/utilities/rpp-unittests/HIP_NEW/CMakeLists.txt	2024-07-09 15:19:09.140087909 -0700
++++ rpp-rocm-6.1.2/utilities/rpp-unittests/HIP_NEW/CMakeLists.txt	2024-08-19 11:39:18.492516221 -0700
 @@ -23,7 +23,7 @@ set(CMAKE_CXX_COMPILER clang++)
  set(CMAKE_CXX_STANDARD 17)
  project(rpp_unittests/HIP_NEW)
@@ -141,10 +170,9 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-unittests/HIP_NEW/CMa
 -endif()
 \ No newline at end of file
 +endif()
-Only in rpp-rocm-6.1.2/utilities/rpp-unittests/HIP_NEW: CMakeLists.txt.orig
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-unittests/HOST_NEW/CMakeLists.txt rpp-rocm-6.1.2/utilities/rpp-unittests/HOST_NEW/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/utilities/rpp-unittests/HOST_NEW/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/utilities/rpp-unittests/HOST_NEW/CMakeLists.txt	2024-07-09 15:19:09.140087909 -0700
++++ rpp-rocm-6.1.2/utilities/rpp-unittests/HOST_NEW/CMakeLists.txt	2024-08-19 11:39:18.496516156 -0700
 @@ -23,7 +23,7 @@ set(CMAKE_CXX_COMPILER clang++)
  set(CMAKE_CXX_STANDARD 17)
  project(rpp_unittests/HOST_NEW)
@@ -161,10 +189,9 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-unittests/HOST_NEW/CM
 -endif()
 \ No newline at end of file
 +endif()
-Only in rpp-rocm-6.1.2/utilities/rpp-unittests/HOST_NEW: CMakeLists.txt.orig
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-unittests/OCL_NEW/CMakeLists.txt rpp-rocm-6.1.2/utilities/rpp-unittests/OCL_NEW/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/utilities/rpp-unittests/OCL_NEW/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/utilities/rpp-unittests/OCL_NEW/CMakeLists.txt	2024-07-09 15:19:09.140087909 -0700
++++ rpp-rocm-6.1.2/utilities/rpp-unittests/OCL_NEW/CMakeLists.txt	2024-08-19 11:39:18.496516156 -0700
 @@ -22,7 +22,7 @@ cmake_minimum_required(VERSION 3.5)
  set(CMAKE_CXX_STANDARD 17)
  project(rpp_unittests/OCL_NEW)
@@ -181,10 +208,9 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/rpp-unittests/OCL_NEW/CMa
 -endif()
 \ No newline at end of file
 +endif()
-Only in rpp-rocm-6.1.2/utilities/rpp-unittests/OCL_NEW: CMakeLists.txt.orig
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/test_suite/CMakeLists.txt rpp-rocm-6.1.2/utilities/test_suite/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/utilities/test_suite/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/utilities/test_suite/CMakeLists.txt	2024-07-09 15:20:29.010811000 -0700
++++ rpp-rocm-6.1.2/utilities/test_suite/CMakeLists.txt	2024-08-19 11:39:18.496516156 -0700
 @@ -37,7 +37,7 @@ if(DEFINED ENV{ROCM_PATH})
  elseif(ROCM_PATH)
    message("-- ${PROJECT_NAME} INFO:ROCM_PATH Set -- ${ROCM_PATH}")
@@ -203,7 +229,7 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/test_suite/CMakeLists.txt
 +endif(Python3_FOUND)
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/test_suite/HIP/CMakeLists.txt rpp-rocm-6.1.2/utilities/test_suite/HIP/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/utilities/test_suite/HIP/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/utilities/test_suite/HIP/CMakeLists.txt	2024-07-09 15:19:25.255830159 -0700
++++ rpp-rocm-6.1.2/utilities/test_suite/HIP/CMakeLists.txt	2024-08-19 11:39:18.496516156 -0700
 @@ -29,7 +29,7 @@ if(DEFINED ENV{ROCM_PATH})
  elseif(ROCM_PATH)
    message("-- INFO:ROCM_PATH Set -- ${ROCM_PATH}")
@@ -220,11 +246,9 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/test_suite/HIP/CMakeLists
 -endif()
 \ No newline at end of file
 +endif()
-Only in rpp-rocm-6.1.2/utilities/test_suite/HIP: CMakeLists.txt.orig
-Only in rpp-rocm-6.1.2/utilities/test_suite/HIP: CMakeLists.txt.rej
 diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/test_suite/HOST/CMakeLists.txt rpp-rocm-6.1.2/utilities/test_suite/HOST/CMakeLists.txt
 --- rpp-rocm-6.1.2.orig/utilities/test_suite/HOST/CMakeLists.txt	2024-01-31 15:35:48.000000000 -0800
-+++ rpp-rocm-6.1.2/utilities/test_suite/HOST/CMakeLists.txt	2024-07-09 15:19:42.007562293 -0700
++++ rpp-rocm-6.1.2/utilities/test_suite/HOST/CMakeLists.txt	2024-08-19 11:39:18.496516156 -0700
 @@ -35,7 +35,7 @@ if(DEFINED ENV{ROCM_PATH})
  elseif(ROCM_PATH)
    message("-- INFO:ROCM_PATH Set -- ${ROCM_PATH}")
@@ -234,5 +258,3 @@ diff '--color=auto' -urp rpp-rocm-6.1.2.orig/utilities/test_suite/HOST/CMakeList
  endif()
  
  list(APPEND CMAKE_MODULE_PATH ${ROCM_PATH}/share/rpp/test/cmake)
-Only in rpp-rocm-6.1.2/utilities/test_suite/HOST: CMakeLists.txt.orig
-Only in rpp-rocm-6.1.2/utilities/test_suite/HOST: CMakeLists.txt.rej
