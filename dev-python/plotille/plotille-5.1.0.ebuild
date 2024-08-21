@@ -75,6 +75,9 @@ BDEPEND+="
 	)
 "
 DOCS=( "README.md" )
+PATCHES=(
+	"${FILESDIR}/${PN}-5.1.0-pep517.patch"
+)
 
 src_unpack() {
 	if [[ "${PV}" =~ "9999" ]] ; then
