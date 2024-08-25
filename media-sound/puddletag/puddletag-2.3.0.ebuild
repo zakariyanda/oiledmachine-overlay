@@ -4,8 +4,16 @@
 EAPI=8
 
 DISTUTILS_USE_PEP517="setuptools"
-PYTHON_COMPAT=( python3_{8..11} )
+PYTHON_COMPAT=( "python3_"{8..11} )
+
 inherit distutils-r1 xdg
+
+KEYWORDS="~amd64 ~arm ~arm64 ~ppc ~ppc64 ~x86"
+S="${WORKDIR}/${PN}-${PV}"
+SRC_URI="
+https://github.com/puddletag/puddletag/archive/refs/tags/${PV}.tar.gz
+	-> ${P}.tar.gz
+"
 
 DESCRIPTION="Audio tag editor"
 HOMEPAGE="http://docs.puddletag.net/"
@@ -22,13 +30,8 @@ LICENSE="
 # GPL-3+ - setup.py
 # MIT - docs/_static/jquery-1.11.1.js
 # BSD - docs/_static/websupport.js
-KEYWORDS="~amd64 ~arm ~arm64 ~ppc ~ppc64 ~x86"
 SLOT="0"
 # Version string contained in puddletag/source/puddlestuff/__init__.py
-SRC_URI="
-https://github.com/puddletag/puddletag/archive/refs/tags/${PV}.tar.gz
-	-> ${P}.tar.gz
-"
 IUSE+="
 acoustid amg audioread cover doc fpcalc fuzz-matching pyacoustid
 quodlibet
@@ -80,8 +83,7 @@ RDEPEND+="
 DEPEND+="
 	${RDEPEND}
 "
-S="${WORKDIR}/${PN}-${PV}"
-DOCS=( changelog NEWS THANKS TODO )
+DOCS=( "changelog" "NEWS" "THANKS" "TODO" )
 RESTRICT="mirror"
 
 distutils_enable_sphinx "docsrc"
