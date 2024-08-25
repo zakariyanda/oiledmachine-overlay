@@ -22,6 +22,7 @@ SLOT="0/$(ver_cut 1-2 ${PV})"
 # See https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html
 RDEPEND+="
 	=dev-util/nvidia-cuda-toolkit-12.4*:=
+	>=x11-drivers/nvidia-drivers-$(ver_cut 2 ${PV})
 "
 DEPEND+="
 	${RDEPEND}
