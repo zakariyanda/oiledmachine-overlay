@@ -852,6 +852,7 @@ eerror
 		$(use_with x265 enc_x265)
 		$(use_with xdg xdg_open)
 		$(use_with xinput)
+		--with-keyboard
 #		--with-strict
 		--with-verbose
 		--without-warn
