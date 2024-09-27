@@ -69,9 +69,9 @@ CVE_IPV6="CVE-2024-44987"
 CVE_IWLWIFI="CVE-2022-48787"
 CVE_JFS="CVE-2024-43858"
 CVE_MLX5="CVE-2022-48858"
-CVE_NFSD="CVE-2024-46696"
 CVE_NET_BRIDGE="CVE-2024-44934"
 CVE_NETFILTER="CVE-2024-44983"
+CVE_NFSD="CVE-2024-46696"
 CVE_NF_TABLES="CVE-2024-27020"
 CVE_NOUVEAU="CVE-2023-0030"
 CVE_NVME_41073="CVE-2024-41073"
@@ -180,11 +180,12 @@ REQUIRED_USE="
 # ipv6? https://nvd.nist.gov/vuln/detail/CVE-2024-44987 # DoS, DT, ID, UAF
 # iwlwifi? https://nvd.nist.gov/vuln/detail/CVE-2022-48787 # DoS, DT, ID
 # jfs https://nvd.nist.gov/vuln/detail/CVE-2024-43858 # DoS, DT, ID
-# nfs? https://nvd.nist.gov/vuln/detail/CVE-2024-46696 # DoS, DT, ID
 # mlx5? https://nvd.nist.gov/vuln/detail/CVE-2022-48858 # DoS, DT, ID
+# nfs? https://nvd.nist.gov/vuln/detail/CVE-2024-46696 # DoS, DT, ID
 # nvme? https://nvd.nist.gov/vuln/detail/CVE-2024-41073 # DoS, DT, ID
 # netfilter? https://nvd.nist.gov/vuln/detail/CVE-2024-44983 # DoS, ID
 # selinux? https://nvd.nist.gov/vuln/detail/CVE-2022-48740 # DoS, DT, ID
+# samba? https://nvd.nist.gov/vuln/detail/CVE-2024-46796 # # DoS, DT, ID
 # tcp? https://nvd.nist.gov/vuln/detail/CVE-2024-42154 # DoS, DT, ID
 # video_cards_amdgpu? https://nvd.nist.gov/vuln/detail/CVE-2024-46725 # DoS, DT, ID
 # video_cards_intel? https://nvd.nist.gov/vuln/detail/CVE-2024-41092 # DoS, ID
@@ -496,6 +497,9 @@ check_drivers() {
 		check_kernel_version "i915" "${CVE_I915}" ${MULTISLOT_KERNEL_I915[@]}
 		check_kernel_version "xe" "${CVE_XE}" ${MULTISLOT_KERNEL_XE[@]}
 	fi
+	if use video_cards_nouveau ; then
+		check_kernel_version "nouveau" "${CVE_NOUVEAU}" ${MULTISLOT_KERNEL_NOUVEAU[@]}
+	fi
 	if use video_cards_v3d ; then
 		check_kernel_version "v3d" "${CVE_V3D}" ${MULTISLOT_KERNEL_V3D[@]}
 	fi
@@ -532,4 +536,5 @@ einfo "PASS"
 
 pkg_postinst() {
 einfo "The optional sys-kernel/mitigate-dos is also provided and can be emerged directly."
+einfo "The optional sys-kernel/mitigate-dt is also provided and can be emerged directly."
 }
