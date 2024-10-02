@@ -9,7 +9,7 @@
 +    ||   ( LIBAVCODEC_VERSION_MAJOR >= 59 ) )
        mCodecContext->pix_fmt == AV_PIX_FMT_GBRP ||
 +#else
-+      0
++      0 ||
 +#endif
        mCodecContext->pix_fmt == AV_PIX_FMT_GBRP10LE
  #if LIBAVCODEC_VERSION_MAJOR >= 57
