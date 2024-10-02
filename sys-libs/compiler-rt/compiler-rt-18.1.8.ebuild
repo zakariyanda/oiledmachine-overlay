@@ -47,7 +47,9 @@ DEPEND="
 "
 BDEPEND="
 	>=dev-build/cmake-3.16
-	clang? ( sys-devel/clang )
+	clang? (
+		sys-devel/clang:${LLVM_MAJOR}
+	)
 	test? (
 		$(python_gen_any_dep ">=dev-python/lit-15[\${PYTHON_USEDEP}]")
 		=sys-devel/clang-${LLVM_VERSION}*:${LLVM_MAJOR}
