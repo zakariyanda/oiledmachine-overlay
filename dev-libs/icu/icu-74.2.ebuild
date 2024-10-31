@@ -24,7 +24,7 @@ sparc x86 ~amd64-linux ~x86-linux ~ppc-macos ~x64-macos ~x64-solaris
 	"
 fi
 S="${WORKDIR}/${PN}/source"
-S_orig="${WORKDIR}/${PN}/source"
+S_ORIG="${WORKDIR}/${PN}/source"
 SRC_URI="
 https://github.com/unicode-org/icu/releases/download/release-${MY_PV/_/-}/icu4c-${MY_PV/-rc/rc}-src.tgz
 verify-sig? (
@@ -81,18 +81,21 @@ src_prepare() {
 	# won't use unofficial APIs. We need this despite the configure argument.
 	sed -i \
 		-e "s/#define U_DISABLE_RENAMING 0/#define U_DISABLE_RENAMING 1/" \
-		common/unicode/uconfig.h || die
+		"common/unicode/uconfig.h" \
+		|| die
 
 	# Fix linking of icudata
 	sed -i \
 		-e "s:LDFLAGSICUDT=-nodefaultlibs -nostdlib:LDFLAGSICUDT=:" \
-		config/mh-linux || die
+		"config/mh-linux" \
+		|| die
 
 	# Append doxygen configuration to configure
 	# oiledmachine-overlay:  Do not change or delete the line below.
 	sed -i \
 		-e 's:icudefs.mk :icudefs.mk Doxyfile:' \
-		configure.ac || die
+		"configure.ac" \
+		|| die
 
 	eautoreconf
 
@@ -100,9 +103,12 @@ src_prepare() {
 		local lib_type
 		for lib_type in $(get_lib_types) ; do
 			einfo "Build type is ${lib_type}"
-			export S="${S_orig}-${MULTILIB_ABI_FLAG}.${ABI}_${lib_type}"
+			export S="${S_ORIG}-${MULTILIB_ABI_FLAG}.${ABI}_${lib_type}"
 			einfo "Copying to ${S}"
-			cp -a "${S_orig}" "${S}" || die
+			cp -a \
+				"${S_ORIG}" \
+				"${S}" \
+				|| die
 		done
 	}
 	multilib_foreach_abi prepare_abi
@@ -120,14 +126,24 @@ src_configure() {
 	append-cxxflags -std=c++14
 
 	if tc-is-cross-compiler; then
-		mkdir "${WORKDIR}"/host || die
-		pushd "${WORKDIR}"/host >/dev/null || die
+		mkdir "${WORKDIR}/host" || die
+		pushd "${WORKDIR}/host" >/dev/null || die
 
-		CFLAGS="" CXXFLAGS="" ASFLAGS="" LDFLAGS="" \
-		CC="$(tc-getBUILD_CC)" CXX="$(tc-getBUILD_CXX)" AR="$(tc-getBUILD_AR)" \
-		RANLIB="$(tc-getBUILD_RANLIB)" LD="$(tc-getBUILD_LD)" \
-		"${S}"/configure --disable-renaming --disable-debug \
-			--disable-samples --enable-static || die
+		CFLAGS="" \
+		CXXFLAGS="" \
+		ASFLAGS="" \
+		LDFLAGS="" \
+		CC="$(tc-getBUILD_CC)" \
+		CXX="$(tc-getBUILD_CXX)" \
+		AR="$(tc-getBUILD_AR)" \
+		RANLIB="$(tc-getBUILD_RANLIB)" \
+		LD="$(tc-getBUILD_LD)" \
+		"${S}/configure" \
+			--disable-renaming \
+			--disable-debug \
+			--disable-samples \
+			--enable-static \
+			|| die
 		emake
 
 		popd >/dev/null || die
@@ -136,7 +152,7 @@ src_configure() {
 	configure_abi() {
 		local lib_type
 		for lib_type in $(get_lib_types) ; do
-			export S="${S_orig}-${MULTILIB_ABI_FLAG}.${ABI}_${lib_type}"
+			export S="${S_ORIG}-${MULTILIB_ABI_FLAG}.${ABI}_${lib_type}"
 			export BUILD_DIR="${S}"
 			cd "${BUILD_DIR}" || die
 			_configure_abi
@@ -153,8 +169,12 @@ _configure_abi() {
 		"-DU_STATIC_IMPLEMENTATION"
 
 	if [[ "${lib_type}" == "static" ]] ; then
-		append_all -Wno-unused-command-line-argument
-		append-cppflags -DDHAVE_DLOPEN=0 -DU_DISABLE_RENAMING=1 -DU_STATIC_IMPLEMENTATION
+		append_all \
+			-Wno-unused-command-line-argument
+		append-cppflags \
+			-DDHAVE_DLOPEN=0 \
+			-DU_DISABLE_RENAMING=1 \
+			-DU_STATIC_IMPLEMENTATION
 	fi
 
 	# CFI Breaks building vte
@@ -201,12 +221,14 @@ _configure_abi() {
 #	)
 
 	tc-is-cross-compiler && myeconfargs+=(
-		--with-cross-build="${WORKDIR}"/host
+		--with-cross-build="${WORKDIR}/host"
 	)
 
 	# Work around cross-endian testing failures with LTO, bug #757681
 	if tc-is-cross-compiler && tc-is-lto ; then
-		myeconfargs+=( --disable-strict )
+		myeconfargs+=(
+			--disable-strict
+		)
 	fi
 
 	# ICU tries to use clang by default
@@ -218,7 +240,8 @@ _configure_abi() {
 	# Probably have no /bin/sh in prefix-chain
 	[[ -x ${CONFIG_SHELL} ]] || CONFIG_SHELL="${BASH}"
 
-	ECONF_SOURCE="${S}" econf "${myeconfargs[@]}"
+	ECONF_SOURCE="${S}" \
+	econf "${myeconfargs[@]}"
 }
 
 src_compile() {
@@ -226,15 +249,15 @@ src_compile() {
 	compile_abi() {
 		local lib_type
 		for lib_type in $(get_lib_types) ; do
-			export S="${S_orig}-${MULTILIB_ABI_FLAG}.${ABI}_${lib_type}"
+			export S="${S_ORIG}-${MULTILIB_ABI_FLAG}.${ABI}_${lib_type}"
 			export BUILD_DIR="${S}"
 			cd "${BUILD_DIR}" || die
 
 			default
 
 			if multilib_is_native_abi && use doc; then
-				doxygen -u Doxyfile || die
-				doxygen Doxyfile || die
+				doxygen -u "Doxyfile" || die
+				doxygen "Doxyfile" || die
 			fi
 		done
 	}
@@ -245,19 +268,19 @@ src_test() {
 	test_abi() {
 		local lib_type
 		for lib_type in $(get_lib_types) ; do
-			export S="${S_orig}-${MULTILIB_ABI_FLAG}.${ABI}_${lib_type}"
+			export S="${S_ORIG}-${MULTILIB_ABI_FLAG}.${ABI}_${lib_type}"
 			export BUILD_DIR="${S}"
 			cd "${BUILD_DIR}" || die
-			# INTLTEST_OPTS: intltest options
-			#   -e: Exhaustive testing
-			#   -l: Reporting of memory leaks
-			#   -v: Increased verbosity
-			# IOTEST_OPTS: iotest options
-			#   -e: Exhaustive testing
-			#   -v: Increased verbosity
-			# CINTLTST_OPTS: cintltst options
-			#   -e: Exhaustive testing
-			#   -v: Increased verbosity
+	# INTLTEST_OPTS: intltest options
+	#   -e: Exhaustive testing
+	#   -l: Reporting of memory leaks
+	#   -v: Increased verbosity
+	# IOTEST_OPTS: iotest options
+	#   -e: Exhaustive testing
+	#   -v: Increased verbosity
+	# CINTLTST_OPTS: cintltst options
+	#   -e: Exhaustive testing
+	#   -v: Increased verbosity
 			emake VERBOSE="1" check
 		done
 	}
@@ -268,13 +291,13 @@ src_install() {
 	install_abi() {
 		local lib_type
 		for lib_type in $(get_lib_types) ; do
-			export S="${S_orig}-${MULTILIB_ABI_FLAG}.${ABI}_${lib_type}"
+			export S="${S_ORIG}-${MULTILIB_ABI_FLAG}.${ABI}_${lib_type}"
 			export BUILD_DIR="${S}"
 			cd "${BUILD_DIR}" || die
 			default
 			if multilib_is_native_abi && use doc; then
-				docinto html
-				dodoc -r doc/html/*
+				docinto "html"
+				dodoc -r "doc/html/"*
 			fi
 		done
 		multilib_check_headers
@@ -284,7 +307,7 @@ src_install() {
 }
 
 multilib_src_install_all() {
-	local HTML_DOCS=( ../readme.html )
+	local HTML_DOCS=( "../readme.html" )
 	einstalldocs
 }
 
