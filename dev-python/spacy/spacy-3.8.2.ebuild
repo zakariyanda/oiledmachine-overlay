@@ -6,9 +6,20 @@ EAPI=8
 
 # TODO package (optional):
 # cython-lint
+# spacy_lookups_data
+# spacy_transformers
+# sudachipy
+# sudachidict_core
+# natto-py
+# pythainlp
 
 MY_PN="spaCy-release"
 DISTUTILS_USE_PEP517="setuptools"
+LANGS=(
+	"ja"
+	"ko"
+	"th"
+)
 PYTHON_COMPAT=( "python3_"{10..12} )
 
 inherit distutils-r1 pypi
@@ -30,7 +41,10 @@ LICENSE="
 "
 RESTRICT="mirror"
 SLOT="0/$(ver_cut 1-2 ${PV})"
-IUSE+=" dev"
+IUSE+="
+${LANGS[@]/#/l10n_}
+cuda dev lookups transformers
+"
 RDEPEND+="
 	>=dev-python/catalogue-2.0.6[${PYTHON_USEDEP}]
 	>=dev-python/cymem-2.0.2[${PYTHON_USEDEP}]
@@ -52,6 +66,25 @@ RDEPEND+="
 	dev-python/setuptools[${PYTHON_USEDEP}]
 	dev-python/spacy-legacy[${PYTHON_USEDEP}]
 	dev-python/spacy-loggers[${PYTHON_USEDEP}]
+	cuda? (
+		>=dev-python/cupy-5.0.0_beta4[${PYTHON_USEDEP}]
+	)
+	l10n_ja? (
+		>=dev-python/sudachipy-0.5.2[${PYTHON_USEDEP}]
+		>=dev-python/sudachidict_core-20211220[${PYTHON_USEDEP}]
+	)
+	l10n_ko? (
+		>=dev-python/natto-py-0.9.0[${PYTHON_USEDEP}]
+	)
+	l10n_th? (
+		>=dev-python/pythainlp-2.0[${PYTHON_USEDEP}]
+	)
+	lookups? (
+		>=dev-python/spacy_lookups_data-1.0.3[${PYTHON_USEDEP}]
+	)
+	transformers? (
+		>=dev-python/spacy_transformers-1.1.2[${PYTHON_USEDEP}]
+	)
 "
 DEPEND+="
 	${RDEPEND}
