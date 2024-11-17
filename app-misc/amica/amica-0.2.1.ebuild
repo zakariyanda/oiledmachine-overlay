@@ -4,6 +4,8 @@
 
 EAPI=8
 
+NPM_AUDIT_FIX=0 # Lockfiles are the same as upstream because I'm still fixing the missing microphone dialog permissions prompt window
+
 CRATES="
 addr2line-0.21.0
 adler-1.0.2
@@ -387,7 +389,7 @@ x11-2.21.0
 x11-dl-2.21.0
 xattr-1.1.3
 "
-NODE_VERSION=18
+NODE_VERSION=20
 NODE_ENV="development"
 WEBKIT_GTK_STABLE=(
 	"2.46"
@@ -2758,7 +2760,7 @@ https://registry.npmjs.org/yn/-/yn-3.1.1.tgz -> npmpkg-yn-3.1.1.tgz
 https://registry.npmjs.org/yocto-queue/-/yocto-queue-0.1.0.tgz -> npmpkg-yocto-queue-0.1.0.tgz
 "
 # UPDATER_END_NPM_EXTERNAL_URIS
-KEYWORDS="~amd64 ~arm64"
+#KEYWORDS="~amd64 ~arm64" # Ollama support broken
 S="${WORKDIR}/${PN}-app-v${PV}"
 SRC_URI="
 $(cargo_crate_uris ${CRATES})
@@ -2984,6 +2986,7 @@ eerror
 }
 
 pkg_setup() {
+	ewarn "${PN} is still broken for ollama support."
 	npm_pkg_setup
 	export NEXT_TELEMETRY_DISABLED=1
 	check_sandbox
