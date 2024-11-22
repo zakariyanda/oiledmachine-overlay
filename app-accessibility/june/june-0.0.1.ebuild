@@ -7,14 +7,24 @@ EAPI=8
 DISTUTILS_USE_PEP517="setuptools"
 PYTHON_COMPAT=( "python3_"{10..13} )
 
-inherit python-single-r1 pypi
+inherit python-single-r1
 
-KEYWORDS="~amd64"
-S="${WORKDIR}/${PN}-${PV}"
-SRC_URI="
+if [[ "${PV}" =~ "9999" ]] ; then
+	EGIT_BRANCH="master"
+	EGIT_CHECKOUT_DIR="${WORKDIR}/${P}"
+	EGIT_REPO_URI="https://github.com/mezbaul-h/june.git"
+	FALLBACK_COMMIT="1e70efd3305479572148cb0bcb8e5e6c15359fa8" # Jul 30, 2024
+	IUSE=" fallback-commit"
+	inherit git-r3
+else
+	KEYWORDS="~amd64"
+	S="${WORKDIR}/${PN}-${PV}"
+	SRC_URI="
 https://github.com/mezbaul-h/june/archive/refs/tags/v${PV}.tar.gz
 	-> ${P}.tar.gz
-"
+	"
+	inherit pypi
+fi
 
 DESCRIPTION="Local voice chatbot for engaging conversations, powered by Ollama, Hugging Face Transformers, and Coqui TTS Toolkit"
 HOMEPAGE="
@@ -78,6 +88,16 @@ DOCS=( "README.md" )
 PATCHES=(
 	"${FILESDIR}/${PN}-0.0.1-model-environment-variable.patch"
 )
+
+src_unpack() {
+	if [[ "${PV}" =~ "9999" ]] ; then
+		use fallback-commit && EGIT_COMMIT="${FALLBACK_COMMIT}"
+		git-r3_fetch
+		git-r3_checkout
+	else
+		unpack ${A}
+	fi
+}
 
 src_configure() {
 	local june_default_model=${JUNE_DEFAULT_MODEL:-"llama3.1:8b-instruct-q4_0"}
