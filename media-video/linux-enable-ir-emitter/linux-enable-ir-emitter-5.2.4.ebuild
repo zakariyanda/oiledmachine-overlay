@@ -4,7 +4,9 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_10 )
+# U22
+
+PYTHON_COMPAT=( "python3_10" )
 
 inherit linux-info meson python-r1 security-scan
 
@@ -30,7 +32,6 @@ REQUIRED_USE="
 		systemd
 	)
 "
-# U 22.04
 GCC_PV="11.4.0"
 RDEPEND+="
 	${PYTHON_DEPS}
