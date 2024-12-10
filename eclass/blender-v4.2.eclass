@@ -7,7 +7,7 @@
 # @SUPPORTED_EAPIS: 7 8
 # @BLURB: blender implementation
 # @DESCRIPTION:
-# The blender-v3.6.eclass helps reduce code duplication across ebuilds
+# The blender-v4.2.eclass helps reduce code duplication across ebuilds
 # using the same major.minor version.
 
 # FIXME:  alembic requires imath
@@ -18,7 +18,6 @@
 # The ebuild uses the same matching LLVM version used with Mesa to prevent
 # the multiple LLVM bug.
 
-# 509de56830f859989e2f65bdacef461419ff29cb -> 4.2.4
 # For versioning see:
 # https://github.com/blender/blender/blob/v4.2.4/source/blender/blenkernel/BKE_blender_version.h
 
