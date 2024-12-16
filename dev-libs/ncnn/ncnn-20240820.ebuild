@@ -3,6 +3,9 @@
 
 EAPI=8
 
+DISTUTILS_USE_PEP517="setuptools"
+DISTUTILS_OPTIONAL=1
+#DISTUTILS_USE_PEP517="standalone"
 GLSLANG_COMMIT="4420f9b33ba44928d5c82d9eae0c3bb4d5674c05"
 PYBIND11_COMMIT="3e9dfa2866941655c56877882565e7577de6fc7b"
 
@@ -166,7 +169,7 @@ ${CPU_FLAGS_MIPS[@]}
 ${CPU_FLAGS_PPC[@]}
 ${CPU_FLAGS_RISCV[@]}
 ${CPU_FLAGS_X86[@]}
-openmp python tools +vulkan
+examples openmp python tools +vulkan
 "
 REQUIRED_USE="
 	cpu_flags_arm_bf16? (
@@ -273,6 +276,9 @@ REQUIRED_USE="
 	cpu_flags_x86_xop? (
 		cpu_flags_x86_avx
 	)
+	python? (
+		${PYTHON_REQUIRED_USE}
+	)
 "
 
 # Need the static library to run tests + skip vulkan / GPU:
@@ -297,6 +303,10 @@ DEPEND="
 "
 BDEPEND="
 "
+PDEPEND="
+	~dev-python/ncnn-${PV}[${PYTHON_USEDEP}]
+	dev-python/ncnn:=
+"
 
 DOCS=( "README.md" "docs/." )
 
@@ -306,7 +316,6 @@ pkg_pretend() {
 
 pkg_setup() {
 	[[ ${MERGE_TYPE} != binary ]] && use openmp && tc-check-openmp
-	python_setup
 }
 
 src_unpack() {
@@ -315,25 +324,20 @@ src_unpack() {
 	dep_prepare_mv "${WORKDIR}/pybind11-${PYBIND11_COMMIT}" "${S}/python/pybind11"
 }
 
-python_prepare_all() {
-	cmake_src_prepare
-	distutils-r1_python_prepare_all
-	#eapply ${_PATCHES[@]}
-}
-
 src_prepare() {
-	distutils-r1_src_prepare
+	cmake_src_prepare
 }
 
-_src_configure() {
+src_configure() {
 	mycmakeargs+=(
-		-DGLSLANG_TARGET_DIR="${ESYSROOT}"/usr/$(get_libdir)/cmake
-		-DNCNN_BUILD_EXAMPLES=no
-		-DNCNN_BUILD_TOOLS=$(usex tools)
+		-DGLSLANG_TARGET_DIR="${ESYSROOT}/usr/$(get_libdir)/cmake"
+		-DNCNN_BUILD_EXAMPLES=$(usex examples)
+		-DNCNN_BUILD_TOOLS=ON
+		-DNCNN_PYTHON=OFF
 		-DNCNN_OPENMP=$(usex openmp)
-		-DNCNN_SHARED_LIB=yes
-		-DNCNN_SIMPLEVK=no
-		-DNCNN_SYSTEM_GLSLANG=yes
+		-DNCNN_SHARED_LIB=ON
+		-DNCNN_SIMPLEVK=OFF
+		-DNCNN_SYSTEM_GLSLANG=ON
 		-DNCNN_VERSION="${PV}" # avoids libncnn.so.*.%Y%m%d using build date
 		-DNCNN_VULKAN=$(usex vulkan)
 
@@ -578,50 +582,10 @@ _src_configure() {
 	cmake_src_configure
 }
 
-python_configure() {
-	# Python impls
-	local mycmakeargs=(
-		-DNCNN_PYTHON=$(usex python)
-	)
-	_src_configure
-}
-
-python_configure_all() {
-	# Non Python impls
-	local mycmakeargs=(
-		-DNCNN_PYTHON=OFF
-	)
-	_src_configure
-}
-
-src_configure() {
-	distutils-r1_src_configure
-}
-
-python_compile() {
-	# Python impls
-	cmake_src_compile
-}
-
-python_compile_all() {
-	# Non Python impls
-	cmake_src_compile
-}
-
 src_compile() {
-	distutils-r1_src_compile
-}
-
-python_install() {
-	# Python impls
-	cmake_src_install
-}
-
-python_install_all() {
-	# Non Python impls
-	cmake_src_install
+	cmake_src_compile
 }
 
 src_install() {
-	distutils-r1_src_install
+	cmake_src_install
 }
