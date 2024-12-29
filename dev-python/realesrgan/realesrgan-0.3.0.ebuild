@@ -4,9 +4,6 @@
 
 EAPI=8
 
-# TODO package
-# gfpgan
-
 DISTUTILS_SINGLE_IMPL=1
 DISTUTILS_USE_PEP517="setuptools"
 PYTHON_COMPAT=( "python3_"{10..12} ) # Upstream listed up to 3.8
