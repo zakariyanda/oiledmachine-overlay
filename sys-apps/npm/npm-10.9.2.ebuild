@@ -24,7 +24,6 @@ IUSE+=" +ssl ebuild_revision_1"
 CDEPEND+="
 	!sys-apps/npm:0
 	|| (
-		>=net-libs/nodejs-18.17.0:18[corepack,ssl?]
 		>=net-libs/nodejs-20.5.0[corepack,ssl?]
 	)
 "
@@ -40,8 +39,6 @@ BDEPEND+="
 
 src_configure() {
 	local node_version=$(node --version | sed -e "s|v||g")
-	#if ver_test "${node_version%%.*}" -eq "18" ; then
-	#	:
 	if ver_test "${node_version%%.*}" -ge "20" ; then
 		:
 	else
