@@ -1167,9 +1167,8 @@ ewarn
 	else
 # This min set was required to play certain audio podcasts from the UK.
 ewarn
-ewarn "FFmpeg must be built with the following which may be non-free"
-ewarn "patent-encumbered codecs or RE proprietary codecs for some audio"
-ewarn "podcasts to work:"
+ewarn "For some podcast to work, FFmpeg must be built with the following"
+ewarn "nonfree codecs:"
 ewarn
 ewarn "  cbs_h264"
 ewarn "  h263_parser"
@@ -1226,6 +1225,8 @@ ewarn
 # OILEDMACHINE-OVERLAY-TEST:  PASS [USA] / PASS [UK] (interactive) 1.2.25.1011 (20231123) ; Sorting playlists by creator is broken.
 # OILEDMACHINE-OVERLAY-TEST:  PASS [USA] / PASS [UK] (interactive) 1.2.26.1187 (20231221) ; Sorting playlists by creator is broken.
 # OILEDMACHINE-OVERLAY-TEST:  PASS [USA] / PASS [UK] (interactive) 1.2.37.701 (20240531) with openrc
+# OILEDMACHINE-OVERLAY-TEST:  PASS (interactive) 1.2.45.454 (20250111) with openrc
+# CPU support:  pass
 # X:  pass
 # wayland:  pass with older ebuilds
 # audio podcasts:  pass
