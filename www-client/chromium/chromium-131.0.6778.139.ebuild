@@ -19,6 +19,7 @@ EAPI=8
 # 129.0.6668.100 -> 130.0.6723.91
 # 130.0.6723.91 -> 131.0.6778.69
 # 131.0.6778.108 -> 131.0.6778.139
+# 131.0.6778.139 -> 131.0.6778.264
 
 # For depends see:
 # https://github.com/chromium/chromium/tree/131.0.6778.139/build/linux/sysroot_scripts/generated_package_lists				; Last update 20240501
