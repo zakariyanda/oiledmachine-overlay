@@ -12,7 +12,10 @@ inherit java-pkg-2
 
 KEYWORDS="amd64"
 S="${WORKDIR}/${MY_P}"
-SRC_URI="https://services.gradle.org/distributions/${MY_P}-all.zip -> ${P}.zip"
+SRC_URI="
+https://services.gradle.org/distributions/${MY_P}-all.zip
+	-> ${P}.zip
+"
 
 DESCRIPTION="A project automation and build tool with a Groovy based DSL"
 HOMEPAGE="https://www.gradle.org/"
