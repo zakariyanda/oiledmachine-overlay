@@ -153,7 +153,7 @@ gen_llvm_depend() {
 }
 RDEPEND+="
 	$(gen_llvm_depend)
-	sys-apps/bun-webkit:${LOCKFILE_VER}-${WEBKIT_PV%%.*}
+	sys-apps/bun-webkit:${WEBKIT_PV%%.*}
 	sys-apps/bun-webkit:=
 	llvm-core/llvm:=
 	llvm-core/clang:=
@@ -203,6 +203,10 @@ emulate_bun() {
 		"${HOME}/.bun/bin/bun" \
 		|| die
 	chmod +x "${HOME}/.bun/bin/bun" || die
+	sed -i \
+		-e "s|@NODE_VERSION@|${NODE_VERSION}|g" \
+		"${HOME}/.bun/bin/bun" \
+		|| die
 	export PATH="${HOME}/.bun/bin:${PATH}"
 	bun --version || die
 }
@@ -568,7 +572,7 @@ src_configure() {
 		-DNODEJS_HEADERS_PATH="${ESYSROOT}/usr"
 		-DUSE_SYSTEM_ICU=ON
 		-DWEBKIT_LOCAL=ON
-		-DWEBKIT_PATH="/usr/share/bun-webkit/${LOCKFILE_VER}-${WEBKIT_PV%%.*}"
+		-DWEBKIT_PATH="/usr/share/bun-webkit/${WEBKIT_PV%%.*}"
 	)
 
 	local abi=$(get_bun_abi)
