@@ -4,9 +4,6 @@
 
 EAPI=8
 
-# TODO package:
-# opentelemetry-exporter-otlp-proto-common
-
 MY_PN="opentelemetry_exporter_otlp_proto_grpc"
 
 DISTUTILS_USE_PEP517="hatchling"
