@@ -14,9 +14,9 @@ inherit distutils-r1 pypi
 KEYWORDS="~amd64"
 S="${WORKDIR}/${MY_PN}-${PV}"
 
-DESCRIPTION="OpenTelemetry Collector Protobuf over HTTP Exporter"
+DESCRIPTION="OpenTelemetry Protobuf encoding"
 HOMEPAGE="
-	https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-http
+	https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
 	https://pypi.org/project/opentelemetry-exporter-otlp-proto-common
 "
 LICENSE="
