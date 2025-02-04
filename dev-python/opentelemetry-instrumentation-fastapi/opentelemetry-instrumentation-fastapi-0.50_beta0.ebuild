@@ -8,6 +8,7 @@ MY_PN="opentelemetry_instrumentation_fastapi"
 MY_PV="${PV/_beta/b}"
 
 DISTUTILS_USE_PEP517="hatchling"
+OPENTELEMETRY_PV="1.29.0"
 PYTHON_COMPAT=( "python3_"{10..12} )
 
 inherit distutils-r1 pypi
@@ -24,14 +25,14 @@ LICENSE="
 	Apache-2.0
 "
 RESTRICT="mirror"
-SLOT="0/$(ver_cut 1-2 ${PV})"
+SLOT="0/${OPENTELEMETRY_PV}"
 IUSE+=" instruments"
 RDEPEND+="
-	>=dev-python/opentelemetry-api-1.12[${PYTHON_USEDEP}]
-	>=dev-python/opentelemetry-instrumentation-0.50_beta0[${PYTHON_USEDEP}]
-	>=dev-python/opentelemetry-instrumentation-asgi-0.50_beta0[${PYTHON_USEDEP}]
-	>=dev-python/opentelemetry-semantic-conventions-0.50_beta0[${PYTHON_USEDEP}]
-	>=dev-python/opentelemetry-util-http-0.50_beta0[${PYTHON_USEDEP}]
+	~dev-python/opentelemetry-api-${OPENTELEMETRY_PV}[${PYTHON_USEDEP}]
+	~dev-python/opentelemetry-instrumentation-${PV}:${SLOT}[${PYTHON_USEDEP}]
+	~dev-python/opentelemetry-instrumentation-asgi-${PV}:${SLOT}[${PYTHON_USEDEP}]
+	~dev-python/opentelemetry-semantic-conventions-${PV}:${SLOT}[${PYTHON_USEDEP}]
+	~dev-python/opentelemetry-util-http-${PV}:${SLOT}[${PYTHON_USEDEP}]
 	instruments? (
 		>=dev-python/fastapi-0.58[${PYTHON_USEDEP}]
 	)

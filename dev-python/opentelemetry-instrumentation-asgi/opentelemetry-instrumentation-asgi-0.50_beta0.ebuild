@@ -8,12 +8,13 @@ MY_PN="opentelemetry_instrumentation_asgi"
 MY_PV="${PV/_beta/b}"
 
 DISTUTILS_USE_PEP517="hatchling"
+OPENTELEMETRY_PV="1.29.0"
 PYTHON_COMPAT=( "python3_"{10..12} )
 
 inherit distutils-r1 pypi
 
 KEYWORDS="~amd64"
-S="${WORKDIR}/${PN}-${PV}"
+S="${WORKDIR}/${MY_PN}-${MY_PV}"
 
 DESCRIPTION="ASGI instrumentation for OpenTelemetry"
 HOMEPAGE="
@@ -24,14 +25,14 @@ LICENSE="
 	Apache-2.0
 "
 RESTRICT="mirror"
-SLOT="0/$(ver_cut 1-2 ${PV})"
+SLOT="0/${OPENTELEMETRY_PV}"
 IUSE+=" instruments"
 RDEPEND+="
 	>=dev-python/asgiref-3.0[${PYTHON_USEDEP}]
-	>=dev-python/opentelemetry-api-1.12[${PYTHON_USEDEP}]
-	>=dev-python/opentelemetry-instrumentation-0.50_beta0[${PYTHON_USEDEP}]
-	>=dev-python/opentelemetry-semantic-conventions-0.50_beta0[${PYTHON_USEDEP}]
-	>=dev-python/opentelemetry-util-http-0.50_beta0[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-api-${OPENTELEMETRY_PV}[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-instrumentation-0.50_beta0:${SLOT}[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-semantic-conventions-0.50_beta0:${SLOT}[${PYTHON_USEDEP}]
+	>=dev-python/opentelemetry-util-http-0.50_beta0:${SLOT}[${PYTHON_USEDEP}]
 	instruments? (
 		>=dev-python/asgiref-3.0[${PYTHON_USEDEP}]
 	)
