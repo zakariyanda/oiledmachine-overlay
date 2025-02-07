@@ -170,7 +170,7 @@ RDEPEND="
 	opencl? (
 		>=virtual/opencl-3
 		>=dev-util/spirv-tools-1.3.231.0
-		dev-libs/libclc[spirv(-)]
+		llvm-core/libclc[spirv(-)]
 		virtual/libelf:0=
 	)
 	vaapi? (
@@ -183,7 +183,7 @@ RDEPEND="
 		video_cards_intel? (
 			amd64? (
 				>=dev-util/spirv-tools-1.3.231.0
-				dev-libs/libclc[spirv(-)]
+				llvm-core/libclc[spirv(-)]
 			)
 		)
 	)
