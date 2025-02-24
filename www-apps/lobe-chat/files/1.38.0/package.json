@@ -175,7 +175,7 @@
     "mammoth": "^1.8.0",
     "modern-screenshot": "^4.4.39",
     "nanoid": "^5.0.7",
-    "next": "14.2.8",
+    "next": "^14.2.8",
     "next-auth": "beta",
     "next-mdx-remote": "^4.4.1",
     "nextjs-toploader": "^3.7.15",
@@ -213,6 +213,7 @@
     "request-filtering-agent": "^2.0.1",
     "resolve-accept-language": "^3.1.8",
     "rtl-detect": "^1.1.2",
+    "segfault-handler": "^1.3.0",
     "semver": "^7.6.3",
     "sharp": "^0.33.5",
     "shiki": "^1.22.0",
@@ -309,7 +310,7 @@
     "vitest": "~1.2.2",
     "vitest-canvas-mock": "^0.3.3"
   },
-  "packageManager": "pnpm@9.15.1",
+  "packageManager": "npm@11.1.0",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
