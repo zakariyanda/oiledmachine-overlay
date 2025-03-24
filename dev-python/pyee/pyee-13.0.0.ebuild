@@ -30,13 +30,31 @@ BDEPEND="
 	dev-python/setuptools-scm[${PYTHON_USEDEP}]
 	dev-python/wheel[${PYTHON_USEDEP}]
 	dev? (
+		>=dev-python/build-1.0.3[${PYTHON_USEDEP}]
+		>=dev-python/flake8-7.0.0[${PYTHON_USEDEP}]
+		>=dev-python/flake8-black-0.3.6[${PYTHON_USEDEP}]
+		>=dev-python/pytest-8.0.1[${PYTHON_USEDEP}]
+		>=dev-python/pytest-asyncio-0.23.5[${PYTHON_USEDEP}]
+		>=dev-python/pytest-trio-0.8.0[${PYTHON_USEDEP}]
+		>=dev-python/black-24.3.0[${PYTHON_USEDEP}]
+		>=dev-python/isort-5.13.2[${PYTHON_USEDEP}]
+		>=dev-python/jupyter-console-6.6.3[${PYTHON_USEDEP}]
+		>=dev-python/mkdocs-1.5.3[${PYTHON_USEDEP}]
+		>=dev-python/mkdocs-include-markdown-plugin-6.0.4[${PYTHON_USEDEP}]
+		>=dev-python/mkdocstrings-0.24.0[${PYTHON_USEDEP},python(+)]
+		>=dev-python/sphinx-7.2.6[${PYTHON_USEDEP}]
+		>=dev-python/toml-0.10.2[${PYTHON_USEDEP}]
+		>=dev-python/tox-4.13.0[${PYTHON_USEDEP}]
 		>=dev-python/trio-0.24.0[${PYTHON_USEDEP}]
+		>=dev-python/trio-typing-0.10.0[${PYTHON_USEDEP}]
+		>=dev-python/twine-5.0.0[${PYTHON_USEDEP}]
 		>=dev-python/twisted-24.7.0[${PYTHON_USEDEP}]
+		>=dev-python/validate-pyproject-0.16[${PYTHON_USEDEP},all(+)]
 	)
 	test? (
 		dev-python/mock[${PYTHON_USEDEP}]
-		dev-python/pytest-asyncio[${PYTHON_USEDEP}]
-		dev-python/pytest-trio[${PYTHON_USEDEP}]
+		>=dev-python/pytest-asyncio-0.23.5[${PYTHON_USEDEP}]
+		>=dev-python/pytest-trio-0.8.0[${PYTHON_USEDEP}]
 	)
 "
 
