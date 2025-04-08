@@ -283,7 +283,7 @@ IUSE+="
 ${ARM_FLAGS[@]}
 ${PPC_FLAGS[@]}
 ${X86_FLAGS[@]}
-bbrv2 build c2tcp cfi +cfs -clang deepcc -debug -dwarf4 -dwarf5 -dwarf-auto
+bbrv2 build c2tcp cfi +cfs -clang deepcc -debug doc -dwarf4 -dwarf5 -dwarf-auto
 -exfat -expoline -gdb +genpatches -genpatches_1510 -lto nest multigen_lru orca
 pgo prjc qt5 +retpoline rock-dkms rt shadowcallstack symlink tresor tresor_prompt
 tresor_sysfs uksm zen-multigen_lru zen-sauce
@@ -782,6 +782,12 @@ DEPEND+="
 BDEPEND+="
 	build? (
 		${CDEPEND}
+	)
+	doc? (
+		$(python_gen_cond_dep '
+			>=dev-python/sphinx-1.7[${PYTHON_USEDEP}]
+			dev-python/sphinx-rtd-theme[${PYTHON_USEDEP}]
+		')
 	)
 "
 
