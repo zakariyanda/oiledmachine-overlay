@@ -5,5 +5,5 @@ EAPI=8
 
 inherit acct-group
 
-DESCRIPTION="A group for lobe-chat"
+DESCRIPTION="A group for Lobe Chat"
 ACCT_GROUP_ID=-1

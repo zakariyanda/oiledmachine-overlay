@@ -5,7 +5,7 @@ EAPI=8
 
 inherit acct-user
 
-DESCRIPTION="A user for lobe-chat"
+DESCRIPTION="A user for Lobe Chat"
 ACCT_USER_ID=-1
 ACCT_USER_HOME=/var/lib/lobe-chat
 ACCT_USER_HOME_PERMS=0700
