@@ -30,9 +30,9 @@ EAPI=8
 # U20
 # For depends see
 # https://github.com/ollama/ollama/blob/main/docs/development.md
-# ROCm:  https://github.com/ollama/ollama/blob/v0.5.12/.github/workflows/test.yaml
-# CUDA:  https://github.com/ollama/ollama/blob/v0.5.12/.github/workflows/release.yaml#L194
-# Hardware support:  https://github.com/ollama/ollama/blob/v0.5.12/docs/gpu.md
+# ROCm:  https://github.com/ollama/ollama/blob/v0.5.13/.github/workflows/test.yaml
+# CUDA:  https://github.com/ollama/ollama/blob/v0.5.13/.github/workflows/release.yaml#L194
+# Hardware support:  https://github.com/ollama/ollama/blob/v0.5.13/docs/gpu.md
 AMDGPU_TARGETS_COMPAT=(
 	gfx900
 	gfx906_xnack_minus
@@ -123,87 +123,52 @@ CUDA_TARGETS_COMPAT=(
 	sm_90a
 )
 LLMS=(
-adens-quran-guide
-agcobra-liberated-qwen1.5-72b
-akx-viking-7b
-alfred ALIENTELLIGENCE-christiancounselor ALIENTELLIGENCE-crisisintervention
-ALIENTELLIGENCE-doomsdayurvivalist
-ALIENTELLIGENCE-enriquecastillorincon ALIENTELLIGENCE-gamemasterroleplaying
-ALIENTELLIGENCE-holybible
-ALIENTELLIGENCE-mentalwellness
-ALIENTELLIGENCE-pcarchitect
-ALIENTELLIGENCE-prayerline
-ALIENTELLIGENCE-sarah
-ALIENTELLIGENCE-sarahv2
-ALIENTELLIGENCE-whiterabbit
-ALIENTELLIGENCE-whiterabbitv2 all-minilm
-Artalius-lixi aya aya-expanse bakllava
-artifish-mlewd-v2.4
-athene-v2
+adens-quran-guide agcobra-liberated-qwen1.5-72b akx-viking-7b alfred
+ALIENTELLIGENCE-christiancounselor ALIENTELLIGENCE-crisisintervention
+ALIENTELLIGENCE-doomsdayurvivalist ALIENTELLIGENCE-enriquecastillorincon
+ALIENTELLIGENCE-gamemasterroleplaying ALIENTELLIGENCE-holybible
+ALIENTELLIGENCE-mentalwellness ALIENTELLIGENCE-pcarchitect
+ALIENTELLIGENCE-prayerline ALIENTELLIGENCE-sarah ALIENTELLIGENCE-sarahv2
+ALIENTELLIGENCE-whiterabbit ALIENTELLIGENCE-whiterabbitv2 all-minilm
+Artalius-lixi aya aya-expanse bakllava artifish-mlewd-v2.4 athene-v2
 benevolentjoker-belial benevolentjoker-bethanygpt benevolentjoker-nsfwmonika
 benevolentjoker-nsfwvanessa benevolentjoker-satan bespoke-minicheck bge-large
-bge-m3 canadiangamer-neena canadiangamer-priya
-captainkyd-whiterabbitneo7b
-chatgph-70b-instruct
-chatgph-gph-main chatgph-medix-ph codebooga
-codegeex4 codegemma codellama codeqwen codestral codeup command-r
-command-r-plus command-r7b command-r7b-arabic dbrx deepscaler deepseek-coder deepseek-coder-v2
-deepseek-llm deepseek-r1 deepseek-v2 deepseek-v2.5 deepseek-v3 disinfozone-telos dolphin-llama3
-dolphin-mistral dolphin-mixtral dolphin-phi dolphin3 dolphincoder duckdb-nsql
-ehartford-theprofessor
-eramax-aura_v3 everythinglm falcon falcon2 falcon3 firefunction-v2 gemma gemma2 glm4
-exaone3.5
-fixt-home-3b-v3
-fixt-home-3b-v2
-goliath granite-code
-granite-embedding
-granite3-dense
-granite3.1-dense
-granite3-guardian
-granite3-moe
-granite3.1-moe
-granite3.2-vision
-hemanth-chessplayer
-hermes3
-hookingai-monah-8b
-internlm2 jimscard-adult-film-screenwriter-nsfw
-jimscard-whiterabbit-neo
-joefamous-grok-1
-leeplenty-lumimaid-v0.2
-llama-guard3 llama-pro llama2 llama2-chinese llama2-uncensored llama3
-llama3-chatqa llama3-gradient llama3-groq-tool-use llama3.1 llama3.2 llama3.2-vision llama3.3 llava
-llava-llama3 llava-phi3 magicoder mannix-replete-adapted-llama3-8b
-mannix-llamax3-8b-alpaca
-mannix-smaug-qwen2-72b
-mannix-replete-coder-llama3-8b
-marco-o1
-mathstral meditron medllama2 megadolphin
-minicpm-v mistral mistral-large mistral-nemo mistral-openorca mistral-small
-mistrallite mixtral monotykamary-whiterabbitneo-v1.5a
-moondream
-mxbai-embed-large nemotron nemotron-mini
-neural-chat nexusraven nomic-embed-text notus notux nous-hermes nous-hermes2
-nous-hermes2-mixtral nqduc-gemsura nqduc-mixsura nqduc-mixsura-sft nuextract olmo2
-open-orca-platypus2 openchat opencoder openhermes openthinker orca-mini
-orca2 paraphrase-multilingual partai-dorna-llama3 phi phi3 phi3.5 phi4 phi4-mini
-phind-codellama qwen qwen2
-qwen2-math qwen2.5 qwen2.5-coder qwq r1-1776 reader-lm reefer-her2 reefer-minimonica reefer-monica
-reflection
-rfc-whiterabbitneo
-rouge-replete-coder-qwen2-1.5b
-sailor2
-samantha-mistral
-sammcj-smaug-mixtral-v0.1
-savethedoctor-whiterabbitneo13bq8_0
-shieldgemma smallthinker smollm snowflake-arctic-embed snowflake-arctic-embed2 solar solar-pro
-sparksammy-samantha sparksammy-samantha-3.1 sparksammy-samantha-eggplant
-sparksammy-samantha-v3-uncensored sparksammy-tinysam-goog
-sparksammy-tinysam-msft sqlcoder stable-beluga stable-code stablelm-zephyr
-stablelm2 starcoder starcoder2 starling-lm themanofrod-travel-agent
-tinydolphin tinyllama tulu3 vicuna
-wizard-math wizard-vicuna wizard-vicuna-uncensored wizardcoder wizardlm
-wizardlm-uncensored wizardlm2 xwinlm yarn-llama2 yarn-mistral yi yi-coder
-zephyr
+bge-m3 canadiangamer-neena canadiangamer-priya captainkyd-whiterabbitneo7b
+chatgph-70b-instruct chatgph-gph-main chatgph-medix-ph codebooga codegeex4
+codegemma codellama codeqwen codestral codeup command-r command-r-plus
+command-r7b command-r7b-arabic dbrx deepscaler deepseek-coder deepseek-coder-v2
+deepseek-llm deepseek-r1 deepseek-v2 deepseek-v2.5 deepseek-v3 disinfozone-telos
+dolphin-llama3 dolphin-mistral dolphin-mixtral dolphin-phi dolphin3 dolphincoder
+duckdb-nsql ehartford-theprofessor eramax-aura_v3 everythinglm falcon falcon2
+falcon3 firefunction-v2 gemma gemma2 glm4 exaone3.5 fixt-home-3b-v3
+fixt-home-3b-v2 goliath granite-code granite-embedding granite3-dense
+granite3.1-dense granite3-guardian granite3-moe granite3.1-moe granite3.2-vision
+hemanth-chessplayer hermes3 hookingai-monah-8b internlm2
+jimscard-adult-film-screenwriter-nsfw jimscard-whiterabbit-neo joefamous-grok-1
+leeplenty-lumimaid-v0.2 llama-guard3 llama-pro llama2 llama2-chinese
+llama2-uncensored llama3 llama3-chatqa llama3-gradient llama3-groq-tool-use
+llama3.1 llama3.2 llama3.2-vision llama3.3 llava llava-llama3 llava-phi3
+magicoder mannix-replete-adapted-llama3-8b mannix-llamax3-8b-alpaca
+mannix-smaug-qwen2-72b mannix-replete-coder-llama3-8b marco-o1 mathstral
+meditron medllama2 megadolphin minicpm-v mistral mistral-large mistral-nemo
+mistral-openorca mistral-small mistrallite mixtral
+monotykamary-whiterabbitneo-v1.5a moondream mxbai-embed-large nemotron
+nemotron-mini neural-chat nexusraven nomic-embed-text notus notux nous-hermes
+nous-hermes2 nous-hermes2-mixtral nqduc-gemsura nqduc-mixsura nqduc-mixsura-sft
+nuextract olmo2 open-orca-platypus2 openchat opencoder openhermes openthinker
+orca-mini orca2 paraphrase-multilingual partai-dorna-llama3 phi phi3 phi3.5 phi4
+phi4-mini phind-codellama qwen qwen2 qwen2-math qwen2.5 qwen2.5-coder qwq
+r1-1776 reader-lm reefer-her2 reefer-minimonica reefer-monica reflection
+rfc-whiterabbitneo rouge-replete-coder-qwen2-1.5b sailor2 samantha-mistral
+sammcj-smaug-mixtral-v0.1 savethedoctor-whiterabbitneo13bq8_0 shieldgemma
+smallthinker smollm snowflake-arctic-embed snowflake-arctic-embed2 solar
+solar-pro sparksammy-samantha sparksammy-samantha-3.1
+sparksammy-samantha-eggplant sparksammy-samantha-v3-uncensored
+sparksammy-tinysam-goog sparksammy-tinysam-msft sqlcoder stable-beluga
+stable-code stablelm-zephyr stablelm2 starcoder starcoder2 starling-lm
+themanofrod-travel-agent tinydolphin tinyllama tulu3 vicuna wizard-math
+wizard-vicuna wizard-vicuna-uncensored wizardcoder wizardlm wizardlm-uncensored
+wizardlm2 xwinlm yarn-llama2 yarn-mistral yi yi-coder zephyr
 )
 LLVM_COMPAT=( 17 )
 #
@@ -2232,6 +2197,7 @@ LLM_LICENSES="
 		Apache-2.0
 	)
 	ollama_llms_mistral-small? (
+		Apache-2.0
 		MRL-0.1.md
 	)
 	ollama_llms_mistrallite? (
@@ -3850,7 +3816,7 @@ build_new_runner_cpu() {
 	export OLLAMA_SKIP_CPU_RUNNER_AVX2=1
 
 	# See also
-	# https://github.com/ollama/ollama/blob/v0.5.12/llama/llama.go
+	# https://github.com/ollama/ollama/blob/v0.5.13/llama/llama.go
 	local args=(
 		-p $(get_makeopts_jobs)
 		-x
@@ -3914,17 +3880,19 @@ einfo "CUSTOM_CPU_FLAGS:  ${CUSTOM_CPU_FLAGS}"
 einfo "Building CPU runner"
 	#emake cpu
 	cmake \
-		--preset 'CPU' \
+		--preset "CPU" \
+		-DCMAKE_HIP_COMPILER="" \
 		-DCMAKE_VERBOSE_MAKEFILE=ON \
 		|| die
 	cmake \
 		--build \
-		--preset 'CPU' \
+		--preset "CPU" \
+		-DCMAKE_HIP_COMPILER="" \
 		-DCMAKE_VERBOSE_MAKEFILE=ON \
 		|| die
 	cmake \
-		--install build \
-		--component CPU \
+		--install "build" \
+		--component "CPU" \
 		--strip \
 		|| die
 
@@ -3954,7 +3922,7 @@ build_new_runner_gpu() {
 	export OLLAMA_SKIP_CPU_RUNNER=1
 
 	# See also
-	# https://github.com/ollama/ollama/blob/v0.5.12/llama/llama.go
+	# https://github.com/ollama/ollama/blob/v0.5.13/llama/llama.go
 	local args=(
 		-p $(get_makeopts_jobs)
 		-x
@@ -4047,34 +4015,38 @@ einfo "LDFLAGS: ${LDFLAGS}"
 einfo "Building for CUDA v12"
 #			emake cuda_v12
 			cmake \
-				--preset 'CUDA 12' \
+				--preset "CUDA 12" \
+				-DCMAKE_HIP_COMPILER="" \
 				-DCMAKE_VERBOSE_MAKEFILE=ON \
 				|| die
 			cmake \
 				--build \
-				--preset 'CUDA 12' \
+				--preset "CUDA 12" \
+				-DCMAKE_HIP_COMPILER="" \
 				-DCMAKE_VERBOSE_MAKEFILE=ON \
 				|| die
 			cmake \
-				--install build \
-				--component CUDA \
+				--install "build" \
+				--component "CUDA" \
 				--strip \
 				|| die
 		elif has_version "=dev-util/nvidia-cuda-toolkit-11*" ; then
 einfo "Building for CUDA v11"
 #			emake cuda_v11
 			cmake \
-				--preset 'CUDA 11' \
+				--preset "CUDA 11" \
+				-DCMAKE_HIP_COMPILER="" \
 				-DCMAKE_VERBOSE_MAKEFILE=ON \
 				|| die
 			cmake \
 				--build \
-				--preset 'CUDA 11' \
+				--preset "CUDA 11" \
+				-DCMAKE_HIP_COMPILER="" \
 				-DCMAKE_VERBOSE_MAKEFILE=ON \
 				|| die
 			cmake \
-				--install build \
-				--component CUDA \
+				--install "build" \
+				--component "CUDA" \
 				--strip \
 				|| die
 		fi
@@ -4082,17 +4054,17 @@ einfo "Building for CUDA v11"
 einfo "Building for ROCm"
 #		emake rocm
 		cmake \
-			--preset 'ROCm 6' \
+			--preset "ROCm 6" \
 			-DCMAKE_VERBOSE_MAKEFILE=ON \
 			|| die
 		cmake \
 			--build \
-			--preset 'ROCm 6' \
+			--preset "ROCm 6" \
 			-DCMAKE_VERBOSE_MAKEFILE=ON \
 			|| die
 		cmake \
-			--install build \
-			--component HIP \
+			--install "build" \
+			--component "HIP" \
 			--strip \
 			|| die
 	fi
