@@ -31,7 +31,7 @@ CUDA_TARGETS_COMPAT=(
 	sm_90
 )
 LLVM_SLOT="${PV%%.*}"
-PYTHON_COMPAT=( "python3_"{10..13} )
+PYTHON_COMPAT=( "python3_11" )
 
 inherit llvm-ebuilds
 

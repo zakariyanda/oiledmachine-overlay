@@ -22,7 +22,7 @@ _llvm_set_globals
 unset -f _llvm_set_globals
 
 LLVM_SLOT=${PV%%.*}
-PYTHON_COMPAT=( python3_{10..12} )
+PYTHON_COMPAT=( "python3_11" )
 
 inherit flag-o-matic cmake-multilib linux-info llvm llvm.org
 inherit python-single-r1 toolchain-funcs

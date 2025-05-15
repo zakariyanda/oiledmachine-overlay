@@ -31,7 +31,7 @@ LLVM_COMPONENTS=(
 	"cmake"
 )
 LLVM_MAX_SLOT=${PV%%.*}
-PYTHON_COMPAT=( "python3_"{10..12} )
+PYTHON_COMPAT=( "python3_11" )
 
 inherit cmake-multilib flag-o-matic llvm.org llvm-utils python-any-r1 toolchain-funcs
 
@@ -57,9 +57,9 @@ RESTRICT="
 "
 SLOT="0"
 IUSE+="
+${LLVM_EBUILDS_LLVM18_REVISION}
 hardened +libcxxabi +static-libs test +threads
 ebuild_revision_12
-${LLVM_EBUILDS_LLVM18_REVISION}
 "
 RDEPEND="
 	!libcxxabi? (
@@ -384,7 +384,7 @@ einfo
 	# We're using our own mechanism for generating linker scripts.
 		-DLIBCXX_ENABLE_ABI_LINKER_SCRIPT=OFF
 		-DLIBCXX_ENABLE_THREADS=$(usex threads)
-		-DLIBCXX_HAS_MUSL_LIBC=$(usex elibc_musl)
+		-DLIBCXX_HAS_MUSL_LIBC=$(llvm_cmake_use_musl)
 		-DLIBCXX_INCLUDE_BENCHMARKS=OFF
 		-DLIBCXX_INCLUDE_TESTS=$(usex test)
 		-DLIBCXX_USE_COMPILER_RT=${use_compiler_rt}

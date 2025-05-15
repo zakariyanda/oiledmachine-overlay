@@ -21,7 +21,7 @@ llvm_ebuilds_message "${PV%%.*}" "_llvm_set_globals"
 _llvm_set_globals
 unset -f _llvm_set_globals
 
-PYTHON_COMPAT=( "python3_"{10..12} )
+PYTHON_COMPAT=( "python3_11" )
 
 inherit cmake-multilib flag-o-matic llvm.org llvm-utils python-any-r1
 inherit toolchain-funcs
@@ -158,7 +158,7 @@ multilib_src_configure() {
 			-DLIBCXX_ENABLE_STATIC=ON
 			-DLIBCXX_CXX_ABI=libcxxabi
 			-DLIBCXX_ENABLE_ABI_LINKER_SCRIPT=OFF
-			-DLIBCXX_HAS_MUSL_LIBC=$(usex elibc_musl)
+			-DLIBCXX_HAS_MUSL_LIBC=$(llvm_cmake_use_musl)
 			-DLIBCXX_HAS_GCC_S_LIB=OFF
 			-DLIBCXX_INCLUDE_TESTS=OFF
 			-DLIBCXX_INCLUDE_BENCHMARKS=OFF

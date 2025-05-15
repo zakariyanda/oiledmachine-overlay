@@ -22,7 +22,7 @@ llvm_ebuilds_message "${PV%%.*}" "_llvm_set_globals"
 _llvm_set_globals
 unset -f _llvm_set_globals
 
-PYTHON_COMPAT=( "python3_"{10..13} )
+PYTHON_COMPAT=( "python3_11" )
 
 inherit check-reqs cmake flag-o-matic linux-info llvm.org llvm-utils python-any-r1
 
@@ -42,10 +42,10 @@ LICENSE="
 "
 SLOT="${LLVM_MAJOR}"
 IUSE+="
+${LLVM_EBUILDS_LLVM18_REVISION}
 +abi_x86_32 abi_x86_64 +clang +debug hexagon +libfuzzer +memprof +orc +profile
 test +xray
 ebuild_revision_9
-${LLVM_EBUILDS_LLVM18_REVISION}
 "
 # sanitizer targets, keep in sync with config-ix.cmake
 # NB: ubsan, scudo deliberately match two entries
