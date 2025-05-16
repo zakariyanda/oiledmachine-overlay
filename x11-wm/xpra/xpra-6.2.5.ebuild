@@ -17,7 +17,7 @@ DISTUTILS_USE_PEP517="setuptools"
 PATENT_STATUS_IUSE=(
 	patent_status_nonfree
 )
-PYTHON_COMPAT=( "python3_"{11,12} )
+PYTHON_COMPAT=( "python3_12" ) # See .github/workflows/build.yml
 
 inherit cflags-hardened cuda distutils-r1 flag-o-matic linux-info prefix
 inherit tmpfiles udev user-info xdg
@@ -71,16 +71,16 @@ ${CUDA_TARGETS_COMPAT[@]/#/cuda_targets_}
 ${GSTREAMER_IUSE[@]}
 ${PATENT_STATUS_IUSE[@]}
 
-aes amf appindicator +audio +avahi avif brotli cityhash +client +clipboard cpu-percent
-+csc_cython csc_libyuv cuda +cuda_rebuild +cups cups-forwarding +cython
--cythonize-more +dbus +doc -drm evdi firejail gnome-shell +gtk3 gssapi
+aes amf appindicator +audio +avahi avif brotli -cityhash +client +clipboard
+cpu-percent +csc_cython csc_libyuv cuda +cuda_rebuild +cups cups-forwarding
++cython -cythonize-more +dbus +doc -drm evdi firejail gnome-shell +gtk3 gssapi
 html5-client html5_gzip html5_brotli +http ibus jpeg kerberos +keyboard-layout
-keycloak ldap ldap3 +lz4 lzo +mdns mysql +netdev +notifications -nvdec nvenc nvfbc
-nvjpeg +opengl +openh264 openrc osmesa otp +pam pinentry png proc +proxy pyinotify
-qrencode +quic -qt6 -rencode +rencodeplus +rfb sd_listen selinux +server +socks
-sound-forwarding spng sql sqlite +ssh sshpass +ssl systemd +tcp-wrappers test tiff
-u2f -uinput +v4l2 vaapi vpx vsock -wayland +webcam webcam-forwarding webp
-+websockets +X x264 +xdg +xinput yaml zeroconf zlib
+keycloak ldap ldap3 +lz4 lzo +mdns mysql +netdev +notifications -nvdec nvenc
+nvfbc nvjpeg +opengl +openh264 openrc osmesa otp +pam pinentry png proc +proxy
+pyinotify qrencode +quic -qt6 -rencode +rencodeplus +rfb sd_listen selinux
++server +socks sound-forwarding spng sql sqlite +ssh sshpass +ssl systemd
++tcp-wrappers test tiff u2f -uinput +v4l2 vaapi vpx vsock -wayland +webcam
+webcam-forwarding webp +websockets +X x264 +xdg +xinput yaml zeroconf zlib
 
 ebuild_revision_3
 "
@@ -1002,8 +1002,12 @@ eerror
 	if use gtk3 ; then
 		DISTUTILS_ARGS+=(
 			--with-gtk3
-			--with-gtk_x11
 		)
+		if use X ; then
+			DISTUTILS_ARGS+=(
+				--with-gtk_x11
+			)
+		fi
 	else
 		DISTUTILS_ARGS+=(
 			--without-gtk3
