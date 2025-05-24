@@ -81,7 +81,7 @@ ROCPROFILER_6_2_AMDGPU_TARGETS_COMPAT=(
 ROCPROFILER_6_2_AMDGPU_USEDEP=$(gen_x_usedep "ROCPROFILER_6_2_AMDGPU_TARGETS_COMPAT")
 
 MIGRAPHX_6_2_AMDGPU_TARGETS_COMPAT=(
-# See https://github.com/ROCm/AMDMIGraphX/blob/rocm-6.1.2/Jenkinsfile
+# See https://github.com/ROCm/AMDMIGraphX/blob/rocm-6.2.4/Jenkinsfile
 	gfx906
 	gfx908
 	gfx90a
@@ -93,7 +93,7 @@ MIGRAPHX_6_2_AMDGPU_TARGETS_COMPAT=(
 MIGRAPHX_6_2_AMDGPU_USEDEP=$(gen_x_usedep "MIGRAPHX_6_2_AMDGPU_TARGETS_COMPAT")
 
 COMPOSABLE_KERNEL_6_2_AMDGPU_TARGETS_COMPAT=(
-# https://github.com/ROCm/composable_kernel/blob/rocm-6.1.2/include/ck/ck.hpp#L48
+# https://github.com/ROCm/composable_kernel/blob/rocm-6.2.4/include/ck/ck.hpp#L48
 	gfx803
 	gfx900
 	gfx906
@@ -159,7 +159,7 @@ HIPTENSOR_6_2_AMDGPU_TARGETS_COMPAT=(
 HIPTENSOR_6_2_AMDGPU_USEDEP=$(gen_x_usedep "HIPTENSOR_6_2_AMDGPU_TARGETS_COMPAT")
 
 MIOPEN_6_2_AMDGPU_TARGETS_COMPAT=(
-# https://github.com/ROCm/MIOpen/blob/rocm-6.2.0/test/CMakeLists.txt#L121
+# https://github.com/ROCm/MIOpen/blob/rocm-6.2.4/test/CMakeLists.txt#L121
 	gfx803
 	gfx900
 	gfx906
