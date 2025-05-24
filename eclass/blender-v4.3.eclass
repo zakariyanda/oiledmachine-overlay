@@ -19,25 +19,25 @@
 # the multiple LLVM bug.
 
 # For versioning see:
-# https://github.com/blender/blender/blob/v4.3.1/source/blender/blenkernel/BKE_blender_version.h
+# https://github.com/blender/blender/blob/v4.3.2/source/blender/blenkernel/BKE_blender_version.h
 
 # Keep dates and links updated to speed up releases and decrease maintenance time cost.
 # No need to look past those dates.
 
 # Last change was Nov 3, 2024 for:
-# https://github.com/blender/blender/blob/v4.3.1/build_files/build_environment/install_linux_packages.py
+# https://github.com/blender/blender/blob/v4.3.2/build_files/build_environment/install_linux_packages.py
 
 # Last change was Sep 24, 2024 for:
-# https://github.com/blender/blender/blob/v4.3.1/build_files/cmake/config/blender_release.cmake
+# https://github.com/blender/blender/blob/v4.3.2/build_files/cmake/config/blender_release.cmake
 # used for REQUIRED_USE section.
 
 # Last change was Oct 18, 2024 for:
-# https://github.com/blender/blender/blob/v4.3.1/build_files/build_environment/cmake/versions.cmake
+# https://github.com/blender/blender/blob/v4.3.2/build_files/build_environment/cmake/versions.cmake
 # used for *DEPENDs.
 
-# HIP:  https://github.com/blender/blender/blob/v4.3.1/intern/cycles/cmake/external_libs.cmake#L47
+# HIP:  https://github.com/blender/blender/blob/v4.3.2/intern/cycles/cmake/external_libs.cmake#L47
 
-# GPU lib versions:  https://github.com/blender/blender/blob/v4.3.1/build_files/config/pipeline_config.yaml
+# GPU lib versions:  https://github.com/blender/blender/blob/v4.3.2/build_files/config/pipeline_config.yaml
 
 # dependency version requirements see
 # build_files/build_environment/cmake/versions.cmake
@@ -71,7 +71,7 @@ CPU_FLAGS_3_3=(
 CXXABI_VER=17 # Linux builds should be gnu11, but in Win builds it is c++17
 
 # For max and min package versions see link below. \
-# https://github.com/blender/blender/blob/v4.3.1/build_files/build_environment/install_linux_packages.py
+# https://github.com/blender/blender/blob/v4.3.2/build_files/build_environment/install_linux_packages.py
 # Ebuild will disable patented codecs by default, but upstream enables by default.
 FFMPEG_IUSE+="
 	+jpeg2k libaom +mp3 +opus rav1e svt-av1 +theora +vorbis +vpx webm +webp x264 x265 +xvid
@@ -95,7 +95,7 @@ PATENT_STATUS_IUSE=(
 )
 
 # For the max exclusive Python supported (and others), see \
-# https://github.com/blender/blender/blob/v4.3.1/build_files/build_environment/install_linux_packages.py#L693 \
+# https://github.com/blender/blender/blob/v4.3.2/build_files/build_environment/install_linux_packages.py#L693 \
 PYTHON_COMPAT=( "python3_"{11,12} ) # <= 3.12.
 
 BOOST_PV="1.82"
@@ -141,7 +141,7 @@ OPTIX_RAYTRACE_TARGETS=(
 )
 
 AMDGPU_TARGETS_COMPAT=(
-# https://github.com/blender/blender/blob/v4.3.1/CMakeLists.txt#L699
+# https://github.com/blender/blender/blob/v4.3.2/CMakeLists.txt#L699
 	gfx900
 	gfx902
 	gfx90c
@@ -294,7 +294,7 @@ LICENSE+="
 	)
 
 "
-# ( all-rights-reserved Apache-2.0 ) - blender-4.3.1/extern/mantaflow/LICENSE
+# ( all-rights-reserved Apache-2.0 ) - blender-4.3.2/extern/mantaflow/LICENSE
 # ( all-rights-reserved Apache-2.0 )
 #   ( all-rights-reserved MIT )
 #   ( all-rights-reserved || ( BSD GPL-2 ) )
@@ -315,28 +315,28 @@ LICENSE+="
 #   public-domain
 #   UoI-NCSA
 #   ZLIB
-#   - blender-4.3.1/release/license/THIRD-PARTY-LICENSES.txt
-# all-rights-reserved MIT - blender-4.3.1/extern/vulkan_memory_allocator/LICENSE.txt
-# Apache-2.0 - blender-4.3.1/intern/cycles/doc/license/Apache2-license.txt
-# Apache-2.0 - blender-4.3.1/extern/cuew/LICENSE
-# Apache-2.0 BSD BSD-2 GPL-2.0+ GPL-3.0+ LGPL-2.1+ MIT MPL-2.0 ZLIB - blender-4.3.1/doc/license/SPDX-license-identifiers.txt
-# Apache-2.0 BSD MIT ZLIB - blender-4.3.1/intern/cycles/doc/license/SPDX-license-identifiers.txt
-# BL - blender-4.3.1/doc/license/BL-license.txt
-# Boost-1.0 - blender-4.3.1/extern/quadriflow/3rd/lemon-1.3.1/LICENSE
-# BSD - blender-4.3.1/intern/cycles/doc/license/BSD-3-Clause-license.txt
-# BSD-2.0 - blender-4.3.1/extern/xxhash/LICENSE
-# BSD custom - blender-4.3.1/extern/quadriflow/LICENSE.txt
+#   - blender-4.3.2/release/license/THIRD-PARTY-LICENSES.txt
+# all-rights-reserved MIT - blender-4.3.2/extern/vulkan_memory_allocator/LICENSE.txt
+# Apache-2.0 - blender-4.3.2/intern/cycles/doc/license/Apache2-license.txt
+# Apache-2.0 - blender-4.3.2/extern/cuew/LICENSE
+# Apache-2.0 BSD BSD-2 GPL-2.0+ GPL-3.0+ LGPL-2.1+ MIT MPL-2.0 ZLIB - blender-4.3.2/doc/license/SPDX-license-identifiers.txt
+# Apache-2.0 BSD MIT ZLIB - blender-4.3.2/intern/cycles/doc/license/SPDX-license-identifiers.txt
+# BL - blender-4.3.2/doc/license/BL-license.txt
+# Boost-1.0 - blender-4.3.2/extern/quadriflow/3rd/lemon-1.3.1/LICENSE
+# BSD - blender-4.3.2/intern/cycles/doc/license/BSD-3-Clause-license.txt
+# BSD-2.0 - blender-4.3.2/extern/xxhash/LICENSE
+# BSD custom - blender-4.3.2/extern/quadriflow/LICENSE.txt
 # CC-BY-4.0 - The splash screen chosen license is found in https://www.blender.org/download/demo-files/ )
-# CC0-1.0 - blender-4.3.1/release/datafiles/studiolights/world/license.txt
-# custom MIT - blender-4.3.1/extern/fmtlib/LICENSE.rst
-# GPL-2+ - blender-4.3.1/tools/check_source/check_licenses.py
-# GPL-2.0 - blender-4.3.1/release/license/GPL-license.txt
-# GPL-3.0 - blender-4.3.1/doc/license/GPL3-license.txt
-# LGPL-2.1 - ./blender-4.3.1/doc/license/LGPL2.1-license.txt
-# MIT - blender-4.3.1/intern/cycles/doc/license/MIT-license.txt
-# ZLIB - blender-4.3.1/intern/cycles/doc/license/Zlib-license.txt
-# ZLIB - blender-4.3.1/doc/license/Zlib-license.txt
-# || ( CC0-1.0 public-domain ) - blender-4.3.1/release/datafiles/studiolights/matcap/license.txt
+# CC0-1.0 - blender-4.3.2/release/datafiles/studiolights/world/license.txt
+# custom MIT - blender-4.3.2/extern/fmtlib/LICENSE.rst
+# GPL-2+ - blender-4.3.2/tools/check_source/check_licenses.py
+# GPL-2.0 - blender-4.3.2/release/license/GPL-license.txt
+# GPL-3.0 - blender-4.3.2/doc/license/GPL3-license.txt
+# LGPL-2.1 - ./blender-4.3.2/doc/license/LGPL2.1-license.txt
+# MIT - blender-4.3.2/intern/cycles/doc/license/MIT-license.txt
+# ZLIB - blender-4.3.2/intern/cycles/doc/license/Zlib-license.txt
+# ZLIB - blender-4.3.2/doc/license/Zlib-license.txt
+# || ( CC0-1.0 public-domain ) - blender-4.3.2/release/datafiles/studiolights/matcap/license.txt
 # The distro's Apache-2.0 license template does not contain all rights reserved.
 # The distro's GPL-2 license template does not contain all rights reserved.
 # The distro's MIT license template does not contain all rights reserved.
@@ -719,10 +719,13 @@ PATENT_STATUS_RDEPEND="
 "
 RDEPEND+="
 	$(python_gen_cond_dep '
+		(
+			>=dev-python/numpy-1.24.3[${PYTHON_USEDEP}]
+			<dev-python/numpy-2[${PYTHON_USEDEP}]
+		)
 		>=dev-python/certifi-2021.10.8[${PYTHON_USEDEP}]
 		>=dev-python/charset-normalizer-2.0.6[${PYTHON_USEDEP}]
 		>=dev-python/idna-3.2[${PYTHON_USEDEP}]
-		>=dev-python/numpy-1.24.3[${PYTHON_USEDEP}]
 		>=dev-python/pybind11-2.10.1[${PYTHON_USEDEP}]
 		>=dev-python/requests-2.26.0[${PYTHON_USEDEP}]
 		>=dev-python/urllib3-1.26.7[${PYTHON_USEDEP}]
@@ -1044,7 +1047,7 @@ RDEPEND+="
 	)
 	release? (
 		>=media-libs/freetype-${FREETYPE_PV}[brotli,bzip2,harfbuzz,png]
-		media-libs/harfbuzz[truetype]
+		>=media-libs/harfbuzz-5.1.0[truetype]
 	)
 	rocm? (
 		rocm_5_7? (
@@ -1294,7 +1297,7 @@ ewarn
 			export ROCM_SLOT="5.7"
 			export ROCM_VERSION="${HIP_5_7_VERSION}"
 		else
-# See https://github.com/blender/blender/blob/v4.3.1/build_files/config/pipeline_config.yaml
+# See https://github.com/blender/blender/blob/v4.3.2/build_files/config/pipeline_config.yaml
 eerror
 eerror "Only rocm_5_7 supported."
 eerror
@@ -1652,7 +1655,7 @@ eerror
 	fi
 
 # For details see,
-# https://github.com/blender/blender/tree/v4.3.1/build_files/cmake/config
+# https://github.com/blender/blender/tree/v4.3.2/build_files/cmake/config
 	if [[ "${impl}" == "build_creator" \
 		|| "${impl}" == "build_headless" ]] ; then
 		mycmakeargs+=(
