@@ -1955,7 +1955,7 @@ eerror
 
 pkg_setup() {
 ewarn
-ewarn "This ebuild is under maintenance."
+ewarn "This ebuild is the production version but under maintenance."
 ewarn "This ebuild may fail to build/link."
 ewarn "Dav1d may fail to link."
 ewarn "Do one of the following until it is fixed..."
