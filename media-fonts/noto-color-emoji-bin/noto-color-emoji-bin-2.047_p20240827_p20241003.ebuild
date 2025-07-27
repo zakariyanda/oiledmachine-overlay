@@ -3,7 +3,10 @@
 
 EAPI=8
 
-# See NotoColorEmoji.tmpl.ttx.tmpl for versioning at
+# Versioning:
+# <tagged release>_p<date in NotoColorEmoji.tmpl.ttx.tmpl>_p<tagged data or commit date>
+
+# See NotoColorEmoji.tmpl.ttx.tmpl for versioning at col = 2 (0-based index)
 # <namerecord nameID="5" platformID="3" platEncID="1" langID="0x409">
 
 inherit font
