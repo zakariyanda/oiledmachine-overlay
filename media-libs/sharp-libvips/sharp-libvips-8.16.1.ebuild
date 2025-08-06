@@ -516,7 +516,7 @@ https://gist.github.com/kleisauke/284d685efa00908da99ea6afbaaf39ae/raw/936a6b801
 https://gitlab.gnome.org/GNOME/libxml2/-/commit/88732cae7d6031b2fa216faa3dd542681b385117.patch -> ${P}-88732cae7d6031b2fa216faa3dd542681b385117.patch
 https://gist.githubusercontent.com/lovell/313a6901e9db1bf285f2a1f1180499e4/raw/3988223c7dfa4d22745d9392034b0117abef1446/libvips-cpp-soversion.patch -> ${P}-libvips-cpp-soversion.patch
 https://github.com/libvips/build-win64-mxe/raw/v${VERSION_VIPS}/build/patches/vips-8-heifsave-disable-hbr-support.patch -> ${P}-vips-8-heifsave-disable-hbr-support.patch
-https://raw.githubusercontent.com/lovell/sharp-libvips/main/THIRD-PARTY-NOTICES.md -> ${P}-THIRD-PARTY-NOTICES.md
+https://raw.githubusercontent.com/lovell/sharp-libvips/refs/tags/v${PV}/THIRD-PARTY-NOTICES.md -> ${P}-THIRD-PARTY-NOTICES.md
 "
 
 DESCRIPTION="libvips static build for sharp, matching sharp-libvips"
