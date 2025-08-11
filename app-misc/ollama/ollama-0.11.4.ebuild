@@ -2651,7 +2651,7 @@ ${LLVM_COMPAT[@]/#/llvm_slot_}
 ${ROCM_IUSE[@]}
 blis chroot cuda debug emoji flash lapack mkl openblas openrc rocm
 sandbox systemd unrestrict video_cards_intel
-ebuild_revision_78
+ebuild_revision_79
 "
 gen_rocm_required_use() {
 	local s
@@ -2791,13 +2791,6 @@ RDEPEND="
 IDEPEND="
 	${RDEPEND}
 "
-# The CUDA 11 requirement is relaxed.  Upstream tests with 11.3, 12.4.
-CUDA_11_8_BDEPEND="
-	(
-		=dev-util/nvidia-cuda-toolkit-11.8*
-		=sys-devel/gcc-11*[cxx]
-	)
-"
 CUDA_12_8_BDEPEND="
 	(
 		=dev-util/nvidia-cuda-toolkit-12.8*
@@ -2906,7 +2899,7 @@ BDEPEND="
 		>=dev-go/protoc-gen-go-grpc-1.5.1
 		dev-go/protoc-gen-go-grpc:=
 	)
-	>=dev-build/cmake-3.24
+	>=dev-build/cmake-3.31.2
 	>=dev-lang/go-1.24.0
 	>=sys-devel/gcc-11.4.0
 	app-arch/pigz
@@ -2922,67 +2915,56 @@ BDEPEND="
 	cuda? (
 		cuda_targets_sm_50? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
 		cuda_targets_sm_52? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
 		cuda_targets_sm_60? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
 		cuda_targets_sm_61? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
 		cuda_targets_sm_70? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
 		cuda_targets_sm_75? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
 		cuda_targets_sm_80? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
 		cuda_targets_sm_86? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
 		cuda_targets_sm_89? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
 		cuda_targets_sm_90? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
 		cuda_targets_sm_90? (
 			|| (
-				${CUDA_11_8_BDEPEND}
 				${CUDA_12_8_BDEPEND}
 			)
 		)
