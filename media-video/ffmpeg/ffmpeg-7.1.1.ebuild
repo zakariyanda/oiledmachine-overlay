@@ -1614,8 +1614,8 @@ verify_subslot() {
 eerror
 eerror "Subslot inconsistency"
 eerror
-eerror $(printf "%30s : %-s" "Actual subslot" "${FFMPEG_SUBSLOT}")
-eerror $(printf "%30s : %-s" "Expected subslot" "${actual_subslot}")
+eerror $(printf "%30s : %-s" "Actual subslot" "${actual_subslot}")
+eerror $(printf "%30s : %-s" "Expected subslot" "${FFMPEG_SUBSLOT}")
 eerror
 		die
 	fi
