@@ -11,6 +11,7 @@ ANDROID_SDK_VER="35" # From tarball, see src_configure
 CLANG_PV_EMSCRIPTEN="21.0.0git (0f0079c29da4b4d5bbd43dced1db9ad6c6d11008)" # From CI logs
 DOTNET_SDK_PV="8.0.19" # From CI logs
 EMSCRIPTEN_PV="4.0.11" # Based on CI logs for this release.  U24
+EMSCRIPTEN_NODE_PV="22.16.0"
 JDK_PV="17.0.16" # From CI logs
 MINGW_PV="14.2.1" # From binary inspection
 NDK_PV="28.1" # From CI logs
@@ -26,7 +27,7 @@ BROWSERS_MIN_VER="Chrome 85, Firefox 79, Safari 15"
 IOS_MIN_VER="12.0" # From -miphoneos-version-min=
 LINUX_MIN_VER="D12, U22, F36" # Based on CI image and GLIBC_PV
 MACOS_MIN_VER="10.13" # From -mmacosx-version-min=
-WINDOWS_MIN_VER="10" # Based on D3D12 major version
+WINDOWS_MIN_VER="10" # Based on /DWINVER= /D_WIN32_WINNT=
 
 # Emscripten core info is at:
 # https://github.com/emscripten-core/emsdk/blob/4.0.11/emscripten-releases-tags.txt
