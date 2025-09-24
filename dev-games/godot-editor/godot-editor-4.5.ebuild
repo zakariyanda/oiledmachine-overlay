@@ -215,7 +215,7 @@ camera -gamepad +touch
 "
 IUSE_LIBS="
 +basis-universal +betsy
-+freetype +graphite +navigation +noise +opengl +pcre2 +sdl
++freetype +graphite jolt +navigation +noise +opengl +pcre2 +sdl
 +text-server-adv -text-server-fb +volk +vulkan
 "
 IUSE_NET="
@@ -1266,6 +1266,7 @@ src_compile() {
 		module_hdr_enabled=$(usex hdr)
 		module_interactive_music_enabled=$(usex interactive-music)
 		module_jpg_enabled=$(usex jpeg)
+		module_jolt_physics_enabled=$(usex jolt)
 		module_jsonrpc_enabled=$(usex jsonrpc)
 		module_ktx_enabled=$(usex ktx)
 		module_lightmapper_rd_enabled=$(usex lightmapper_rd)
