@@ -177,7 +177,7 @@ IUSE_CONTAINERS_CODECS_FORMATS="
 -mp2 +mp3 +ogg +opus +pvrtc +s3tc +svg +tga +theora +vorbis +webm +webp
 "
 IUSE_GUI="
-+dbus -editor-splash +wayland +X
++dbus -editor-splash +X
 "
 IUSE_INPUT="
 camera -gamepad +touch
@@ -361,7 +361,7 @@ CDEPEND+="
 	!dev-games/godot
 	mono? (
 		(
-			>=dev-lang/mono-6.12.0
+			>=dev-lang/mono-${MONO_PV}
 			dev-lang/mono:=
 		)
 		>=dev-dotnet/dotnet-sdk-bin-${DOTNET_SDK_PV}:${DOTNET_SDK_SLOT}
@@ -510,9 +510,6 @@ DEPEND+="
 	system-zstd? (
 		>=app-arch/zstd-${ZSTD_PV}
 	)
-	wayland? (
-		>=gui-libs/libdecor-0.1.0
-	)
 "
 RDEPEND+="
 	${DEPEND}
@@ -559,9 +556,6 @@ BDEPEND+="
 		app-portage/gentoolkit
 		x11-base/xorg-server[xvfb]
 		x11-apps/xhost
-	)
-	wayland? (
-		>=dev-util/wayland-scanner-1.20.0
 	)
 	|| (
 		${CDEPEND_CLANG}
@@ -1045,7 +1039,6 @@ src_compile() {
 		platform="x11"
 		alsa=$(usex alsa)
 		dbus=$(usex dbus)
-		libdecor=$(usex wayland)
 		linker=$(get_linker)
 		lto=$(usex lto)
 		pulseaudio=$(usex pulseaudio)
@@ -1060,7 +1053,6 @@ src_compile() {
 		use_sanitize_in_production=$(usex sanitize-in-production)
 		use_tsan=$(usex tsan)
 		use_ubsan=$(usex ubsan)
-		wayland=$(usex wayland)
 		x11=$(usex X)
 	)
 	local options_modules_shared=(
@@ -1080,8 +1072,7 @@ src_compile() {
 		builtin_opus=$(usex !system-opus)
 		builtin_pcre2=$(usex !system-pcre2)
 		builtin_recast=$(usex !system-recastnavigation)
-		builtin_rvo2_2d=True
-		builtin_rvo2_3d=True
+		builtin_rvo2=True
 		builtin_squish=True # $(usex !system-squish) # Missing?
 		builtin_wslay=$(usex !system-wslay)
 		builtin_xatlas=$(usex !system-xatlas)
@@ -1137,8 +1128,8 @@ src_compile() {
 		minizip=$(usex minizip)
 		no_editor_splash=$(usex !editor-splash)
 		opengl3=$(usex opengl)
-		module_bullet_enabled=$(usex bullet)
 		module_bmp_enabled=$(usex bmp)
+		module_bullet_enabled=$(usex bullet)
 		module_camera_enabled=$(usex camera)
 		module_csg_enabled=$(usex csg)
 		module_cvtt_enabled=$(usex cvtt)

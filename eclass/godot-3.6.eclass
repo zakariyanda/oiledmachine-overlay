@@ -28,6 +28,7 @@ LLVM_COMPAT=( 18 ) # U22 uses 14 (as default), but oiledmachine-overlay only has
 LLVM_MAX_SLOT="${LLVM_COMPAT[0]}"
 MBEDTLS_PV="2.28.10"
 MINIUPNPC_PV="2.2.7"
+MONO_PV="6.12.0"
 OPUS_PV="1.1.5"
 OPUSFILE_PV="0.8"
 PKGCONF_PV="1.3.7"
