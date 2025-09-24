@@ -10,22 +10,22 @@ ANDROID_MIN_API="19" # From tarball, see src_configure
 ANDROID_SDK_VER="34" # From tarball, see src_configure
 CLANG_PV_EMSCRIPTEN="17.0.0 (c672c3fe05adbb590abc99da39143b55ad510538)" # From CI logs
 DOTNET_SDK_PV="9.0.200" # From CI logs
-EMSCRIPTEN_PV="3.1.39" # Based on CI logs for this release.  U24
+EMSCRIPTEN_PV="3.1.39" # Based on https://github.com/godotengine/godot/blob/3.6.1-stable/.github/workflows/javascript_builds.yml#L10 U24
 EMSCRIPTEN_NODE_PV="22.16.0"
-JDK_PV="17.0.16" # From CI logs
-MINGW_PV="14.2.1" # From binary inspection
-NDK_PV="23.2" # From CI logs
+JDK_PV="17" # From https://github.com/godotengine/godot/blob/3.6.1-stable/.github/workflows/android_builds.yml#L27
+MINGW_PV="13.2.1" # From binary inspection
+NDK_PV="23.2" # From https://github.com/godotengine/godot/blob/3.6.1-stable/platform/android/detect.py#L46
 
 # The system minimum requirements for the export templates are not based on documentation but on CI logs.
 # It is assumed that the documentation is not up to date because the LTS versions page is lagging.
 # The export templates allow to run the project on the prebuilt target platforms.
 ANDROID_MIN_VER="4.4"
-# Chrome min version:  https://github.com/emscripten-core/emscripten/blob/3.1.39/src/settings.js#L1904
-# Firefox min version:  https://github.com/emscripten-core/emscripten/blob/3.1.39/src/settings.js#L1878
-# Safari min version:  https://github.com/emscripten-core/emscripten/blob/3.1.39/src/settings.js#L1893
-BROWSERS_MIN_VER="Chrome 75, Firefox 68, Safari 14.1"
+# Chrome min version:  https://github.com/emscripten-core/emscripten/blob/1.39.9/src/settings.js#L1904
+# Firefox min version:  https://github.com/emscripten-core/emscripten/blob/1.39.9/src/settings.js#L1878
+# Safari min version:  https://github.com/emscripten-core/emscripten/blob/1.39.9/src/settings.js#L1893
+BROWSERS_MIN_VER="Chrome 75, Firefox 65, Safari 12"
 IOS_MIN_VER="12.0" # From -miphoneos-version-min=
-LINUX_MIN_VER="D12, U22, F36" # Based on CI image and GLIBC_PV
+LINUX_MIN_VER="D11, U22, F37" # Based on https://github.com/godotengine/godot/blob/3.6.1-stable/.github/workflows/linux_builds.yml#L18 and GLIBC_PV
 MACOS_MIN_VER="10.13" # From -mmacosx-version-min=
 WINDOWS_MIN_VER="7" # Based on /DWINVER= /D_WIN32_WINNT=
 
