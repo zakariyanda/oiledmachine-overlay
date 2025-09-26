@@ -92,6 +92,7 @@ generate_extension_api_json() {
 		--headless \
 		--dump-extension-api \
 		|| die
+einfo "Generate extension_api.json done"
 }
 
 build_android() {
@@ -141,7 +142,7 @@ eerror
 eerror "eselect gcc set ${CHOST}-${GCC_SLOT}"
 eerror "source /etc/profile"
 eerror
-		die
+#		die
 	fi
 	export CC="${CHOST}-gcc-${GCC_SLOT}"
 	export CXX="${CHOST}-g++-${GCC_SLOT}"
@@ -277,7 +278,7 @@ _install_target_linux() {
 	elif [[ "${target}" == "template_debug" ]] ; then
 		configuration="debug"
 	else
-		configuration=$(usex debug "debug" "release")
+		configuration=$(usex debug-game-engine "debug" "release")
 	fi
 	declare -A ABI_MAP=(
 		["amd64"]="x86_64"
