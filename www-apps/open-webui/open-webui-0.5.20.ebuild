@@ -13,10 +13,10 @@ DISTUTILS_SINGLE_IMPL=1
 DISTUTILS_USE_PEP517="hatchling"
 NODE_VERSION="22" # From https://github.com/open-webui/open-webui/blob/v0.5.20/Dockerfile#L24
 NPM_AUDIT_FIX_ARGS=(
-	"--prefer-offline"
+#	"--prefer-offline"
 )
 NPM_INSTALL_ARGS=(
-	"--prefer-offline"
+#	"--prefer-offline"
 )
 PYTHON_COMPAT=( "python3_"{11..12} )
 
@@ -95,6 +95,9 @@ TORCH_TRIPLES=(
 	"2.3.1:2.3.1:0.18.1"
 	"2.4.1:2.4.1:0.19.1"
 	"2.5.1:2.5.1:0.20.1"
+	"2.6.0:2.6.0:0.21.0"
+	"2.7.1:2.7.1:0.22.1"
+	"2.8.0:2.8.0:0.23.0"
 )
 gen_torch_rdepend() {
 	local r
@@ -281,10 +284,10 @@ npm_update_lock_install_post() {
 		sed -i -e "s|\"esbuild\": \"^0.25.0\"|\"esbuild\": \"0.25.0\"|g" "package-lock.json" || die
 		sed -i -e "s|\"esbuild\": \"^0.21.3\"|\"esbuild\": \"0.25.0\"|g" "package-lock.json" || die
 
-		sed -i -e "s|\"vite\": \"^5.0.0\"|\"vite\": \"5.4.19\"|g" "package-lock.json" || die
-		sed -i -e "s|\"vite\": \"^5.4.14\"|\"vite\": \"5.4.19\"|g" "package-lock.json" || die
-		sed -i -e "s#\"vite\": \"^3.0.0 || ^4.0.0 || ^5.0.0\"#\"vite\": \"5.4.19\"#g" "package-lock.json" || die
-		sed -i -e "s#\"vite\": \"^5.0.3 || ^6.0.0\"#\"vite\": \"5.4.19\"#g" "package-lock.json" || die
+		sed -i -e "s|\"vite\": \"^5.0.0\"|\"vite\": \"5.4.20\"|g" "package-lock.json" || die
+		sed -i -e "s|\"vite\": \"^5.4.14\"|\"vite\": \"5.4.20\"|g" "package-lock.json" || die
+		sed -i -e "s#\"vite\": \"^3.0.0 || ^4.0.0 || ^5.0.0\"#\"vite\": \"5.4.20\"#g" "package-lock.json" || die
+		sed -i -e "s#\"vite\": \"^5.0.3 || ^6.0.0\"#\"vite\": \"5.4.20\"#g" "package-lock.json" || die
 
 		sed -i -e "s|\"form-data\": \"~4.0.0\"|\"form-data\": \"4.0.4\"|g" "package-lock.json" || die
 		sed -i -e "s|\"tmp\": \"~0.2.3\"|\"tmp\": \"0.2.4\"|g" "package-lock.json" || die
@@ -301,7 +304,9 @@ npm_update_lock_install_post() {
 		"brace-expansion@2.0.2"						# CVE-2025-5889; DoS; Low
 		"cookie@0.7.0"							# CVE-2024-47764; VS(DT); Medium
 		"esbuild@0.25.0"						# GHSA-67mh-4wv8-2f99; ID; Moderate
-		"vite@5.4.19"							# CVE-2025-46565; VS(ID); Low
+		"vite@5.4.20"							# CVE-2025-46565; VS(ID); Low
+										# CVE-2025-58751; VS(ID); Low
+										# CVE-2025-58752; VS(ID); Low
 		"form-data@4.0.4"						# CVE-2025-7783; VS(DT, ID), SS(DT, ID); Critical
 		"tmp@0.2.4"							# CVE-2025-54798; DT; Low
 		"devalue@5.3.2"							# CVE-2025-57820; SS(DoS, DT, ID); High
