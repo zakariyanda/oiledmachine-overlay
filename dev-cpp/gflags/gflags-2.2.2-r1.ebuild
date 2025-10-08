@@ -32,6 +32,7 @@ RESTRICT="!test? ( test )"
 DOCS=( ChangeLog.txt README.md )
 
 pkg_setup() {
+ewarn "The release for version is more than 7 years ago.  Consider using the live ebuild instead."
 	libstdcxx-slot_verify
 }
 
