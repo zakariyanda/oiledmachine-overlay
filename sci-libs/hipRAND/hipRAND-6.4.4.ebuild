@@ -4,7 +4,7 @@
 EAPI=8
 
 HIP_SUPPORT_CUDA=1
-LLVM_SLOT=18
+LLVM_SLOT=19
 ROCM_SLOT="${PV%.*}"
 ROCM_VERSION="${PV}"
 
@@ -25,7 +25,7 @@ LICENSE="MIT"
 # all-rights-reserved MIT - LICENSE.txt
 # BSD - test/fortran/fruit/LICENSE.txt
 RESTRICT="test"
-SLOT="${ROCM_SLOT}/${PV}"
+SLOT="0/${ROCM_SLOT}"
 IUSE="cuda rocm ebuild_revision_7"
 REQUIRED_USE="
 	^^ (
@@ -35,11 +35,13 @@ REQUIRED_USE="
 "
 RDEPEND="
 	dev-util/hip:${SLOT}
+	dev-util/hip:=
 	cuda? (
 		${HIP_CUDA_DEPEND}
 	)
 	rocm? (
 		sci-libs/rocRAND:${SLOT}
+		sci-libs/rocRAND:=
 	)
 "
 DEPEND="
@@ -50,7 +52,6 @@ BDEPEND="
 	>=dev-build/cmake-3.10.2
 "
 PATCHES=(
-	"${FILESDIR}/${PN}-6.1.2-hardcoded-paths.patch"
 )
 
 pkg_setup() {
