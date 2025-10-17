@@ -93,7 +93,12 @@ declare -A LLD_SLOT=(
 # See
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/toolchains/remote_config/configs.bzl
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/gpus/rocm_configure.bzl#L200
-LLVM_COMPAT=( {19..15} )
+CXX_STANDARD=17
+LIBCXX_SLOT_CONFIG="core"
+inherit libcxx-compat
+LLVM_COMPAT=(
+	${LIBCXX_COMPAT_STDCXX17[@]/llvm_slot_}
+)
 PYTHON_COMPAT=( "python3_11" ) # See https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L429
 # Limited by jax/flax
 # PYTHON_COMPAT limited by gast-4.0[python_targets_python3_9]
@@ -120,29 +125,30 @@ gen_seq_inc() {
 }
 
 inherit bazel cflags-hardened check-compiler-switch check-reqs cuda distutils-r1
-inherit dhms flag-o-matic flag-o-matic-om lcnr libstdcxx-slot llvm prefix rocm
+inherit dhms flag-o-matic flag-o-matic-om lcnr libcxx-slot libstdcxx-slot llvm prefix rocm
 inherit toolchain-funcs
 
 # For deps versioning, see
 # https://www.tensorflow.org/install/source#linux
-# https://github.com/abseil/abseil-cpp/blob/fb3621f4f897824c0dbe0615fa94543df6192f30/CMakeLists.txt#L49 ; Search project(absl LANGUAGES CXX VERSION
-# https://github.com/google/boringssl/blob/c00d7ca810e93780bd0c8ee4eea28f4f2ea4bcdc/src/include/openssl/crypto.h#L99
-# https://github.com/tensorflow/runtime/blob/769f5cc9b8732933140b09e8808d13614182b496/third_party/rules_cuda/cuda/dependencies.bzl#L41	# cc_rules
-# https://github.com/tensorflow/runtime/blob/769f5cc9b8732933140b09e8808d13614182b496/third_party/rules_cuda/cuda/dependencies.bzl#L66	# platforms
+# https://github.com/abseil/abseil-cpp/blob/fb3621f4f897824c0dbe0615fa94543df6192f30/CMakeLists.txt#L49							# Search project(absl LANGUAGES CXX VERSION
+# https://github.com/google/boringssl/blob/c00d7ca810e93780bd0c8ee4eea28f4f2ea4bcdc/src/include/openssl/crypto.h					# Search OPENSSL_VERSION_TEXT for version
+# https://github.com/google/boringssl/blob/c00d7ca810e93780bd0c8ee4eea28f4f2ea4bcdc/src/include/openssl/base.h						# Search OPENSSL_VERSION_NUMBER for letter
+# https://github.com/tensorflow/runtime/blob/769f5cc9b8732933140b09e8808d13614182b496/third_party/rules_cuda/cuda/dependencies.bzl#L41			# cc_rules
+# https://github.com/tensorflow/runtime/blob/769f5cc9b8732933140b09e8808d13614182b496/third_party/rules_cuda/cuda/dependencies.bzl#L66			# platforms
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/.bazelversion
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/configure.py#L33							# cuda version
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/configure.py#L33										# CUDA version
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/lite/tools/cmake/modules/eigen.cmake
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/ci_build/Dockerfile.rbe.rocm-ubuntu18.04-manylinux2010-multipython#L19 # rocm version min
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/ci_build/Dockerfile.rbe.rocm-ubuntu20.04-manylinux2014-multipython#L20 # rocm version max
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/dockerfiles/partials/ubuntu/nvidia.partial.Dockerfile	# cuda/cudnn major.minor versions
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L171				# cuda version
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/ci_build/release/requirements_common.txt		# python deps versions ; pinned
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/ci_build/release/requirements_ubuntu.txt		# python deps versions ; pinned ; depends on requirements_common.txt
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L84				# python deps versions
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/tf_sig_build_dockerfiles/devel.requirements.txt	# python deps versions ; pinned ; depends on requirements_common.txt
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/ci_build/Dockerfile.rbe.rocm-ubuntu18.04-manylinux2010-multipython#L19		# ROCm version min
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/ci_build/Dockerfile.rbe.rocm-ubuntu20.04-manylinux2014-multipython#L20		# ROCm version max
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/dockerfiles/partials/ubuntu/nvidia.partial.Dockerfile				# CUDA/cuDNN major.minor versions
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L171							# CUDA version
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/ci_build/release/requirements_common.txt					# Python deps versions ; pinned
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/ci_build/release/requirements_ubuntu.txt					# Python deps versions ; pinned ; depends on requirements_common.txt
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L84							# Python deps versions
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/tf_sig_build_dockerfiles/devel.requirements.txt				# Python deps versions ; pinned ; depends on requirements_common.txt
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/toolchains/archives.bzl
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/toolchains/remote_config/containers.bzl		# containers for testing
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/toolchains/remote_config/configs.bzl#L318		# tested llvm
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/toolchains/remote_config/containers.bzl					# Containers for testing
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/toolchains/remote_config/configs.bzl#L318					# Tested LLVM
 
 # commits/versions for
 # astor, boringssl, curl, cython, dill, double-conversion, giflib, jsoncpp,
@@ -152,21 +158,21 @@ inherit toolchain-funcs
 # google-cloud-cpp:
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl#L295
 
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl#L542			# openmp
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/absl/workspace.bzl			# abseil-cpp ; provides commit
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/flatbuffers/workspace.bzl		# See also https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/lite/schema/schema_generated.h
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl#L542									# OpenMP
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/absl/workspace.bzl									# abseil-cpp ; provides commit
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/flatbuffers/workspace.bzl								# See also https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/lite/schema/schema_generated.h
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/gemmlowp/workspace.bzl
-# https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/gpus/rocm_configure.bzl#L191        # llvms supported for rocm
+# https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/gpus/rocm_configure.bzl#L191							# LLVMs supported for ROCm
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/hwloc/workspace.bzl
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/icu/workspace.bzl
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/jpeg/workspace.bzl
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/llvm/workspace.bzl
-#   https://github.com/llvm/llvm-project/blob/49cb1595c1b3ae1de3684fea6148363c15bae12a/llvm/CMakeLists.txt#L14  # same as llvm 18.0.0git
+#   https://github.com/llvm/llvm-project/blob/49cb1595c1b3ae1de3684fea6148363c15bae12a/llvm/CMakeLists.txt#L14						# Same as LLVM 18.0.0git
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/llvm_openmp/openmp.bzl
 # https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/pasta/workspace.bzl
 # https://github.com/grpc/grpc/blob/b54a5b338637f92bfcf4b0bc05e0f57a5fd8fadd/CMakeLists.txt
 # https://github.com/tensorflow/tensorflow/blob/v2.15.1/ci/official/requirements_updater/requirements.in
-#   For dill, jax, keras, lit, packaging, portpicker, requests, scipy, setuptools, tblib, tensorboard, tensorboard-estimator
+#   For dill, jax, keras, lit, packaging, portpicker, requests, scipy, setuptools, tblib, tensorboard, tensorboard-estimator				# More recently updated Python deps list
 
 # distfiles that bazel uses for the workspace, will be copied to basel-distdir
 # pkgcheck complains but do NOT change the .zip to .tar.gz, bazel requires the exact tarball (basename and sha256).
@@ -179,20 +185,20 @@ inherit protobuf-ver
 
 ABSEIL_PY_PV="1.0.0"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
 APPLE_SUPPORT_PV="1.6.0"	# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
-CUDA_PV="11.8"			# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L171
+CUDA_PV="11.8"			# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L180
 BAZEL_SKYLIB_PV="1.3.0"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace3.bzl
 CUB_PV="1.9.9"			# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
 CUDNN_FRONTEND_PV="0.9"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
 FLATBUFFERS_PV="23.5.26"	# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/flatbuffers/workspace.bzl
 GRPC_PV="1.53.0"		# Based on the oldest grpc supporting abseil 20230125
-GRPCIO_PV="1.24.3"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L84
-GRPCIO_PV_MAX="1.53"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L84 ; < (Exclusive) ; Upstream is wrong
+GRPCIO_PV="1.24.3"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L109
+GRPCIO_PV_MAX="2.0"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/tools/pip_package/setup.py#L109
 KISSFFT_PV="131.1.0"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/kissfft/workspace.bzl
 NCCL_PV="2.16.5-1"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
 ONEDNN_PV="3.2.1"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
 OOURA_FFT_PV="1.0"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
 OPENMP_PV="10.0.1"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
-PLATFORMS_PV="0.0.6"		# From https://github.com/tensorflow/runtime/blob/769f5cc9b8732933140b09e8808d13614182b496/third_party/rules_cuda/cuda/dependencies.bzl#L66 with EGIT_COMMIT_TF_RUNTIME
+PLATFORMS_PV="0.0.6"		# From https://github.com/tensorflow/runtime/blob/769f5cc9b8732933140b09e8808d13614182b496/third_party/rules_cuda/cuda/dependencies.bzl#L66 ; hash from with EGIT_COMMIT_TF_RUNTIME
 PROTOBUF_PV="3.21.9"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
 PROTOBUF_SLOT="0/${PROTOBUF_PV%.*}"
 PROTOBUF_SLOTS=(
@@ -201,10 +207,10 @@ PROTOBUF_SLOTS=(
 )
 RULES_ANDROID_PV="0.1.1"	# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
 RULES_APPLE_PV="2.3.0"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
-RULES_FOREIGN_CC_PV="0.7.1"	# From https://github.com/google/benchmark/blob/f7547e29ccaed7b64ef4f7495ecfff1c9f6f3d03/bazel/benchmark_deps.bzl#L22 with EGIT_COMMIT_BENCHMARK
+RULES_FOREIGN_CC_PV="0.7.1"	# From https://github.com/google/benchmark/blob/f7547e29ccaed7b64ef4f7495ecfff1c9f6f3d03/bazel/benchmark_deps.bzl#L22 ; hash from with EGIT_COMMIT_BENCHMARK
 RULES_JVM_PV="4.3"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace3.bzl
 RULES_PKG_PV="0.7.1"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace3.bzl
-RULES_PYTHON_PV="0.1.0"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/WORKSPACE#L19
+RULES_PYTHON_PV="0.23.1"	# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/WORKSPACE#L19
 RULES_SWIFT_PV="1.0.0"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl
 # RULES_DOCKER dumped?
 TRITON_TAG="cl546794996"	# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/triton/workspace.bzl#L8
@@ -229,9 +235,9 @@ EGIT_COMMIT_PYBIND11_ABSEIL="2c4932ed6f6204f1656e245838f4f5eae69d2e29"		# From h
 EGIT_COMMIT_PYBIND11_BAZEL="72cbbf1fbc830e487e3012862b7b720001b70672"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/pybind11_bazel/workspace.bzl
 EGIT_COMMIT_PYBIND11_PROTOBUF="80f3440cd8fee124e077e2e47a8a17b78b451363"	# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl#L875
 EGIT_COMMIT_RE2="03da4fc0857c285e3a26782f6bc8931c4c950df4"			# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl ; Round up to the first day of cur_month + 1
-EGIT_COMMIT_RULES_CC="081771d4a0e9d7d3aa0eed2ef389fa4700dfb23e"			# From https://github.com/tensorflow/runtime/blob/769f5cc9b8732933140b09e8808d13614182b496/third_party/rules_cuda/cuda/dependencies.bzl#L41  ## needs review
+EGIT_COMMIT_RULES_CC="081771d4a0e9d7d3aa0eed2ef389fa4700dfb23e"			# From https://github.com/tensorflow/runtime/blob/769f5cc9b8732933140b09e8808d13614182b496/third_party/rules_cuda/cuda/dependencies.bzl#L41  ## needs review ; hash from EGIT_COMMIT_TF_RUNTIME
 EGIT_COMMIT_RULES_CLOSURE="308b05b2419edb5c8ee0471b67a40403df940149"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace3.bzl
-EGIT_COMMIT_RULES_JAVA="7cf3cefd652008d0a64a419c34c13bdca6c8f178"		# From https://github.com/bazelbuild/bazel/blob/6.1.2/distdir_deps.bzl#L69
+EGIT_COMMIT_RULES_JAVA="7cf3cefd652008d0a64a419c34c13bdca6c8f178"		# From https://github.com/bazelbuild/bazel/blob/6.1.0/distdir_deps.bzl#L69 ; Version from BAZEL_PV
 EGIT_COMMIT_RULES_PROTO="11bf7c25e666dd7ddacbcd4d4c4a9de7a25175f8"		# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace0.bzl
 EGIT_COMMIT_RUY="3286a34cc8de6149ac6844107dfdffac91531e72"			# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/third_party/ruy/workspace.bzl
 EGIT_COMMIT_SNAPPY="984b191f0fefdeb17050b42a90b7625999c13b8d"			# From https://github.com/tensorflow/tensorflow/blob/v2.14.1/tensorflow/workspace2.bzl#L594
@@ -394,7 +400,7 @@ LICENSE="
 #                  "2. Grant of Patent License."
 # || ( CC0-1.0 Apache-2.0 ) - llvm-project-d8415b02a519f222ecf71b069c96cc85ac635de3/llvm/lib/Support/BLAKE3/LICENSE
 
-RESTRICT="" # Tests need GPU access.  Relaxed python deps patches breaks tests.
+RESTRICT="mirror" # Tests need GPU access.  Relaxed python deps patches breaks tests.
 SLOT="0"
 CPU_USE_FLAGS_X86=(
 #	popcnt     # No preprocessor check but set in CI or some archs
@@ -448,6 +454,7 @@ gen_required_use_rocm_targets() {
 	done
 }
 REQUIRED_USE="
+	!rocm
 	$(gen_required_use_cuda_targets)
 	$(gen_required_use_rocm_targets)
 	?? (
@@ -485,8 +492,9 @@ REQUIRED_USE="
 CUDA_CDEPEND="
 	(
 		(
-			>=dev-util/nvidia-cuda-toolkit-${CUDA_PV}:=[profiler]
-			<dev-util/nvidia-cuda-toolkit-$(( $(ver_cut 1 ${CUDA_PV}) + 1 )):=[profiler]
+			>=dev-util/nvidia-cuda-toolkit-${CUDA_PV}[profiler]
+			<dev-util/nvidia-cuda-toolkit-$(( $(ver_cut 1 ${CUDA_PV}) + 1 ))[profiler]
+			dev-util/nvidia-cuda-toolkit:=
 		)
 	)
 "
@@ -647,8 +655,10 @@ gen_grpcio_rdepend1() {
 		for impl in ${PYTHON_COMPAT[@]} ; do
 			echo  "
 				(
-					=dev-python/grpcio-${grpc_pv}*:=[python_targets_${impl}(-)]
-					=dev-python/grpcio-tools-${grpc_pv}*:=[python_targets_${impl}(-)]
+					=dev-python/grpcio-${grpc_pv}*[python_targets_${impl}(-)]
+					dev-python/grpcio:=
+					=dev-python/grpcio-tools-${grpc_pv}*[python_targets_${impl}(-)]
+					dev-python/grpcio-tools:=
 					=net-libs/grpc-${grpc_pv}*[python_targets_${impl}(-),python]
 					dev-python/protobuf:0/${protobuf_pv}[python_targets_${impl}(-)]
 				)
@@ -698,15 +708,18 @@ RDEPEND="
 	${RDEPEND_PROTOBUF}
 	>=dev-db/sqlite-3.40.1
 	>=dev-libs/double-conversion-3.2.0
-	>=dev-libs/icu-69.1:=
-	>=dev-libs/jsoncpp-1.9.5:=
+	>=dev-libs/icu-69.1
+	dev-libs/icu:=
+	>=dev-libs/jsoncpp-1.9.5
+	dev-libs/jsoncpp:=
 	>=dev-libs/nsync-1.25.0
 	>=dev-libs/re2-0.2023.06.01:0/11
 	>=media-libs/giflib-5.2.1
 	>=media-libs/libjpeg-turbo-2.1.4
 	>=media-libs/libpng-1.6.39:0
 	>=net-misc/curl-8.4.0
-	>=sys-apps/hwloc-2.7.1:=
+	>=sys-apps/hwloc-2.7.1
+	sys-apps/hwloc:=
 	>=sys-libs/zlib-1.2.13
 	|| (
 		$(gen_protobuf_rdepend)
@@ -737,11 +750,11 @@ RDEPEND="
 			>=dev-python/astunparse-1.6.0[${PYTHON_USEDEP}]
 			>=dev-python/clang-13.0.0[${PYTHON_USEDEP}]
 			>=dev-python/flatbuffers-'${FLATBUFFERS_PV}'[${PYTHON_USEDEP}]
-			>=dev-python/gast-0.4.0[${PYTHON_USEDEP}]
-			>=dev-python/google-pasta-0.2.0[${PYTHON_USEDEP}]
+			>=dev-python/gast-0.2.1[${PYTHON_USEDEP}]
+			>=dev-python/google-pasta-0.1.1[${PYTHON_USEDEP}]
 			>=dev-python/h5py-2.9.0[${PYTHON_USEDEP}]
 
-			>=dev-python/opt-einsum-3.3.0[${PYTHON_USEDEP}]
+			>=dev-python/opt-einsum-2.3.2[${PYTHON_USEDEP}]
 			>=dev-python/six-1.12.0[${PYTHON_USEDEP}]
 			>=dev-python/termcolor-1.1.0[${PYTHON_USEDEP}]
 			>=dev-python/typing-extensions-3.6.6[${PYTHON_USEDEP}]
@@ -796,7 +809,7 @@ gen_llvm_bdepend() {
 	for s in ${LLVM_COMPAT[@]} ; do
 		if (( ${s} >= 16 )) ; then
 			echo "
-				(
+				llvm_slot_${s}?	(
 					llvm-core/clang:${s}
 					llvm-core/llvm:${s}
 					llvm-core/lld:${s}
@@ -805,7 +818,7 @@ gen_llvm_bdepend() {
 		else
 			# Monoslotted at < lld-15.0.3
 			echo "
-				(
+				llvm_slot_${s}?	(
 					llvm-core/clang:${s}
 					llvm-core/llvm:${s}
 					>=llvm-core/lld-${s}
@@ -861,6 +874,7 @@ BDEPEND="
 			>=dev-python/packaging-23.1[${PYTHON_USEDEP}]
 			>=dev-python/requests-2.31.0[${PYTHON_USEDEP}]
 			>=dev-python/setuptools-67.6.1[${PYTHON_USEDEP}]
+			>=dev-python/wheel-0.38.1[${PYTHON_USEDEP}]
 			test? (
 				>=dev-python/lit-16.0.5_p0[${PYTHON_USEDEP}]
 				>=dev-python/scipy-1.10.1[${PYTHON_USEDEP}]
@@ -868,13 +882,7 @@ BDEPEND="
 			)
 		')
 	)
-	|| (
-		>=sys-devel/gcc-12:12
-		>=sys-devel/gcc-11.3.1_p20230120-r1:11
-		>=sys-devel/gcc-10:10
-		>=sys-devel/gcc-9.3.0:9
-		$(gen_llvm_bdepend)
-	)
+	$(gen_llvm_bdepend)
 "
 DOCS=( "AUTHORS" "README.md" "RELEASE.md" )
 PATCHES=(
@@ -1134,6 +1142,9 @@ eerror
 ewarn "ccache support for this package is in TESTING.  Disable ccache if problematic."
 	fi
 	libstdcxx-slot_verify
+	if use clang ; then
+		libcxx-slot_verify
+	fi
 }
 
 src_unpack() {
