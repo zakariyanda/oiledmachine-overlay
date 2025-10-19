@@ -13,10 +13,11 @@ EAPI=8
 # 3.21.12 is protobuf-cxx
 # 4.21.12 is protobuf-python
 
+ABSEIL_CPP_PV="20211102"
 CFLAGS_HARDENED_USE_CASES="untrusted-data"
 CFLAGS_HARDENED_VULNERABILITY_HISTORY="HO"
 CXX_STANDARD=11
-INTERNAL_VERSION="3.21.12" # From configure.ac L20
+INTERNAL_VERSION="3.${PV}" # From configure.ac L20
 
 inherit libstdcxx-compat
 GCC_COMPAT=(
@@ -53,7 +54,7 @@ RESTRICT="
 		test
 	)
 "
-SLOT="0/$(ver_cut 1-2 ${INTERNAL_VERSION})"
+SLOT="${INTERNAL_VERSION%%.*}/$(ver_cut 1-2 ${INTERNAL_VERSION})"
 # version : slot
 # 33 : 6.33 From CMakeLists.txt's protobuf_VERSION_STRING
 # 32 : 6.32 From CMakeLists.txt's protobuf_VERSION_STRING
@@ -79,9 +80,12 @@ SLOT="0/$(ver_cut 1-2 ${INTERNAL_VERSION})"
 
 IUSE="
 emacs examples static-libs test zlib
-ebuild_revision_15
+ebuild_revision_16
 "
 RDEPEND="
+	!dev-libs/protobuf:0
+	dev-cpp/abseil-cpp:${ABSEIL_CPP_PV}
+	dev-cpp/abseil-cpp:=
 	zlib? (
 		>=sys-libs/zlib-1.2.13[${MULTILIB_USEDEP}]
 	)
@@ -190,14 +194,16 @@ einfo "Detected compiler switch.  Disabling LTO."
 
 	src_configure_abi() {
 		local mycmakeargs=(
-			-DUTF8_RANGE_MODULE_PATH="${ESYSROOT}/usr/$(get_libdir)/cmake/utf8_range"
+			-Dabsl_DIR="${ESYSROOT}/usr/lib/abseil-cpp/${ABSEIL_CPP_PV}/$(get_libdir)/cmake/absl"
 			-DBUILD_SHARED_LIBS=${with_static_libs}
+			-DCMAKE_INSTALL_PREFIX="${EPREFIX}/usr/lib/${PN}"
 			-Dprotobuf_USE_EXTERNAL_GTEST=ON
 			-Dprotobuf_BUILD_TESTS=$(usex test)
 			-Dprotobuf_WITH_ZLIB=$(usex zlib)
 			-Dprotobuf_ALLOW_CCACHE=${with_ccache}
 			-Dprotobuf_ABSL_PROVIDER=package
 			-Dprotobuf_UTF8_RANGE_PROVIDER=package
+			-DUTF8_RANGE_MODULE_PATH="${ESYSROOT}/usr/$(get_libdir)/cmake/utf8_range"
 		)
 		if tc-is-cross-compiler; then
 			mycmakeargs=(
