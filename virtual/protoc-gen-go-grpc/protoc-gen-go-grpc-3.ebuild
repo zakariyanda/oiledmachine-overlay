@@ -10,7 +10,7 @@ GCC_COMPAT=(
 
 DESCRIPTION="A virtual package to manage protoc-gen-go-grpc stability"
 LICENSE="metapackage"
-VERSIONS_MONITORED="0_p6-1.3.0"
+VERSIONS_MONITORED="1.3.0"
 SLOT="3/${VERSIONS_MONITORED}"
 KEYWORDS="~amd64"
 IUSE="
@@ -23,18 +23,7 @@ REQUIRED_USE="
 "
 RDEPEND+="
 	!virtual/protoc-gen-go-grpc:0
-	gcc_slot_11_5? (
-		=dev-go/protoc-gen-go-grpc-0_p6*
-	)
-	gcc_slot_12_5? (
-		=dev-go/protoc-gen-go-grpc-1.3.0*
-	)
-	gcc_slot_13_4? (
-		=dev-go/protoc-gen-go-grpc-1.3.0*
-	)
-	gcc_slot_14_3? (
-		=dev-go/protoc-gen-go-grpc-1.3.0*
-	)
+	dev-go/protoc-gen-go-grpc:3/1.3
 	dev-go/protoc-gen-go-grpc:=
 "
 DEPEND+="
