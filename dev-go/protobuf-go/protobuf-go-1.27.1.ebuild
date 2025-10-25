@@ -11,7 +11,8 @@ EAPI=8
 # See integration_test.go:protobufVersion for bindings compatibility
 GEN_EBUILD=0
 MY_PV="v${PV}"
-PROTOBUF_SLOT="3.15" # https://github.com/protocolbuffers/protobuf-go/blob/v1.27.1/integration_test.go#L38
+PROTOBUF_PV="3.15.3" # https://github.com/protocolbuffers/protobuf-go/blob/v1.27.1/integration_test.go#L38
+PROTOBUF_SLOT="${PROTOBUF_PV%%.*}"
 export S_GO="${WORKDIR}/go_build"
 
 inherit go-module
@@ -101,9 +102,13 @@ generate_ebuild_snapshot() {
 einfo
 einfo "Replace SRC_URI section:"
 einfo
+	local row
 	for row in ${L[@]} ; do
-		local c1=$(echo "${row}" | cut -f 1 -d " " | sed -E -e "s|[[:space:]]+||g")
+		if [[ "${row}" =~ "require" ]] ; then
+			row=$(echo "${row}" | sed -e "s|require ||g")
+		fi
 
+		local c1=$(echo "${row}" | cut -f 1 -d " " | sed -E -e "s|[[:space:]]+||g")
 		local n_frags=$(echo "${c1}" | tr '/' $'\n' | wc -l)
 		if [[ "${c1}" =~ "github.com" ]] && (( ${n_frags} != 3 )) ; then
 			c1=$(echo "${c1}" | cut -f 1-3 -d "/")
@@ -115,12 +120,16 @@ einfo
 echo -e "\$(gen_go_dl_gh_url ${c1} ${c2} ${c3})"
 	done
 
+
 einfo
 einfo "Replace unpack_go section:"
 einfo
 	for row in ${L[@]} ; do
-		local c1=$(echo "${row}" | cut -f 1 -d " " | sed -E -e "s|[[:space:]]+||g")
+		if [[ "${row}" =~ "require" ]] ; then
+			row=$(echo "${row}" | sed -e "s|require ||g")
+		fi
 
+		local c1=$(echo "${row}" | cut -f 1 -d " " | sed -E -e "s|[[:space:]]+||g")
 		local n_frags=$(echo "${c1}" | tr '/' $'\n' | wc -l)
 		if [[ "${c1}" =~ "github.com" ]] && (( ${n_frags} != 3 )) ; then
 			c1=$(echo "${c1}" | cut -f 1-3 -d "/")
@@ -189,21 +198,15 @@ $(gen_go_dl_gh_url github.com/google/go-cmp google/go-cmp v0.5.5)
 DESCRIPTION="Go support for Google's protocol buffers"
 HOMEPAGE="http://protobuf.dev"
 LICENSE="BSD"
-SLOT="0/${PROTOBUF_SLOT}"
-# KISS (Keep It Simple Stupid).  About the version gaurantees...
-# protobuf-go 1.27.1 was released in Jun 2021.
-# It supports 1 year previous, so the protobuf allowed is no less than Jun 2020.
-# 0/3.21 (21.12) released on Dec 2022, no
-# 0/3.19 (3.19.6) released on Sep 2022, no
-# 0/3.12 (3.12.4) released on Jul 2020, yes
+RESTRICT="mirror"
+SLOT="${PROTOBUF_SLOT}"
+# See https://github.com/protocolbuffers/protobuf-go/blob/v1.27.1/integration_test.go#L37
 RDEPEND="
-	|| (
-		dev-libs/protobuf:0/3.12
-	)
-	dev-libs/protobuf:=
+	virtual/protobuf:${PROTOBUF_SLOT}
+	virtual/protobuf:=
 "
 BDEPEND="
-	>=dev-lang/go-1.11.13
+	>=dev-lang/go-1.9
 "
 
 src_unpack() {
