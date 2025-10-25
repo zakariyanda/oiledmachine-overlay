@@ -3,39 +3,20 @@
 
 EAPI=8
 
-inherit libstdcxx-compat multilib-build
-GCC_COMPAT=(
-	${LIBSTDCXX_COMPAT_LTS[@]}
-)
-
-inherit libstdcxx-slot
-
 DESCRIPTION="A virtual package to manage protobuf-go stability"
 LICENSE="metapackage"
-SLOT="3/${PV}"
+PROTOBUF_SLOT="3"
+VERSIONS_MONITORED="1.27.1"
+SLOT="${PROTOBUF_SLOT}/${VERSIONS_MONITORED}"
 KEYWORDS="~amd64"
 IUSE="
 ${GCC_COMPAT[@]}
 ebuild_revision_1
 "
 REQUIRED_USE="
-	^^ (
-		${GCC_COMPAT[@]}
-	)
 "
 RDEPEND+="
-	gcc_slot_11_5? (
-		=dev-go/protobuf-go-1.27*
-	)
-	gcc_slot_12_5? (
-		=dev-go/protobuf-go-1.31*
-	)
-	gcc_slot_13_4? (
-		=dev-go/protobuf-go-1.31*
-	)
-	gcc_slot_14_3? (
-		=dev-go/protobuf-go-1.31*
-	)
+	dev-go/protobuf-go:${PROTOBUF_SLOT}
 	dev-go/protobuf-go:=
 "
 DEPEND+="
