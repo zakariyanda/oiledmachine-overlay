@@ -22,7 +22,7 @@ CXX_STANDARD=17
 LTO_TYPE="none" # Global var
 MULTIPLEXER_VER="11"
 NGHTTP2_PV="1.61.0"
-NPM_PV="10.8.2" # See https://github.com/nodejs/node/blob/v18.20.7/deps/npm/package.json
+NPM_PV="10.8.2" # See https://github.com/nodejs/node/blob/v18.20.8/deps/npm/package.json
 PYTHON_COMPAT=( "python3_"{11..13} ) # See configure
 PYTHON_REQ_USE="threads(+)"
 TPGO_CONFIGURE_DONT_SET_FLAGS=1
@@ -94,7 +94,7 @@ inherit flag-o-matic flag-o-matic-om lcnr libcxx-slot libstdcxx-slot
 inherit linux-info multiprocessing ninja-utils pax-utils python-any-r1
 inherit sandbox-changes toolchain-funcs uopts xdg-utils
 
-KEYWORDS="~amd64 ~arm64"
+#KEYWORDS="~amd64 ~arm64" # EOL
 S="${WORKDIR}/node-v${PV}"
 SRC_URI="
 https://nodejs.org/dist/v${PV}/node-v${PV}.tar.xz
