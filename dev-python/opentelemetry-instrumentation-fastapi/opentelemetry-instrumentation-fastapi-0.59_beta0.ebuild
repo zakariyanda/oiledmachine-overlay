@@ -1,0 +1,93 @@
+# Copyright 2025 Orson Teodoro <orsonteodoro@hotmail.com>
+# Copyright 1999-2025 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+# See dev-python/opentelemetry-semantic-conventions for version correspondence
+
+MY_PN="opentelemetry_instrumentation_fastapi"
+MY_PV="${PV/_beta/b}"
+
+DISTUTILS_USE_PEP517="hatchling"
+OPENTELEMETRY_PV="1.38.0"
+PYTHON_COMPAT=( "python3_"{10..13} )
+
+inherit distutils-r1 pypi
+
+KEYWORDS="~amd64"
+S="${WORKDIR}/${MY_PN}-${MY_PV}"
+
+DESCRIPTION="OpenTelemetry FastAPI Instrumentation"
+HOMEPAGE="
+	https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-fastapi
+	https://pypi.org/project/opentelemetry-instrumentation-fastapi
+"
+LICENSE="
+	Apache-2.0
+"
+RESTRICT="mirror"
+SLOT="0/${OPENTELEMETRY_PV}"
+IUSE+=" instruments test"
+RDEPEND+="
+	~dev-python/opentelemetry-api-${OPENTELEMETRY_PV}[${PYTHON_USEDEP}]
+	dev-python/opentelemetry-api:=
+	~dev-python/opentelemetry-instrumentation-${PV}:${SLOT}[${PYTHON_USEDEP}]
+	dev-python/opentelemetry-instrumentation:=
+	~dev-python/opentelemetry-instrumentation-asgi-${PV}:${SLOT}[${PYTHON_USEDEP}]
+	dev-python/opentelemetry-instrumentation-asgi:=
+	~dev-python/opentelemetry-semantic-conventions-${PV}:${SLOT}[${PYTHON_USEDEP}]
+	dev-python/opentelemetry-semantic-conventions:=
+	~dev-python/opentelemetry-util-http-${PV}:${SLOT}[${PYTHON_USEDEP}]
+	dev-python/opentelemetry-util-http:=
+	instruments? (
+		>=dev-python/fastapi-0.92[${PYTHON_USEDEP}]
+	)
+"
+DEPEND+="
+	${RDEPEND}
+"
+BDEPEND+="
+	test? (
+		>=dev-python/annotated-types-0.7.0[${PYTHON_USEDEP}]
+		>=dev-python/anyio-4.3.0[${PYTHON_USEDEP}]
+		>=dev-python/asgiref-3.8.1[${PYTHON_USEDEP}]
+		>=dev-python/certifi-2024.7.4[${PYTHON_USEDEP}]
+		>=dev-python/charset-normalizer-3.3.2[${PYTHON_USEDEP}]
+		>=dev-python/deprecated-1.2.14[${PYTHON_USEDEP}]
+		>=dev-python/exceptiongroup-1.2.0[${PYTHON_USEDEP}]
+		>=dev-python/fastapi-0.109.2[${PYTHON_USEDEP}]
+		>=dev-python/h11-0.14.0[${PYTHON_USEDEP}]
+		>=dev-python/httpcore-1.0.4[${PYTHON_USEDEP}]
+		>=dev-python/httpx-0.27.0[${PYTHON_USEDEP}]
+		>=dev-python/idna-3.7[${PYTHON_USEDEP}]
+		>=dev-python/iniconfig-2.0.0[${PYTHON_USEDEP}]
+		>=dev-python/packaging-24.0[${PYTHON_USEDEP}]
+		>=dev-python/pluggy-1.5.0[${PYTHON_USEDEP}]
+		>=dev-python/py-cpuinfo-9.0.0[${PYTHON_USEDEP}]
+		>=dev-python/pydantic-2.8.2[${PYTHON_USEDEP}]
+		>=dev-python/pydantic_core-2.20.1[${PYTHON_USEDEP}]
+		>=dev-python/pytest-7.4.4[${PYTHON_USEDEP}]
+		>=dev-python/requests-2.32.3[${PYTHON_USEDEP}]
+		>=dev-python/sniffio-1.3.0[${PYTHON_USEDEP}]
+		>=dev-python/starlette-0.36.3[${PYTHON_USEDEP}]
+		>=dev-python/tomli-2.0.1[${PYTHON_USEDEP}]
+		>=dev-python/typing-extensions-4.12.2[${PYTHON_USEDEP}]
+		>=dev-python/urllib3-2.2.2[${PYTHON_USEDEP}]
+		>=dev-python/wrapt-1.16.0[${PYTHON_USEDEP}]
+		>=dev-python/zipp-3.19.2[${PYTHON_USEDEP}]
+	)
+"
+DOCS=( "README.rst" )
+
+src_unpack() {
+	unpack ${A}
+}
+
+src_install() {
+	distutils-r1_src_install
+	docinto "licenses"
+	dodoc "LICENSE"
+}
+
+# OILEDMACHINE-OVERLAY-META:  CREATED-EBUILD
