@@ -3,13 +3,31 @@
 
 EAPI=8
 
+# U18
+
+# For deps, see
+# https://github.com/googleapis/google-cloud-cpp/blob/v2.10.1/bazel/google_cloud_cpp_deps.bzl
+
+ABSEIL_CPP_PV="20230125.2"
+CXX_STANDARD=17
 CFLAGS_HARDENED_BUILDFILES_SANITIZERS="asan msan tsan ubsan"
 CFLAGS_HARDENED_LANGS="cxx"
 CFLAGS_HARDENED_USE_CASES="network security-critical sensitive-data untrusted-data"
 # From cmake/GoogleapisConfig.cmake \
 GOOGLEAPIS_COMMIT="2da477b6a72168c65fdb4245530cfa702cc4b029"
+PROTOBUF_SLOT="3"
 
-inherit cflags-hardened cmake grpc-ver
+inherit libstdcxx-compat
+GCC_COMPAT=(
+	${LIBSTDCXX_COMPAT_STDCXX17[@]}
+)
+
+inherit libcxx-compat
+LLVM_COMPAT=(
+	${LIBCXX_COMPAT_STDCXX17[@]/llvm_slot_}
+)
+
+inherit cflags-hardened cmake libcxx-slot libstdcxx-slot
 
 SRC_URI="
 https://github.com/GoogleCloudPlatform/google-cloud-cpp/archive/v${PV}.tar.gz -> ${P}.tar.gz
@@ -19,7 +37,7 @@ https://github.com/googleapis/googleapis/archive/${GOOGLEAPIS_COMMIT}.tar.gz -> 
 DESCRIPTION="Google Cloud Client Library for C++"
 HOMEPAGE="https://cloud.google.com/"
 LICENSE="Apache-2.0"
-SLOT="0"
+SLOT="${PROTOBUF_SLOT}/$(ver_cut 1-2 ${PV})"
 KEYWORDS="~amd64 ~x86"
 IUSE="
 test
@@ -27,38 +45,30 @@ ebuild_revision_4
 "
 # Tests need a GCP account
 RESTRICT="test"
-# U 18.04
-# See https://github.com/googleapis/google-cloud-cpp/blob/v2.10.1/bazel/google_cloud_cpp_deps.bzl
-gen_grpc_rdepend() {
-	local s1
-	local s2
-	for s1 in ${GRPC_SLOTS[@]} ; do
-		s2=$(grpc_get_protobuf_slot "${s1}")
-		echo "
-			(
-				dev-libs/protobuf:0/${s2}
-				=net-libs/grpc-${s1}*[cxx]
-			)
-		"
-	done
-}
 RDEPEND="
-	>=dev-cpp/abseil-cpp-20230125.2:0/20230125
+	>=dev-cpp/abseil-cpp-${ABSEIL_CPP_PV}:0/${ABSEIL_CPP_PV%.*}
+	dev-cpp/abseil-cpp:=
 	>=dev-cpp/nlohmann_json-3.11.2
 	>=dev-libs/crc32c-1.1.2
-	>=dev-libs/openssl-1.1.1:=
-	>=dev-libs/re2-0.2023.03.01:=
+	>=dev-libs/openssl-1.1.1
+	dev-libs/openssl:=
+	>=dev-libs/re2-0.2023.03.01
+	dev-libs/re2:=
 	>=net-misc/curl-7.69.1
 	>=sys-libs/zlib-1.2.11
-	|| (
-		$(gen_grpc_rdepend)
-	)
-	dev-libs/protobuf:=
+	net-libs/grpc:${PROTOBUF_SLOT}[cxx]
 	net-libs/grpc:=
+	virtual/protobuf:${PROTOBUF_SLOT}
+	virtual/protobuf:=
+	virtual/grpc:${PROTOBUF_SLOT}
+	virtual/grpc:=
 "
 DEPEND="
 	${RDEPEND}
+"
+BDEPEND="
 	>=dev-cpp/gtest-1.13.0
+	>=dev-cpp/yaml-cpp-0.8.0
 	test? (
 		>=dev-cpp/benchmark-1.7.0
 	)
@@ -68,6 +78,11 @@ PATCHES=(
 	"${FILESDIR}/${PN}-2.9.0-no-download.patch"
 )
 
+pkg_setup() {
+	libcxx-slot_verify
+	libstdcxx-slot_verify
+}
+
 src_unpack() {
 	unpack ${P}.tar.gz
 }
@@ -75,10 +90,18 @@ src_unpack() {
 src_configure() {
 	cflags-hardened_append
 	local mycmakeargs=(
-		-DGOOGLE_CLOUD_CPP_ENABLE_WERROR=OFF
-		-DGOOGLE_CLOUD_CPP_ENABLE_EXAMPLES=OFF
 		-DBUILD_TESTING=$(usex test)
 		-DCMAKE_CXX_STANDARD=17
+		-DCMAKE_INSTALL_PREFIX="/usr/lib/${PN}/${PROTOBUF_SLOT}"
+		-DGOOGLE_CLOUD_CPP_ENABLE_EXAMPLES=OFF
+		-DGOOGLE_CLOUD_CPP_ENABLE_WERROR=OFF
+
+		-Dabsl_DIR="${ESYSROOT}/usr/lib/abseil-cpp/${ABSEIL_CPP_PV%.*}/$(get_libdir)/cmake/absl"
+		-DgRPC_DIR="${ESYSROOT}/usr/lib/grpc/${PROTOBUF_SLOT}/$(get_libdir)/cmake/grpc"
+		-DProtobuf_DIR="${ESYSROOT}/usr/lib/protobuf/${PROTOBUF_SLOT}/$(get_libdir)/cmake/protobuf"
+
+		-DProtobuf_LIBRARIES="protobuf"
+		-DProtobuf_INCLUDE_DIR="${ESYSROOT}/usr/lib/protobuf/${PROTOBUF_SLOT}/include"
 	)
 	cmake_src_configure
 	mkdir -p "${BUILD_DIR}/external/googleapis/src/" || die
@@ -91,7 +114,7 @@ src_configure() {
 src_test() {
 	# test fails
 	local myctestargs=(
-		-E internal_parse_rfc3339_test
+		"-E" "internal_parse_rfc3339_test"
 	)
 	cmake_src_test
 }
