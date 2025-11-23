@@ -4,14 +4,26 @@
 
 EAPI=8
 
+# U22
+
+CXX_STANDARD=17 # Compiler default
 DISTUTILS_SINGLE_IMPL=1
 DISTUTILS_USE_PEP517="standalone"
-GCC_SLOT=11
-LLVM_COMPAT=( {17..15} )
+GRPC_SLOT="3"
 PYTHON_COMPAT=( "python3_"{10..11} )
 YARN_SLOT="1"
 
-inherit bazel check-compiler-switch flag-o-matic flag-o-matic-om llvm-r1 distutils-r1 yarn
+inherit libstdcxx-compat
+GCC_COMPAT=(
+	"${LIBSTDCXX_COMPAT_STDCXX17[@]}"
+)
+
+inherit libcxx-compat
+LLVM_COMPAT=(
+	"${LIBCXX_COMPAT_STDCXX17[@]/llvm_slot_}" # 18, 19
+)
+
+inherit bazel check-compiler-switch flag-o-matic flag-o-matic-om libcxx-slot libstdcxx-slot llvm-r1 distutils-r1 yarn
 
 KEYWORDS="~amd64 ~arm64"
 bazel_external_uris="
@@ -50,7 +62,8 @@ REQUIRED_USE="
 # Requirements for dev-python/protobuf modified by this ebuild to avoid multi instance single slot issue.
 
 gen_llvm_bdepend() {
-	for s in ${LLVM_COMPAT[@]} ; do
+	local s
+	for s in "${LLVM_COMPAT[@]}" ; do
 		echo "
 			llvm_slot_${s}? (
 				llvm-core/clang:${s}
@@ -73,101 +86,78 @@ RDEPEND="
 		dev-python/bleach[${PYTHON_USEDEP}]
 		dev-python/html5lib[${PYTHON_USEDEP}]
 
-		|| (
-			(
-				=dev-python/grpcio-1.62*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.62*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/4.25[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.62*[${PYTHON_USEDEP}]
-				)
-			)
-			(
-				=dev-python/grpcio-1.61*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.61*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/4.25[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.61*[${PYTHON_USEDEP}]
-				)
-			)
-			(
-				=dev-python/grpcio-1.60*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.60*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/4.25[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.60*[${PYTHON_USEDEP}]
-				)
-			)
-			(
-				=dev-python/grpcio-1.59*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.59*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/4.24[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.59*[${PYTHON_USEDEP}]
-				)
-			)
-			(
-				=dev-python/grpcio-1.58*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.58*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/4.23[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.58*[${PYTHON_USEDEP}]
-				)
-			)
-			(
-				=dev-python/grpcio-1.57*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.57*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/4.23[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.57*[${PYTHON_USEDEP}]
-				)
-			)
-			(
-				=dev-python/grpcio-1.56*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.56*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/4.23[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.56*[${PYTHON_USEDEP}]
-				)
-			)
-			(
-				=dev-python/grpcio-1.55*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.55*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/4.23[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.55*[${PYTHON_USEDEP}]
-				)
-			)
-			(
-				=dev-python/grpcio-1.54*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.54*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/3.21[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.54*[${PYTHON_USEDEP}]
-				)
-			)
-			(
-				=dev-python/grpcio-1.53*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.53*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/3.21[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.53*[${PYTHON_USEDEP}]
-				)
-			)
-			(
-				=dev-python/grpcio-1.49*[${PYTHON_USEDEP}]
-				=net-libs/grpc-1.49*[${PYTHON_USEDEP},python]
-				dev-python/protobuf:0/3.21[${PYTHON_USEDEP}]
-				test? (
-					=dev-python/grpcio-testing-1.49*[${PYTHON_USEDEP}]
-				)
+		gcc_slot_11_5? (
+			dev-python/grpcio:'${GRPC_SLOT}'/1.30[${PYTHON_USEDEP},gcc_slot_11_5,cxx_standard_cxx17]
+			net-libs/grpc:'${GRPC_SLOT}'/1.30[${PYTHON_USEDEP},python]
+			test? (
+				dev-python/grpcio-testing:'${GRPC_SLOT}'/1.30[${PYTHON_USEDEP}]
 			)
 		)
+		gcc_slot_12_5? (
+			dev-python/grpcio:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP},gcc_slot_12_5,cxx_standard_cxx17]
+			net-libs/grpc:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP},python]
+			test? (
+				dev-python/grpcio-testing:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP}]
+			)
+		)
+		gcc_slot_13_4? (
+			dev-python/grpcio:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP},gcc_slot_13_4,cxx_standard_cxx17]
+			net-libs/grpc:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP},python]
+			test? (
+				dev-python/grpcio-testing:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP}]
+			)
+		)
+		gcc_slot_14_3? (
+			dev-python/grpcio:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP},gcc_slot_14_3,cxx_standard_cxx17]
+			net-libs/grpc:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP},python]
+			test? (
+				dev-python/grpcio-testing:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP}]
+			)
+		)
+		llvm_slot_18? (
+			dev-python/grpcio:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP},llvm_slot_18,cxx_standard_cxx17]
+			net-libs/grpc:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP},python]
+			test? (
+				dev-python/grpcio-testing:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP}]
+			)
+		)
+		llvm_slot_19? (
+			dev-python/grpcio:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP},llvm_slot_19,cxx_standard_cxx17]
+			net-libs/grpc:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP},python]
+			test? (
+				dev-python/grpcio-testing:'${GRPC_SLOT}'/1.51[${PYTHON_USEDEP}]
+			)
+		)
+
 		dev-python/grpcio:=
 		dev-python/protobuf:=
 		net-libs/grpc:=
+		test? (
+			dev-python/grpcio-testing:=
+		)
 	')
+	virtual/grpc:${GRPC_SLOT}[${LIBCXX_USEDEP},${LIBSTDCXX_USEDEP}]
+	virtual/grpc:=
+	virtual/protobuf-python:=
 	=sci-visualization/tensorboard-data-server-0.7*[${PYTHON_SINGLE_USEDEP}]
+	gcc_slot_11_5? (
+		virtual/protobuf-python:3[${LIBCXX_USEDEP},${LIBSTDCXX_USEDEP},${PYTHON_SINGLE_USEDEP}]
+	)
+	gcc_slot_12_5? (
+		virtual/protobuf-python:4[${LIBCXX_USEDEP},${LIBSTDCXX_USEDEP},${PYTHON_SINGLE_USEDEP}]
+	)
+	gcc_slot_13_4? (
+		virtual/protobuf-python:4[${LIBCXX_USEDEP},${LIBSTDCXX_USEDEP},${PYTHON_SINGLE_USEDEP}]
+	)
+	gcc_slot_14_3? (
+		virtual/protobuf-python:4[${LIBCXX_USEDEP},${LIBSTDCXX_USEDEP},${PYTHON_SINGLE_USEDEP}]
+	)
+	llvm_slot_18? (
+		virtual/protobuf-python:4[${LIBCXX_USEDEP},${LIBSTDCXX_USEDEP},${PYTHON_SINGLE_USEDEP}]
+	)
+	llvm_slot_19? (
+		virtual/protobuf-python:4[${LIBCXX_USEDEP},${LIBSTDCXX_USEDEP},${PYTHON_SINGLE_USEDEP}]
+	)
 "
 DEPEND="
 	${RDEPEND}
@@ -187,7 +177,8 @@ BDEPEND="
 			>=dev-python/moto-1.3.7[${PYTHON_USEDEP}]
 			>=dev-python/pandas-1.0[${PYTHON_USEDEP}]
 
-			dev-python/grpcio-testing:=[${PYTHON_USEDEP}]
+			dev-python/grpcio-testing[${PYTHON_USEDEP}]
+			dev-python/grpcio-testing:=
 		)
 	')
 	|| (
@@ -198,7 +189,6 @@ BDEPEND="
 	)
 	app-arch/unzip
 	dev-java/java-config
-	sys-devel/gcc:${GCC_SLOT}
 "
 PDEPEND="
 	=sci-ml/tensorflow-$(ver_cut 1-2 ${PV})*[${PYTHON_SINGLE_USEDEP},python]
@@ -210,40 +200,23 @@ PATCHES=(
 
 # Fix linking problems.  gcc+lld cannot be combined.
 use_clang() {
-einfo "FORCE_LLVM_SLOT may be specified."
-	local _LLVM_COMPAT=(${LLVM_COMPAT[@]})
-	if [[ -n "${FORCE_LLVM_SLOT}" ]] ; then
-		_LLVM_COMPAT=( ${FORCE_LLVM_SLOT} )
-	fi
-
 	local found=0
 	local s
-	for s in ${_LLVM_COMPAT[@]} ; do
+	for s in "${LLVM_COMPAT[@]}" ; do
 		which "${CHOST}-clang-${s}" || continue
 		export CC="${CHOST}-clang-${s}"
 		export CXX="${CHOST}-clang++-${s}"
 		export CPP="${CC} -E"
 		strip-unsupported-flags
-		if ${CC} --version 2>/dev/null 1>/dev/null ; then
+		if "${CC}" --version 2>/dev/null 1>/dev/null ; then
 einfo "Switched to clang:${s}"
 			found=1
 			break
 		fi
 	done
-	if (( ${found} != 1 )) ; then
-eerror
-eerror "Use only clang slots ${LLVM_COMPAT[@]}"
-eerror
-		die
-	fi
-	if (( ${s} == 10 || ${s} == 11 || ${s} == 14 )) ; then
-		:
-	else
-ewarn "Using ${s} is not supported upstream.  This compiler slot is in testing."
-	fi
-	LLVM_SLOT=${s}
+	LLVM_SLOT="${s}"
 	llvm-r1_pkg_setup
-	${CC} --version || die
+	"${CC}" --version || die
 	strip-unsupported-flags
 	fix_mb_len_max
 }
@@ -260,6 +233,10 @@ einfo "Detected compiler switch.  Disabling LTO."
 	fi
 
 	python-single-r1_pkg_setup
+
+	libcxx-slot_verify
+	libstdcxx-slot_verify
+
 einfo "CC:\t\t${CC}"
 einfo "CXX:\t\t${CXX}"
 einfo "CFLAGS:\t${CFLAGS}"
@@ -366,8 +343,11 @@ src_configure() {
 	mkdir -p "${WORKDIR}/bin"
 	export PATH="${WORKDIR}/bin:${PATH}"
 	local has_multislot_bazel=0
+	local BAZEL_SLOTS=(
+		{6..4}
+	)
 	local slot
-	for slot in 6 5 4 ; do
+	for slot in "${BAZEL_SLOTS[@]}" ; do
 		if has_version "dev-build/bazel:${slot}" ; then
 einfo "Detected dev-build/bazel:${slot} (multislot)"
 			ln -sf \
@@ -415,15 +395,22 @@ ewarn
 }
 
 add_sandbox_rules() {
-	local exceptions=(
-		"/usr/lib/${EPYTHON}/site-packages/Cython/Distutils/__pycache__"
-		"/usr/lib/${EPYTHON}/site-packages/Cython.0/Distutils/__pycache__"
-		"/usr/lib/${EPYTHON}/site-packages/Cython.3/Distutils/__pycache__"
-		"/usr/lib/${EPYTHON}/site-packages/__pycache__"
+	local exceptions=()
+	local CYTHON_SLOTS=(
+		"0.29"
+		"3.0"
+		"3.1"
 	)
+	local s
+	for s in "${CYTHON_SLOTS[@]}" ; do
+		exceptions+=(
+			"${ESYSROOT}/usr/lib/cython/${s}/lib/${EPYTHON}/site-packages/Distutils/__pycache__"
+			"${ESYSROOT}/usr/lib/cython/${s}/lib/${EPYTHON}/site-packages/__pycache__"
+		)
+	done
 einfo "Adding sandbox rules"
 	local path
-	for path in ${exceptions[@]} ; do
+	for path in "${exceptions[@]}" ; do
 einfo "addpredict ${path}"
 		addpredict "${path}"
 	done
@@ -435,7 +422,8 @@ src_compile() {
 	# with python 3.11 if python 3.11 selected.
 	local i
 	for i in "${_PYTHON_ALL_IMPLS[@]}"; do
-		EPYTHON="${i/_/.}" add_sandbox_rules
+		EPYTHON="${i/_/.}" \
+		add_sandbox_rules
 	done
 	local distdir="${PORTAGE_ACTUAL_DISTDIR:-${DISTDIR}}"
 # Repeated fails when fetch is incomplete or not completely atomic.
@@ -448,13 +436,13 @@ einfo "Wiping incomplete yarn download."
 	fi
 
 	_ebazel fetch \
-		//tensorboard/...
+		"//tensorboard/..."
 	touch "${distdir}/${PN}/${PV}/.finished" || die
 	check_file_count
 	_ebazel build \
-		//tensorboard/...
+		"//tensorboard/..."
 	mkdir -p "${T}/pip_package"
-	_ebazel run //tensorboard/pip_package:build_pip_package -- "${T}/pip_package"
+	_ebazel run "//tensorboard/pip_package:build_pip_package" -- "${T}/pip_package"
 
 	local d="${WORKDIR}/${PN}-${PV}_${EPYTHON}/install"
 	local wheel_path=$(realpath "${T}/pip_package/"*".whl")
