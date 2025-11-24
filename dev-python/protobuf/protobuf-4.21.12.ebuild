@@ -9,8 +9,8 @@ EAPI=8
 # About the confusing versioning.
 #
 # Upstream uses 4.21.12 for their python package in __init__.py.  See https://github.com/protocolbuffers/protobuf/blob/v3.21.12/python/google/protobuf/__init__.py#L33
-# The versioning here corresponds to configure.ac.
-# 3.21.12 is equivalent to 4.21.12 and equivalent to 21.12.
+# The protobuf-cpp versioning corresponds to configure.ac.
+# Protobuf-cpp 3.21.12 uses protobuf-python 4.21.12 and protobuf-cpp is equivalent to 21.12.
 #
 
 # 3.21.12 is protobuf-cxx
@@ -19,7 +19,7 @@ EAPI=8
 DISTUTILS_EXT=1
 DISTUTILS_USE_PEP517="setuptools"
 PROTOBUF_CPP_SLOT=3
-PROTOBUF_PYTHON_SLOT=$(ver_cut 1 "${PV}")
+PROTOBUF_PYTHON_SLOT=$(ver_cut "1-2" "${PV}")
 PYTHON_COMPAT=( "python3_"{10..11} ) # Upstream supports up to 3.10
 
 inherit distutils-r1 flag-o-matic
@@ -49,7 +49,7 @@ HOMEPAGE="
 	https://pypi.org/project/protobuf/
 "
 LICENSE="BSD"
-SLOT="${PROTOBUF_PYTHON_SLOT}/$(ver_cut 1-2 ${PV})" # Use PYTHONPATH wrapper for app
+SLOT="${PROTOBUF_PYTHON_SLOT}/"$(ver_cut "1-2" "${PV}") # Use PYTHONPATH wrapper for app
 IUSE+=" ebuild_revision_1"
 RDEPEND="
 	${PYTHON_DEPS}
