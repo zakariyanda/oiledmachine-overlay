@@ -1,0 +1,141 @@
+# Copyright 1999-2025 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+ABSEIL_CPP_PV="20240116.0"
+CXX_STANDARD=17 # Originally 14
+DISTUTILS_EXT=1
+DISTUTILS_USE_PEP517="setuptools"
+GRPC_PN="grpc"
+GRPC_P="${GRPC_PN}-${PV}"
+MY_PV=$(ver_cut "1-3" "${PV}")
+PROTOBUF_CPP_SLOT="4"
+PROTOBUF_PYTHON_SLOT="4"
+PYTHON_COMPAT=( "python3_"{10..11} )
+RE2_SLOT="20220623"
+
+inherit libstdcxx-compat
+GCC_COMPAT=(
+	"${LIBSTDCXX_COMPAT_STDCXX17[@]}"
+)
+
+inherit libcxx-compat
+LLVM_COMPAT=(
+	"${LIBCXX_COMPAT_STDCXX17[@]/llvm_slot_}"
+)
+
+inherit cython distutils-r1 flag-o-matic libcxx-slot libstdcxx-slot multiprocessing prefix
+
+KEYWORDS="~amd64 ~arm ~arm64 ~ppc64 ~riscv ~x86"
+S="${WORKDIR}/${GRPC_P}"
+SRC_URI+="
+https://github.com/${GRPC_PN}/${GRPC_PN}/archive/v${MY_PV}.tar.gz
+	-> ${GRPC_P}.tar.gz
+"
+
+DESCRIPTION="Python libraries for the high performance gRPC framework"
+HOMEPAGE="
+	https://grpc.io
+	https://github.com/grpc/grpc/tree/master/src/python/grpcio
+"
+LICENSE="Apache-2.0"
+SLOT="${PROTOBUF_CPP_SLOT}" # Use wrapper for PYTHONPATH
+IUSE+="
+doc
+ebuild_revision_8
+"
+# See src/include/openssl/crypto.h#L99 for versioning
+# See src/include/openssl/base.h#L187 for versioning
+# See https://github.com/grpc/grpc/blob/v1.62.3/bazel/grpc_python_deps.bzl#L45
+# See https://github.com/grpc/grpc/tree/v1.62.3/third_party
+RDEPEND+="
+	>=dev-cpp/abseil-cpp-${ABSEIL_CPP_PV}:${ABSEIL_CPP_PV%.*}
+	dev-cpp/abseil-cpp:=
+	>=dev-libs/openssl-1.1.1g:0[-bindist(-)]
+	dev-libs/openssl:=
+	>=dev-libs/re2-0.2022.04.01:${RE2_SLOT}
+	dev-libs/re2:=
+	>=net-dns/c-ares-1.19.1
+	net-dns/c-ares:=
+	>=sys-libs/zlib-1.3
+	sys-libs/zlib:=
+	dev-python/protobuf:${PROTOBUF_PYTHON_SLOT}[${PYTHON_USEDEP}]
+	dev-python/protobuf:=
+"
+DEPEND+="
+	${RDEPEND}
+"
+# TODO: doc: requirements.bazel.txt
+BDEPEND+="
+	>=dev-python/coverage-4.0[${PYTHON_USEDEP}]
+	>=dev-python/cython-0.29:0.29[${PYTHON_USEDEP}]
+	dev-python/cython:=
+	>=dev-python/wheel-0.29[${PYTHON_USEDEP}]
+	doc? (
+		>=dev-python/sphinx-1.8.1[${PYTHON_USEDEP}]
+		dev-python/alabaster[${PYTHON_USEDEP}]
+	)
+"
+PATCHES=(
+	"${FILESDIR}/grpcio-1.62.3-multislot-paths.patch"
+)
+
+distutils_enable_sphinx "doc/python/sphinx"
+
+pkg_setup() {
+	python_setup
+	libcxx-slot_verify
+	libstdcxx-slot_verify
+}
+
+python_prepare_all() {
+	distutils-r1_python_prepare_all
+	hprefixify setup.py
+}
+
+python_configure() {
+	cython_set_cython_slot "0.29"
+	cython_python_configure
+	append-cppflags -I"${ESYSROOT}/usr/lib/abseil-cpp/${ABSEIL_CPP_PV%.*}/include"
+	export PATH="${ESYSROOT}/usr/bin/protobuf/${PROTOBUF_CPP_SLOT}/bin:${PATH}"
+	export PATH="${ESYSROOT}/usr/bin/grpc/${PROTOBUF_CPP_SLOT}/bin:${PATH}"
+	export PYTHONPATH="${ESYSROOT}/usr/bin/protobuf/${PROTOBUF_PYTHON_SLOT}/lib/${EPYTHON}:${PYTHONPATH}"
+	# os.environ.get('GRPC_BUILD_WITH_BORING_SSL_ASM', True)
+	export GRPC_BUILD_WITH_BORING_SSL_ASM=
+	export GRPC_PYTHON_DISABLE_LIBC_COMPATIBILITY=1
+	export GRPC_PYTHON_BUILD_EXT_COMPILER_JOBS="$(makeopts_jobs)"
+	export GRPC_PYTHON_BUILD_SYSTEM_ABSL=1
+	export GRPC_PYTHON_BUILD_SYSTEM_CARES=1
+	export GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=1
+	export GRPC_PYTHON_BUILD_SYSTEM_RE2=1
+	export GRPC_PYTHON_BUILD_SYSTEM_ZLIB=1
+	export GRPC_PYTHON_BUILD_WITH_SYSTEM_RE2=1
+	export GRPC_PYTHON_BUILD_WITH_CYTHON=1
+	export GRPC_PYTHON_ENABLE_DOCUMENTATION_BUILD=$(usex doc "1" "0")
+	local libdir=$(get_libdir)
+	append-ldflags \
+		"-Wl,-L/usr/lib/re2/${RE2_SLOT}/${libdir}" \
+		"-Wl,-L/usr/lib/abseil-cpp/${ABSEIL_CPP_PV%.*}/${libdir}" \
+		"-Wl,--rpath=/usr/lib/re2/${RE2_SLOT}/${libdir}" \
+		"-Wl,--rpath=/usr/lib/abseil-cpp/${ABSEIL_CPP_PV%.*}/${libdir}"
+	sed -i \
+		-e "s|@RE2_SLOT@|${RE2_SLOT}|g" \
+		-e "s|@ABSEIL_CPP_SLOT@|${ABSEIL_CPP_PV%.*}|g" \
+		"${S}/setup.py" \
+		|| die
+}
+
+src_install() {
+	distutils-r1_src_install
+
+	change_prefix() {
+	# Change of base /usr -> /usr/lib/grpc/${PROTOBUF_CPP_SLOT}
+		local old_prefix="/usr/lib/${EPYTHON}"
+		local new_prefix="/usr/lib/grpc/${PROTOBUF_CPP_SLOT}/lib/${EPYTHON}"
+		dodir $(dirname "${new_prefix}")
+		mv "${ED}${old_prefix}" "${ED}${new_prefix}" || die
+	}
+
+	python_foreach_impl change_prefix
+}
