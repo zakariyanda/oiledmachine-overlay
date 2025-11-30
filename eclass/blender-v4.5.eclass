@@ -4,7 +4,7 @@
 
 # @ECLASS: blender-v4.5.eclass
 # @MAINTAINER: Orson Teodoro <orsonteodoro@hotmail.com>
-# @SUPPORTED_EAPIS: 7 8
+# @SUPPORTED_EAPIS: 8
 # @BLURB: blender implementation
 # @DESCRIPTION:
 # The blender-v4.5.eclass helps reduce code duplication across ebuilds
@@ -52,9 +52,34 @@
 # The LLVM linked to Blender should match mesa's linked llvm version to avoid
 # multiple version problem if using system's mesa.
 
+# DPC++ is not packaged because [core] parts of the stack (e.g. oneMKL used for
+# GPU acceleration) are unconditional and have download restrictions or are
+# closed source.  It may be re-evaluated to see if apps/libs on the core closed
+# components can be pruned or made an optional conditional requirement.
+#
+# DPC++ slot (SYCL_MAJOR_VERSION):
+# https://github.com/intel/llvm/blob/05e047c0932d5043ddff5e4058a3afca8e0943aa/sycl/CMakeLists.txt#L93
+#
+# The nightly is missing the stable commit, which is why 2 separate or more slots are recommended.
+#
+# Recommended changes:
+#
+# nightly SLOT:  nightly/8
+# 6.2.0 SLOT:  release/6.2
+#
+# Nightly prefix:  /usr/lib/dpc++/nightly/8
+# Release prefix:  /usr/lib/dpc++/release/6.2
+# Alternative stable prefix:  /usr/lib/dpc++/6.2
+# Alternative nightly prefix:  /usr/lib/dpc++/nightly-8
+
+# The distro's llvm 14 for mesa is 22.05.
+# Missing OCLOC
+# Missing nanobind
+# For compute-runtime version correspondance to level zero, see https://github.com/intel/compute-runtime/blob/23.52.28202.45/manifests/manifest.yml#L56
+# https://github.com/oneapi-src/unified-runtime/blob/da04d13807044aaf17615b66577fb0e832011ab1/cmake/FetchLevelZero.cmake#L104
 
 case ${EAPI:-0} in
-	[78]) ;;
+	[8]) ;;
 	*) die "${ECLASS}: EAPI ${EAPI:-0} is not supported." ;;
 esac
 
@@ -63,9 +88,9 @@ CXX_STANDARD=17
 # https://github.com/blender/blender/blob/v4.5.5/build_files/build_environment/install_linux_packages.py#L693 \
 PYTHON_COMPAT=( "python3_"{11,12} ) # <= 3.12.
 BOOST_PV="1.82"
-CLANG_MIN="8.0"
+CLANG_MIN="18" # C++17
 FREETYPE_PV="2.13.0"
-GCC_MIN="11.2"
+GCC_MIN="11" # C++17
 LIBOGG_PV="1.3.5"
 LIBSNDFILE_PV="1.2.2"
 ONETBB_SLOT="0"
@@ -808,11 +833,6 @@ CUDA_12_8_RDEPEND="
 	)
 "
 
-# The distro's llvm 14 for mesa is 22.05.
-# Missing OCLOC
-# Missing nanobind
-# For compute-runtime version correspondance to level zero, see https://github.com/intel/compute-runtime/blob/23.52.28202.45/manifests/manifest.yml#L56
-# https://github.com/oneapi-src/unified-runtime/blob/da04d13807044aaf17615b66577fb0e832011ab1/cmake/FetchLevelZero.cmake#L104
 RDEPEND+="
 	$(python_gen_cond_dep '
 		(
@@ -834,8 +854,11 @@ RDEPEND+="
 	dev-cpp/pystring:=
 	>=dev-lang/python-3.11.11
 	>=dev-libs/fribidi-1.0.12
+	>=dev-util/glslang-${VULKAN_PV}
+	dev-util/glslang:=
 	>=media-libs/freetype-${FREETYPE_PV}[brotli]
-	>=media-libs/libpng-1.6.43:0=
+	>=media-libs/libpng-1.6.43:0
+	media-libs/libpng:=
 	>=media-libs/shaderc-2024.3[${LIBSTDCXX_USEDEP}]
 	media-libs/shaderc:=
 	>=media-libs/vulkan-loader-${VULKAN_PV}
@@ -964,6 +987,7 @@ RDEPEND+="
 	)
 	jpeg2k? (
 		>=media-libs/openjpeg-2.5.0:2
+		media-libs/openjpeg:=
 	)
 	llvm? (
 		$(gen_llvm_depends)
@@ -1041,7 +1065,7 @@ RDEPEND+="
 		media-libs/openxr:=
 	)
 	optix? (
-		>=dev-libs/optix-7
+		>=dev-libs/optix-8
 	)
 	osl? (
 		$(gen_osl_depends)
@@ -1089,7 +1113,7 @@ RDEPEND+="
 		)
 		|| (
 			(
-				>=sys-devel/DPC++-2025.01.08:0/8[aot?]
+				>=sys-devel/DPC++-2025.01.08:nightly/8[aot?]
 				!<sys-devel/DPC++-2025.01.08
 			)
 		)
