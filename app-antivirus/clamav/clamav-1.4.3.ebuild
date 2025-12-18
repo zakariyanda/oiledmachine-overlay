@@ -4,6 +4,8 @@
 
 EAPI=8
 
+# U24
+
 # The lockfile should be updated once a week for security reasons.
 
 # Upstream are working on updating clamav's LLVM bytecode interpreter to work
@@ -19,8 +21,6 @@ EAPI=8
 # the permissions on /var/lib/clamav in src_install rather than in
 # pkg_postinst; calling "chown" on the live filesystem scares me.
 
-# See CI for details.
-# CI uses U 22.04
 # OpenSSL-3 required for license compatibility
 # The dev-libs/libmspack version has been lowered in this ebuild.
 
@@ -30,11 +30,9 @@ EAPI=8
 # TODO:
 # Manually bump flate2 = "1" to flate2 = "1.1.2" in files/1.4.3/libclamav_rust/Cargo.toml
 
-MY_P="${P//_/-}"
+# EOL status:  https://docs.clamav.net/faq/faq-eol.html
 
-declare -A GIT_CRATES=(
-[onenote_parser]="https://github.com/Cisco-Talos/onenote.rs;29c08532252b917543ff268284f926f30876bb79;onenote.rs-%commit%" # 0.3.1
-)
+MY_P="${P//_/-}"
 
 CFLAGS_HARDENED_ASSEMBLERS="inline nasm"
 CFLAGS_HARDENED_AUTO_SANITIZE_EXCLUDE="asan msan ubsan"
@@ -49,30 +47,46 @@ CFLAGS_HARDENED_USE_CASES="jit network security-critical sensitive-data untruste
 # Sanitizers are broken during tests
 CFLAGS_HARDENED_VTABLE_VERIFY=1
 CFLAGS_HARDENED_VULNERABILITY_HISTORY="BO CE DF HO UAF"
+GENERATE_LOCKFILE=0
+MITIGATION_DATE="Jun 18, 2025"
+MITIGATION_URI="https://blog.clamav.net/2025/06/clamav-143-and-109-security-patch.html"
+PYTHON_COMPAT=( "python3_"{10..12} ) # CI uses 3.8
+RUST_MAX_VER="1.90" # LLVM 20
+RUST_MIN_VER="1.88" # LLVM 20
+RUSTFLAGS_HARDENED_USE_CASES="jit network security-critical sensitive-data untrusted-data"
+RUSTFLAGS_HARDENED_TOLERANCE="4.0"
+
+CURL_PV="7.68.0"
+PYTEST_PV="7.2.0"
+
+VULNERABILITIES_FIXED=(
+	"CVE-2025-20260;BO, ZC, CE, DoS, DT, ID;Critical"
+	"CVE-2025-20234;UAF, ZC, DoS, ID;Medium"
+)
+
 # From "./convert-cargo-lock.sh 1.4.3 1.4.3" \
 CRATES="
 adler2-2.0.1
 adler32-1.2.0
-aho-corasick-1.1.3
+aho-corasick-1.1.4
 android_system_properties-0.1.5
-android-tzdata-0.1.1
 autocfg-1.5.0
 base64-0.21.7
 bindgen-0.65.1
-bit_field-0.10.2
+bit_field-0.10.3
 bitflags-1.3.2
-bitflags-2.9.1
+bitflags-2.10.0
 block-buffer-0.10.4
-bumpalo-3.19.0
-bytemuck-1.23.1
+bumpalo-3.19.1
+bytemuck-1.24.0
 byteorder-1.5.0
-bytes-1.10.1
+bytes-1.11.0
 bzip2-rs-0.1.2
 cbindgen-0.25.0
-cc-1.2.29
+cc-1.2.49
 cexpr-0.6.0
-cfg-if-1.0.1
-chrono-0.4.41
+cfg-if-1.0.4
+chrono-0.4.42
 clang-sys-1.8.1
 color_quant-1.1.0
 core-foundation-sys-0.8.7
@@ -82,28 +96,29 @@ crossbeam-deque-0.8.6
 crossbeam-epoch-0.9.18
 crossbeam-utils-0.8.21
 crunchy-0.2.4
-crypto-common-0.1.6
+crypto-common-0.1.7
 delharc-0.6.1
 digest-0.10.7
 either-1.15.0
 encoding_rs-0.8.35
 enum-primitive-derive-0.2.2
-errno-0.3.13
-exr-1.73.0
+errno-0.3.14
+exr-1.74.0
 fastrand-2.3.0
 fdeflate-0.3.7
-flate2-1.1.2
+find-msvc-tools-0.1.5
+flate2-1.1.5
 generic-array-0.14.7
-getrandom-0.3.3
+getrandom-0.3.4
 gif-0.13.3
-glob-0.3.2
-half-2.6.0
+glob-0.3.3
+half-2.7.1
 hashbrown-0.12.3
 heck-0.4.1
 hex-0.4.3
 hex-literal-0.4.1
-home-0.5.11
-iana-time-zone-0.1.63
+home-0.5.12
+iana-time-zone-0.1.64
 iana-time-zone-haiku-0.1.2
 image-0.24.9
 indexmap-1.9.3
@@ -111,16 +126,16 @@ inflate-0.4.5
 itertools-0.10.5
 itoa-1.0.15
 jpeg-decoder-0.3.2
-js-sys-0.3.77
+js-sys-0.3.83
 lazycell-1.3.0
 lazy_static-1.5.0
-lebe-0.5.2
-libc-0.2.174
-libloading-0.8.8
+lebe-0.5.3
+libc-0.2.178
+libloading-0.8.9
+linux-raw-sys-0.11.0
 linux-raw-sys-0.4.15
-linux-raw-sys-0.9.4
-log-0.4.27
-memchr-2.7.5
+log-0.4.29
+memchr-2.7.6
 minimal-lexical-0.2.1
 miniz_oxide-0.8.9
 nom-7.1.3
@@ -131,97 +146,82 @@ once_cell-1.21.3
 paste-1.0.15
 peeking_take_while-0.1.2
 png-0.17.16
-prettyplease-0.2.35
+prettyplease-0.2.37
 primal-check-0.3.4
-proc-macro2-1.0.95
+proc-macro2-1.0.103
 qoi-0.4.1
-quote-1.0.40
-rayon-1.10.0
-rayon-core-1.12.1
+quote-1.0.42
+rayon-1.11.0
+rayon-core-1.13.0
 r-efi-5.3.0
-regex-1.11.1
-regex-automata-0.4.9
-regex-syntax-0.8.5
+regex-1.12.2
+regex-automata-0.4.13
+regex-syntax-0.8.8
 rustc-hash-1.1.0
 rustdct-0.7.1
-rustfft-6.4.0
+rustfft-6.4.1
 rustix-0.38.44
-rustix-1.0.8
-rustversion-1.0.21
+rustix-1.1.2
+rustversion-1.0.22
 ryu-1.0.20
-serde-1.0.219
-serde_derive-1.0.219
-serde_json-1.0.140
+serde-1.0.228
+serde_core-1.0.228
+serde_derive-1.0.228
+serde_json-1.0.145
 sha1-0.10.6
 sha2-0.10.9
 shlex-1.3.0
-simd-adler32-0.3.7
+simd-adler32-0.3.8
 smallvec-1.15.1
 strength_reduce-0.2.4
 syn-1.0.109
-syn-2.0.104
-tempfile-3.20.0
+syn-2.0.111
+tempfile-3.23.0
 thiserror-1.0.69
 thiserror-impl-1.0.69
 tiff-0.9.1
-tinyvec-1.9.0
+tinyvec-1.10.0
 toml-0.5.11
 transpose-0.2.3
-typenum-1.18.0
-unicode-ident-1.0.18
+typenum-1.19.0
+unicode-ident-1.0.22
 unicode-segmentation-1.12.0
-uuid-1.17.0
+uuid-1.19.0
 version_check-0.9.5
-wasi-0.14.2+wasi-0.2.4
-wasm-bindgen-0.2.100
-wasm-bindgen-backend-0.2.100
-wasm-bindgen-macro-0.2.100
-wasm-bindgen-macro-support-0.2.100
-wasm-bindgen-shared-0.2.100
-weezl-0.1.10
+wasip2-1.0.1+wasi-0.2.4
+wasm-bindgen-0.2.106
+wasm-bindgen-macro-0.2.106
+wasm-bindgen-macro-support-0.2.106
+wasm-bindgen-shared-0.2.106
+weezl-0.1.12
 which-4.4.2
-widestring-1.2.0
+widestring-1.2.1
 windows_aarch64_gnullvm-0.52.6
-windows_aarch64_gnullvm-0.53.0
 windows_aarch64_msvc-0.52.6
-windows_aarch64_msvc-0.53.0
-windows-core-0.61.2
+windows-core-0.62.2
 windows_i686_gnu-0.52.6
-windows_i686_gnu-0.53.0
 windows_i686_gnullvm-0.52.6
-windows_i686_gnullvm-0.53.0
 windows_i686_msvc-0.52.6
-windows_i686_msvc-0.53.0
-windows-implement-0.60.0
-windows-interface-0.59.1
-windows-link-0.1.3
-windows-result-0.3.4
-windows-strings-0.4.2
+windows-implement-0.60.2
+windows-interface-0.59.3
+windows-link-0.2.1
+windows-result-0.4.1
+windows-strings-0.5.1
 windows-sys-0.59.0
-windows-sys-0.60.2
+windows-sys-0.61.2
 windows-targets-0.52.6
-windows-targets-0.53.2
 windows_x86_64_gnu-0.52.6
-windows_x86_64_gnu-0.53.0
 windows_x86_64_gnullvm-0.52.6
-windows_x86_64_gnullvm-0.53.0
 windows_x86_64_msvc-0.52.6
-windows_x86_64_msvc-0.53.0
-wit-bindgen-rt-0.39.0
+wit-bindgen-0.46.0
+zerocopy-0.8.31
+zerocopy-derive-0.8.31
 zune-inflate-0.2.54
 "
-CURL_PV="7.68.0"
-GENERATE_LOCKFILE=0
-MITIGATION_DATE="Jun 18, 2025"
-MITIGATION_URI="https://blog.clamav.net/2025/06/clamav-143-and-109-security-patch.html"
-VULNERABILITIES_FIXED=(
-	"CVE-2025-20260;BO, ZC, CE, DoS, DT, ID;Critical"
-	"CVE-2025-20234;UAF, ZC, DoS, ID;Medium"
+
+declare -A GIT_CRATES=(
+[onenote_parser]="https://github.com/Cisco-Talos/onenote.rs;29c08532252b917543ff268284f926f30876bb79;onenote.rs-%commit%" # 0.3.1
 )
-PYTEST_PV="7.2.0"
-PYTHON_COMPAT=( "python3_"{10..12} ) # CI uses 3.8
-RUSTFLAGS_HARDENED_USE_CASES="jit network security-critical sensitive-data untrusted-data"
-RUSTFLAGS_HARDENED_TOLERANCE="4.0"
 
 inherit cargo cflags-hardened cmake eapi9-ver flag-o-matic lcnr llvm
 inherit python-any-r1 rustflags-hardened sandbox-changes systemd tmpfiles toolchain-funcs vf
@@ -295,6 +295,9 @@ LICENSE="
 # || ( MIT Apache-2.0 ) - cargo_home/gentoo/half-2.1.0/LICENSE
 
 #
+RESTRICT="
+	mirror
+" # Speed up downloads
 #RESTRICT="
 #	!test? (
 #		test
@@ -364,7 +367,6 @@ CDEPEND="
 		$(python_gen_any_dep ">=dev-python/pytest-${PYTEST_PV}"'[${PYTHON_USEDEP}]')
 	)
 "
-# Forced dev-lang/rust-bin-9999 for SSP
 BDEPEND="
 	virtual/pkgconfig
 	doc? (
@@ -378,8 +380,15 @@ BDEPEND="
 		)
 	)
 	|| (
-		=dev-lang/rust-bin-9999
-		=dev-lang/rust-9999
+		=dev-lang/rust-bin-9999*
+		=dev-lang/rust-bin-1.90*
+		=dev-lang/rust-bin-1.89*
+		=dev-lang/rust-bin-1.88*
+
+		=dev-lang/rust-9999*
+		=dev-lang/rust-1.90*
+		=dev-lang/rust-1.89*
+		=dev-lang/rust-1.88*
 	)
 	|| (
 		dev-lang/rust-bin:=
@@ -404,7 +413,30 @@ python_check_deps() {
 	python_has_version -b ">=dev-python/pytest-${PYTEST_PV}[${PYTHON_USEDEP}]"
 }
 
+verify_rust() {
+	if "${RUSTC}" --version | grep -q -e "nightly" ; then
+	# Same as Rust 1.88.0 timestamp
+		local compatible_time=$(date --date="Jun 23, 2025 12:24 PM PDT" "+%s")
+
+		local merge_time=$(cat "/var/db/pkg/dev-lang/rust-bin-9999/BUILD_TIME")
+		if (( ${merge_time} < ${compatible_time} )) ; then
+eerror "Live merge time is old."
+eerror "Re-emerge =dev-lang/rust-bin-9999 or =dev-lang-rust-9999 or switch to rust 1.88 or later to continue."
+eerror "Merge time:  ${merge_time}"
+eerror "Compatible time:  ${compatible_time}"
+			die
+		fi
+	else
+		local actual_pv=$(rustc --version | cut -f 2 -d " ")
+		if ver_test "${actual_pv}" "-lt" "${RUST_MIN_VER}" ; then
+eerror "Switch Rust to >= ${RUST_MIN_VER}"
+			die
+		fi
+	fi
+}
+
 pkg_setup() {
+einfo "This LTS release is supported up to Aug 15, 2028."
 	if use test && ! [[ "${FEATURES}" =~ "userpriv" ]] ; then
 eerror "USE=test requires FEATURES=\"${FEATURES} userpriv\""
 		die
@@ -414,31 +446,21 @@ eerror "USE=test requires FEATURES=\"${FEATURES} userpriv\""
 	fi
 	if use jit ; then
 		LLVM_MAX_SLOT=14
+ewarn
 ewarn "USE=jit requires <=llvm-core/llvm-${LLVM_MAX_SLOT} to work."
 ewarn "If test fails, disable jit."
+ewarn
 		llvm_pkg_setup
 	fi
 	python-any-r1_pkg_setup
-einfo
 einfo "To hard unmask the jit USE flag, do:"
-einfo
 echo
 echo "mkdir -p /etc/portage/profile/package.use.mask"
 echo "echo \"app-antivirus/clamav -jit\" >> /etc/portage/profile/package.use.mask"
 echo
 	rust_pkg_setup
+	verify_rust
 einfo "RUSTC:  ${RUSTC}"
-	${RUSTC} -Z help | grep -q stack-protector
-	local ret=$?
-	if (( ${ret} != 0 )) && false ; then
-eerror
-eerror "Install or switch to =dev-lang/rust-bin-9999 or =dev-lang/rust-9999"
-eerror "Or see \`eselect rust\` to switch to the corresponding 9999 ebuild"
-eerror
-eerror "This is required for SSP (Stack Smashing Protection)."
-eerror
-		die
-	fi
 
         if [[ -n "${MITIGATION_URI}" ]] ; then
 einfo "Security announcement date:  ${MITIGATION_DATE}"
@@ -781,6 +803,7 @@ einfo
 # OILEDMACHINE-OVERLAY-META-EBUILD-CHANGES:  LICENSE-variable-changes, update-jit-for-llvm-14-to-15
 # OILEDMACHINE-OVERLAY-TEST:  PASSED 1.1.0 (20230610)
 # OILEDMACHINE-OVERLAY-TEST:  PASSED 1.3.0 (20240305) USE="clamapp jit test -clamonacc -custom-cflags (-debug) -doc -experimental -libclamav-only -man -milter -r1 -rar (-selinux) -system-mspack -systemd -valgrind"
+# OILEDMACHINE-OVERLAY-TEST:  PASSED 1.4.3 (20251217)
 
 #ctest -j 4 --test-load 4
 #Test project /var/tmp/portage/app-antivirus/clamav-1.3.0/work/clamav-clamav-1.3.0_build

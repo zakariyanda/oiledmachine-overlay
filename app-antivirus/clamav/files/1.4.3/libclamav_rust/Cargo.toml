@@ -3,9 +3,10 @@ authors = ["The ClamAV Team <clamav-bugs@external.cisco.com>"]
 edition = "2018"
 name = "clamav_rust"
 version = "0.0.1"
+rust-version = "1.78"
 
 [dependencies]
-flate2 = "1.1.2"
+flate2 = "1"
 hex = "0.4"
 libc = "0.2"
 log = { version = "0.4", features = ["std"] }
