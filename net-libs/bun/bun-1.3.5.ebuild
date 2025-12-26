@@ -9,6 +9,12 @@ EAPI=8
 # Build Bun 1.2.19 or earlier to build generic Bun with lowest possible ISA SIMD with Bun's Zig.
 # Build Bun latest stable with generic Bun.
 
+# Deps versions:
+# https://github.com/oven-sh/bun/tree/bun-v1.3.5/cmake/targets
+# https://github.com/oven-sh/bun/blob/bun-v1.3.5/cmake/tools/SetupZig.cmake#L23
+# https://github.com/oven-sh/bun/blob/bun-v1.3.5/cmake/tools/SetupWebKit.cmake#L5
+# https://github.com/oven-sh/bun/blob/bun-v1.3.5/cmake/Options.cmake#L163 # NODEJS_VERSION
+
 CXX_STANDARD=23
 
 BROTLI_PV="1.1.0"
@@ -258,11 +264,12 @@ BDEPEND+="
 		net-libs/bun-zig:${BUN_ZIG_SLOT}[${LIBCXX_USEDEP_LTS},${LIBSTDCXX_USEDEP_LTS}]
 	)
 	net-libs/bun-zig:=
+	=net-libs/bun-1.2.19
 "
 DOCS=( "README.md" )
 PATCHES=(
 	"${FILESDIR}/${PN}-1.3.5-march-changes.patch"
-	"A${FILESDIR}/${PN}-1.3.5-offline.patch"
+	"${FILESDIR}/${PN}-1.3.5-offline.patch"
 )
 
 _set_clang() {
