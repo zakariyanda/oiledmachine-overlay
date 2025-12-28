@@ -241,24 +241,12 @@ pkg_setup() {
 }
 
 src_prepare() {
-	pushd "${WORKDIR}" || die
-		# Retesting
-		# Still bugged since Sept 30, 2022
-		# Fixes build time failure:
-#
-# include/c++/v1/system_error: In instantiation of 'std::__1::error_code::error_code(_Ep, typename std::__1::enable_if<std::__1::is_error_code_enum<_Ep>::value>::type*) [with _Ep = st>
-# include/c++/v1/ios:452:34:   required from here
-# include/c++/v1/system_error:355:40: error: use of deleted function 'void std::__1::__adl_only::make_error_code()'
-#   355 |                 *this = make_error_code(__e);
-#       |                         ~~~~~~~~~~~~~~~^~~~~
-# include/c++/v1/system_error:263:10: note: declared here
-#   263 |     void make_error_code() = delete;
-#
-#		filterdiff -x "*/Cxx2bIssues.csv" "${DISTDIR}/libcxx-commit-ef843c8.patch" \
-#			> "${T}/libcxx-commit-ef843c8.patch" || die
-#		eapply -R "${T}/libcxx-commit-ef843c8.patch"
-	popd
-	llvm.org_src_prepare
+	# Hanging tests
+	# https://github.com/llvm/llvm-project/issues/73791
+	rm "../libcxx/test/std/atomics/atomics.types.generic/atomics.types.float/fetch_"* || die
+	rm "../libcxx/test/std/atomics/atomics.types.generic/atomics.types.float/operator."*"_equals"* || die
+
+	cmake_src_prepare
 }
 
 src_configure() {
@@ -414,6 +402,9 @@ einfo "Detected compiler switch.  Disabling LTO."
 		-DLTO=${_lto}
 		-DNOEXECSTACK=$(usex hardened)
 		-DPython3_EXECUTABLE="${PYTHON}"
+
+		# This is broken with standalone builds, and also meaningless
+		-DLIBCXXABI_USE_LLVM_UNWINDER=OFF
 	)
 
 	set_cfi() {
