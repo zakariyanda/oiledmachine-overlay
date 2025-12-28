@@ -51,7 +51,7 @@ IUSE+="
 ${LLVM_EBUILDS_LLVM19_REVISION}
 +abi_x86_32 abi_x86_64 +clang +ctx-profile debug hexagon +libfuzzer +memprof
 +orc +profile test +xray
-ebuild_revision_15
+ebuild_revision_16
 "
 # sanitizer targets, keep in sync with config-ix.cmake
 # NB: ubsan, scudo deliberately match two entries
@@ -348,6 +348,7 @@ LLVM_COMPONENTS=(
 	"cmake"
 	"llvm/cmake"
 )
+LLVM_PATCHSET="${PV}-r1"
 LLVM_TEST_COMPONENTS=(
 	"llvm/include/llvm/ProfileData"
 	"llvm/lib/Testing/Support"
