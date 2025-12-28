@@ -57,7 +57,7 @@ IUSE+="
 ${LLVM_EBUILDS_LLVM18_REVISION}
 +binutils-plugin bolt bolt-heatmap +debug debuginfod doc -dump exegesis jemalloc
 libedit +libffi ncurses tcmalloc test xml z3 zstd
-ebuild_revision_10
+ebuild_revision_11
 "
 REQUIRED_USE+="
 	!amd64? (
@@ -193,7 +193,7 @@ LLVM_COMPONENTS=(
 	"third-party"
 )
 LLVM_MANPAGES=1
-LLVM_PATCHSET="${PV}-r4"
+LLVM_PATCHSET="${PV}-r7"
 LLVM_USE_TARGETS="provide"
 llvm.org_set_globals
 
